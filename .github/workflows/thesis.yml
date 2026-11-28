@@ -1,9 +1,11 @@
 name: Thesis
 
-# Compiles your thesis (main.tex) and the three forms (taskbook.tex,
-# proposal.tex, midterm.tex) and keeps each PDF as an artifact of the run:
-# open the run, then Summary → Artifacts. Each artifact is named after its
-# document: thesis, taskbook, proposal, midterm.
+# Compiles your thesis (main.tex), the three forms (taskbook.tex,
+# proposal.tex, midterm.tex) and the master's or doctoral thesis with its spine
+# (graduate.tex, spine.tex), each one whose file is in your copy, and keeps each
+# PDF as an artifact of the run: open the run, then Summary → Artifacts. Each
+# artifact is named after its document: thesis, taskbook, proposal, midterm,
+# graduate, spine.
 #
 # This is the workflow for your own copy of the template (made with "Use this
 # template" or by forking). It runs on every push that changes your sources,
@@ -57,19 +59,31 @@ jobs:
 
       - name: Compile the thesis
         id: thesis
+        if: ${{ hashFiles('main.tex') != '' }}
         run: make thesis
 
       - name: Compile the forms
         id: forms
-        if: ${{ !cancelled() }}
-        run: make -k forms
+        if: ${{ !cancelled() && hashFiles('taskbook.tex', 'proposal.tex', 'midterm.tex') != '' }}
+        run: |
+          # if, not &&: a missing last file must not end the loop with status 1,
+          # which would stop this step (bash -e).
+          forms=$(for f in taskbook proposal midterm; do if [ -f "$f.tex" ]; then echo "$f"; fi; done)
+          make -k $forms
+
+      - name: Compile the graduate thesis and its spine
+        id: graduate
+        if: ${{ !cancelled() && hashFiles('graduate.tex', 'spine.tex') != '' }}
+        run: |
+          docs=$(for f in graduate spine; do if [ -f "$f.tex" ]; then echo "$f"; fi; done)
+          make -k $docs
 
       # latexmk runs with -file-line-error, so each error line starts with
       # "<file>:<line>:". Print those first; the full logs follow.
       - name: Show the errors
         if: failure()
         run: |
-          for log in main taskbook proposal midterm; do
+          for log in main taskbook proposal midterm graduate spine; do
             [ -f "$log.log" ] || continue
             if grep -q -E '^(\./)?[^ :]+:[0-9]+: |^! ' "$log.log"; then
               echo "::group::Errors in $log.tex"
@@ -77,7 +91,7 @@ jobs:
               echo "::endgroup::"
             fi
           done
-          for log in main taskbook proposal midterm; do
+          for log in main taskbook proposal midterm graduate spine; do
             [ -f "$log.log" ] || continue
             echo "::group::Full log of $log.tex"
             cat "$log.log"
@@ -114,4 +128,20 @@ jobs:
         with:
           name: midterm
           path: midterm.pdf
+          retention-days: 30
+
+      - name: Upload the graduate thesis
+        if: ${{ !cancelled() && hashFiles('graduate.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: graduate
+          path: graduate.pdf
+          retention-days: 30
+
+      - name: Upload the spine
+        if: ${{ !cancelled() && hashFiles('spine.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: spine
+          path: spine.pdf
           retention-days: 30
