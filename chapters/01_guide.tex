@@ -179,7 +179,7 @@
 
 \section{研究生学位论文}\label{sec:graduate}
 
-\texttt{degree=master} 排版硕士学位论文，\texttt{degree=doctor} 排版博士学位论文，格式依据研究生院《同济大学研究生学位论文写作参考指南》（2025 年 10 月，下称“指南”）及其写作参考示例。指南前言规定，各学位评定分委员会可根据学科专业特点自行制定学位论文撰写格式；学院另有规定时以学院的规定为准，可在 \verb|style/tongjithesis.cfg| 中改写相应设置。研究生院提及的 2026 年《学位论文或实践成果写作规范（试行）》尚未公开，公开后模板将据此更新。
+\texttt{degree=master} 排版硕士学位论文，\texttt{degree=doctor} 排版博士学位论文，格式依据研究生院《同济大学研究生学位论文写作参考指南》（2025 年 10 月，下称“指南”）及研究生院随之发布的写作参考示例（2025 年 10 月 31 日，下称“示例”）。指南前言规定，各学位评定分委员会可根据学科专业特点自行制定学位论文撰写格式；学院另有规定时以学院的规定为准，可在 \verb|style/tongjithesis.cfg| 中改写相应设置。研究生院提及的 2026 年《学位论文或实践成果写作规范（试行）》尚未公开，公开后模板将据此更新。
 
 入口文件为 \verb|graduate.tex|（\texttt{degree=master}，改为 \texttt{degree=doctor} 即为博士学位论文），论文信息写在 \verb|chapters/graduate/metadata.tex| 中（符号说明、致谢与个人简历的示例也在 \verb|chapters/graduate/| 中），构建命令为 \verb|make graduate|（Windows 下为 \verb|.\make.bat graduate|）。\cref{tab:graduate-structure}列出了论文的组成部分，各部分从新的一页开始。3 份表格（\cref{sec:doctypes}）是本科的表格，与研究生学位无关。
 
