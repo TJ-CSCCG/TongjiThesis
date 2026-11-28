@@ -149,7 +149,7 @@
 % ------------------------------------------
 % 指南 4.5：标题“目录”同章标题；各条目宋体小四号，行距 18 磅，页码右对齐，一级节缩进 2 字，
 % 二级节缩进 4 字（本科已如此，见 Table of Contents Formatting）。章条目写作“第1章 ×××”。
-\renewcommand{\contentsname}{目录}
+\renewcommand{\contentsname}{\tj@lang{目录}{Contents}}
 \setlength{\cftchapnumwidth}{4em}
 \setlength{\cftsecnumwidth}{2.5em}
 \setlength{\cftsubsecnumwidth}{3.5em}
@@ -452,8 +452,8 @@
 %   \end{notation}
 \NewDocumentEnvironment{notation}{O{6em}}
   {%
-    \chapter*{符号说明}%
-    \markboth{符号说明}{符号说明}%
+    \chapter*{\tj@lang{符号说明}{List of Symbols}}%
+    \markboth{\tj@lang{符号说明}{List of Symbols}}{\tj@lang{符号说明}{List of Symbols}}%
     \tj@grad@smallfont
     \begin{list}{}{%
       \setlength{\labelwidth}{#1}%
@@ -474,9 +474,9 @@
 % （送盲审印刷格式：致谢页不能出现个人信息）。
 \NewDocumentEnvironment{acknowledgements}{+b}
   {%
-    \chapter*{致谢}%
-    \addcontentsline{toc}{chapter}{致谢}%
-    \markboth{致谢}{致谢}%
+    \chapter*{\tj@lang{致谢}{Acknowledgements}}%
+    \addcontentsline{toc}{chapter}{\tj@lang{致谢}{Acknowledgements}}%
+    \markboth{\tj@lang{致谢}{Acknowledgements}}{\tj@lang{致谢}{Acknowledgements}}%
     \tjblind{{\fangsong #1\par}}{}%
   }
   {}
@@ -495,7 +495,7 @@
 %     \end{publications}
 %   \end{resume}
 % 盲审版本的个人简历与成果中不能出现作者姓名等个人信息，用 \tjblind 给出盲审版的写法。
-\newcommand{\tj@grad@resumename}{个人简历、在读期间发表的学术成果}
+\newcommand{\tj@grad@resumename}{\tj@lang{个人简历、在读期间发表的学术成果}{Resume and Publications}}
 \NewDocumentEnvironment{resume}{}
   {%
     \chapter*{\tj@grad@resumename}%
@@ -505,7 +505,7 @@
     \setlength{\parindent}{\z@}%
   }
   {\par}
-\newcommand{\resumeitem}[1]{\par\addvspace{\baselineskip}\textbf{#1：}\par}
+\newcommand{\resumeitem}[1]{\par\addvspace{\baselineskip}\textbf{#1\tj@lang{：}{:}}\par}
 \newcounter{tj@publication}
 \newenvironment{publications}
   {\list{[\arabic{tj@publication}]}{%

@@ -6,6 +6,14 @@
 % Titles print as written: capitalize the content words of book and journal titles,
 % and only the first word and the first word after a colon of an article title.
 % Write the authors of a Chinese work in pinyin (Family, Given); keep its title in Chinese.
+% 报纸文章写作 article 条目并设 entrysubtype = {newspaper}（或写作 newspaper 条目），日期写全；
+% 网页写作 online 条目，urldate 为访问日期。会议报告写作 inproceedings 条目，不设 editor，
+% booktitle 为会议名称，venue 为地点。注释中不写“at”号：BibTeX 把它当作条目的开头。
+% A newspaper article is an article entry with entrysubtype = {newspaper} (or a newspaper
+% entry) and its full date; a web page is an online entry whose urldate is the date of
+% access. A conference talk is an inproceedings entry without an editor: booktitle names
+% the event and venue the place. Comments here have no at sign: BibTeX reads one as the
+% start of an entry.
 % ================================================================
 
 @article{dowty1986,
@@ -118,4 +126,48 @@
   year    = {1995},
   number  = {5},
   pages   = {367--380},
+}
+
+@incollection{labov1967,
+  author    = {Labov, William and Waletzky, Joshua},
+  title     = {Narrative analysis: Oral versions of personal experience},
+  editor    = {Helm, June},
+  booktitle = {Essays on the Verbal and Visual Arts},
+  pages     = {12--44},
+  address   = {Seattle},
+  publisher = {University of Washington Press},
+  year      = {1967},
+}
+
+@phdthesis{chomsky1955,
+  author  = {Chomsky, Noam},
+  title   = {Transformational Analysis},
+  school  = {University of Pennsylvania},
+  address = {Philadelphia},
+  year    = {1955},
+}
+
+@inproceedings{grice1967,
+  author    = {Grice, H. Paul},
+  title     = {Logic and conversation},
+  booktitle = {William James Lectures},
+  venue     = {Harvard University},
+  year      = {1967},
+}
+
+@article{lohr1998,
+  author       = {Lohr, Steve},
+  title        = {Now Playing: Babes in Cyberspace},
+  journal      = {New York Times},
+  entrysubtype = {newspaper},
+  date         = {1998-04-03},
+  edition      = {late},
+  pages        = {C1+},
+}
+
+@online{knuth-abcde,
+  author  = {Knuth, Donald E.},
+  title   = {Computers and Typesetting},
+  url     = {https://www-cs-faculty.stanford.edu/~knuth/abcde.html},
+  urldate = {2026-11-28},
 }
