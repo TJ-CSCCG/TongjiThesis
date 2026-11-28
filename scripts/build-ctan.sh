@@ -80,15 +80,19 @@ HEREDOC
 
 # Generate README
 cat > ctan/tongjithesis/README.md << 'HEREDOC'
-# Tongji University Undergraduate Thesis Template
+# Tongji University Thesis Template
 
 ## Overview
 
-`tongjithesis` is a LaTeX class for creating undergraduate theses that comply with the official requirements of Tongji University, China. This template is designed to help students focus on content creation rather than formatting details.
+`tongjithesis` is a LaTeX class for bachelor's, master's and doctoral theses that comply with the official requirements of Tongji University, China. This template is designed to help students focus on content creation rather than formatting details.
 
 ## Features
 
 - Compliant with Tongji University's official undergraduate thesis requirements
+- Master's and doctoral theses (`degree=master|doctor`) after the graduate
+  school's writing guide of October 2025: Chinese and English covers, academic,
+  professional and equivalent-education degrees, the two declarations, the
+  spine and a blind-review version
 - Support for both one-sided and two-sided printing
 - Comprehensive formatting for title page, abstract, table of contents, chapters, etc.
 - Customized citation styles that comply with Chinese GB/T 7714-2025 standard
@@ -170,9 +174,10 @@ not have is an error that lists the valid values.
 
 `tongjithesis.pdf` (`texdoc tongjithesis`) is the compiled sample thesis: its
 first chapter is the user guide (class options, every `\tjsetup` key, document structure,
-the task book, opening report and mid-term report forms, fonts, blind review),
-and the other chapters demonstrate headings, floats, mathematics, citations and
-the bibliography. The full template project, with Overleaf and local build
+the task book, opening report and mid-term report forms, master's and doctoral
+theses, fonts, blind review), and the other chapters demonstrate headings,
+floats, mathematics, citations and the bibliography. The full template project,
+with the graduate sample (graduate.tex) and Overleaf and local build
 instructions, is on GitHub.
 
 ## License
