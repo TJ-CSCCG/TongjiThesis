@@ -1,0 +1,7 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(tongjithesis.cls
+Document Class: tongjithesis v... Tongji University Thesis Class
+Class tongjithesis Warning: language = english sets Latin text in Times New Roman, as item (14) of section 4 of the writing specification requires, so times = false is ignored.
+)
+times=true

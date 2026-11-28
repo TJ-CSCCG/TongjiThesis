@@ -133,3 +133,45 @@
   \endgroup}
 \protected\def\TYPECOVER{\TYPEFIELDS{\MakeCover}}
 \makeatother
+
+% \TYPEGRADCOVER: the same for the two covers of a graduate thesis
+% (degree=master|doctor): one line per item, in order, "line: <text>" for a
+% centred line (degree, degree type, title, the English cover's statement,
+% date, secrecy mark) and "field: <label><value>" for a field, with "(blank)"
+% for an item that typesets nothing.
+\makeatletter
+\ExplSyntaxOn
+\cs_new_protected:Npn \tjtestgradtype #1#2
+  {
+    \setbox \tjtestbox \hbox {#2}
+    \group_begin:
+      \cs_set_eq:NN \hspace \use_none:n
+      \cs_set_eq:NN \ensuremath \use:n
+      \cs_set_eq:NN \tjblind \use_i:nn
+      \protected@edef \l_tmpa_tl {#2}
+      \regex_replace_all:nnN { \cB. \cE. } { } \l_tmpa_tl
+      \dim_compare:nNnTF { \box_wd:N \tjtestbox } = { \c_zero_dim }
+        { \TYPE { #1 (blank) } }
+        { \TYPE { #1 \l_tmpa_tl } }
+    \group_end:
+  }
+\cs_new_protected:Npn \tjtestgradfield #1#2
+  {
+    \group_begin:
+      \cs_set_eq:NN \hspace \use_none:n
+      \protected@edef \l_tmpb_tl {#1}
+      \exp_args:Ne \tjtestgradtype { field:~ \exp_not:V \l_tmpb_tl } {#2}
+    \group_end:
+  }
+\ExplSyntaxOff
+\protected\def\TYPEGRADCOVER{%
+  \begingroup
+    \renewcommand\tj@grad@logo{}%
+    \OMIT
+    \setbox\tjtestbox\vbox{\MakeCover}%
+    \TIMO
+    \renewcommand\tj@grad@coverline[2]{\tjtestgradtype{line: }{##2}}%
+    \renewcommand\tj@grad@field[2]{\tjtestgradfield{##1}{##2}}%
+    \setbox\tjtestbox\vbox{\MakeCover}%
+  \endgroup}
+\makeatother

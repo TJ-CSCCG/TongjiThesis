@@ -15,6 +15,8 @@ installfiles  = {"*.cls", "*.cfg", "*.def"}
 unpackfiles   = {}
 
 testfiledir  = "testfiles"
+-- testfiles/crossref/ holds the tests that need a second run (config-crossref.lua).
+checkconfigs = {"build", "config-crossref"}
 checkengines = {"xetex", "luatex"}
 stdengine    = "xetex"
 checkruns    = 1

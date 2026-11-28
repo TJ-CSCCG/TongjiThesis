@@ -1,0 +1,10 @@
+% The task book, opening report, mid-term report and spine are the
+% university's Chinese forms: under language=english they stay Chinese, and
+% the log says why.
+\input{tjtest}
+\START
+\documentclass[fontset=fandol, language=english, doctype=taskbook]{tongjithesis}
+\makeatletter
+\TYPE{language=\tongjithesis@language, english=\iftongjithesis@english true\else false\fi}
+\makeatother
+\END

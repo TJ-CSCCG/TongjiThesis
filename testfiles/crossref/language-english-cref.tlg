@@ -1,0 +1,59 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+> \box...=
+\hbox(8.22673+2.6258)x92.49352
+.\TU/texgyretermes(0)/m/n/12.045 Figures
+.\kern -0.0002
+.\kern 0.0002
+.\penalty 10000
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 1.1
+.\kern -0.0002
+.\kern 0.0002
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 and
+.\kern -0.0002
+.\kern 0.0002
+.\penalty 10000
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 1.2
+.\kern -0.0002
+.\kern 0.0002
+! OK.
+l. ...\tjtestref{\cref{fig:a,fig:b}}
+> \box...=
+\hbox(8.14243+2.61375)x69.4635
+.\TU/texgyretermes(0)/m/n/12.045 Equation
+.\kern -0.0002
+.\kern 0.0002
+.\penalty 10000
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 (1.1)
+.\kern -0.0002
+.\kern 0.0002
+! OK.
+l. ...\tjtestref{\cref{eq:a}}
+> \box...=
+\hbox(8.22673+2.61375)x47.16821
+.\TU/texgyretermes(0)/m/n/12.045 Chapter
+.\kern -0.0002
+.\kern 0.0002
+.\penalty 10000
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 1
+.\kern -0.0002
+.\kern 0.0002
+! OK.
+l. ...\tjtestref{\cref{chap:one}}
+> \box...=
+\hbox(8.14243+0.16861)x54.20248
+.\TU/texgyretermes(0)/m/n/12.045 Section
+.\kern -0.0002
+.\kern 0.0002
+.\penalty 10000
+.\glue 3.01125 plus 1.50562 minus 1.00374
+.\TU/texgyretermes(0)/m/n/12.045 1.1
+.\kern -0.0002
+.\kern 0.0002
+! OK.
+l. ...\tjtestref{\secref{sec:two}}

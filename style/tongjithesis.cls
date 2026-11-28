@@ -73,8 +73,26 @@
     \clist_if_in:NVT \c__tongjithesis_fontset_clist \tongjithesis@fontset
       { \msg_error:nne { tongjithesis } { fontset-missing } { \tongjithesis@fontset } }
   }
-\msg_new:nnn { tongjithesis } { degree-reserved }
-  { degree~=~#1~is~reserved~for~future~use.~Falling~back~to~bachelor~format. }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnVV }
+\msg_new:nnn { tongjithesis } { field-graduate }
+  {
+    field~=~humanities~applies~to~bachelor~theses~only.~A~degree~=~#1~thesis~
+    numbers~every~heading~in~Arabic~numerals,~so~field~=~science~is~used.
+  }
+\msg_new:nnn { tongjithesis } { degree-form }
+  {
+    doctype~=~#2~is~the~undergraduate~form,~so~degree~=~#1~does~not~change~it.
+  }
+\msg_new:nnn { tongjithesis } { language-form }
+  {
+    language~=~english~applies~to~the~thesis;~doctype~=~#1~is~one~of~the~
+    university's~Chinese~forms~and~stays~in~Chinese.
+  }
+\msg_new:nnn { tongjithesis } { english-times }
+  {
+    language~=~english~sets~Latin~text~in~Times~New~Roman,~as~item~(14)~of~
+    section~4~of~the~writing~specification~requires,~so~times~=~false~is~ignored.
+  }
 
 \clist_const:Nn \c__tongjithesis_fontset_clist
   { auto, windows, founder, adobe, mac, fandol, texlive }
@@ -83,7 +101,7 @@
 \clist_const:Nn \c__tongjithesis_field_clist { science, humanities }
 \clist_const:Nn \c__tongjithesis_algo_clist { algpseudocode, algorithm2e }
 \clist_const:Nn \c__tongjithesis_doctype_clist
-  { thesis, taskbook, proposal, midterm }
+  { thesis, taskbook, proposal, midterm, spine }
 \clist_const:Nn \c__tongjithesis_language_clist { chinese, english }
 \clist_const:Nn \c__tongjithesis_bibstyle_clist { auto, numeric, authoryear }
 
@@ -151,8 +169,22 @@
     fullwidthstop / false .code:n = \tl_set:Nn \tongjithesis@fullwidthstop { circle } ,
   }
 % times：true 用系统的 Times New Roman（系统没有时用 TeX Gyre Termes），
-% false（默认）用 newtx。
-\__tongjithesis_option_bool:nn { times } { false }
+% false（默认）用 newtx。记下 \documentclass 中是否写了 times：英文论文总用 Times New Roman，
+% 写了 times=false 时警告。
+\newif\iftongjithesis@times
+\bool_new:N \l__tongjithesis_times_given_bool
+\keys_define:nn { tongjithesis / option }
+  {
+    times .choices:nn = { true, false }
+      {
+        \bool_set_true:N \l__tongjithesis_times_given_bool
+        \use:c { tongjithesis@times \l_keys_choice_tl }
+      } ,
+    times .default:n = true ,
+    times .usage:n = load ,
+    times / unknown .code:n =
+      \msg_error:nnnnn { tongjithesis } { option-value } { times } {#1} { true,~false } ,
+  }
 % blind（默认 false）：true 排版盲审版本。封面保留各栏目，但学生姓名、学号与
 % 指导教师留空，\tjblind{<正式版>}{<盲审版>} 输出第二个参数，PDF 不写作者。
 \__tongjithesis_option_bool:nn { blind } { false }
@@ -160,7 +192,8 @@
 \__tongjithesis_option_bool:nn { minted } { false }
 % biblatex（默认 true）：true 用 biblatex + biber，false 用 BibTeX + gbt7714。
 \__tongjithesis_option_bool:nn { biblatex } { true }
-% degree：bachelor（默认）；master、doctor 留作扩展，暂按 bachelor 排版并给出警告。
+% degree：bachelor（默认，本科毕业设计（论文））、master（硕士学位论文）、doctor（博士学位
+% 论文）。研究生学位论文的版式见 tongji-graduate.def。
 \__tongjithesis_option_choice:nNn { degree } \c__tongjithesis_degree_clist { bachelor }
 % field：science（默认，理工科）、humanities（文科：人文、法学、外语、艺术）。
 % 经管类属社科：编号要求依理工，撰写依理工模板。26 届为过渡期，可选 science 或
@@ -171,7 +204,7 @@
 \__tongjithesis_option_choice:nNn { algo } \c__tongjithesis_algo_clist { algpseudocode }
 % doctype：\MakeDocument 排版的文档。thesis（默认）为论文正文，照常调用
 % \MakeCover/\MakeInfoPage；taskbook 为毕业设计（论文）任务书，proposal 为开题报告，
-% midterm 为中期报告。
+% midterm 为中期报告；spine 为研究生学位论文印刷本的书脊。
 \__tongjithesis_option_choice:nNn { doctype } \c__tongjithesis_doctype_clist { thesis }
 % language：论文的撰写语言。chinese（默认）；english 按撰写规范（十四）“英文撰写毕业设计
 % （论文）规范参考”排版：西文用 Times New Roman（同 times=true），章节名称、图表题注与
@@ -197,41 +230,33 @@
   }
 
 % 由选项派生的开关
+% \iftongjithesis@bachelor：本科；否则为研究生（master 或 doctor），\iftongjithesis@doctor 区分二者。
 \newif\iftongjithesis@bachelor
-\tongjithesis@bachelortrue
-\str_if_eq:VnF \tongjithesis@degree { bachelor }
-  { \msg_warning:nnV { tongjithesis } { degree-reserved } \tongjithesis@degree }
-\newif\iftongjithesis@humanities
-\str_if_eq:VnT \tongjithesis@field { humanities } { \tongjithesis@humanitiestrue }
-% \iftongjithesis@english：language=english。英文论文的西文字体按规范用 Times New Roman，
-% 故同时打开 times。
-\newif\iftongjithesis@english
-\str_if_eq:VnT \tongjithesis@language { english }
-  { \tongjithesis@englishtrue \tongjithesis@timestrue }
-% \iftongjithesis@chinesenumbers：章节用中文数字编号（一、/（一）/ 1. /（1）），即文科的
-% 中文论文。英文论文不论文理都用阿拉伯数字（1 / 1.1 / 1.1.1）：撰写规范（三）（四）
-% “外语类论文的标题层次，可参照语言所在国通行的规则”。
-\newif\iftongjithesis@chinesenumbers
-\iftongjithesis@humanities
-  \iftongjithesis@english \else \tongjithesis@chinesenumberstrue \fi
-\fi
-% bibstyle=auto 按语言取值；\iftongjithesis@authoryear 为著者-出版年制。
-\newif\iftj@bibstyleauto
-\str_if_eq:VnT \tongjithesis@bibstyle { auto }
+\newif\iftongjithesis@doctor
+\str_case:Vn \tongjithesis@degree
   {
-    \tj@bibstyleautotrue
-    \tl_set:Ne \tongjithesis@bibstyle
-      { \iftongjithesis@english authoryear \else numeric \fi }
+    { bachelor } { \tongjithesis@bachelortrue }
+    { doctor }   { \tongjithesis@doctortrue }
   }
-\newif\iftongjithesis@authoryear
-\str_if_eq:VnT \tongjithesis@bibstyle { authoryear } { \tongjithesis@authoryeartrue }
+% 研究生学位论文的层次标题一律用阿拉伯数字编号，不分理工与文科，field 只对本科生效。
+\newif\iftongjithesis@humanities
+\str_if_eq:VnT \tongjithesis@field { humanities }
+  {
+    \iftongjithesis@bachelor
+      \tongjithesis@humanitiestrue
+    \else
+      \msg_warning:nnV { tongjithesis } { field-graduate } \tongjithesis@degree
+      \tl_set:Nn \tongjithesis@field { science }
+    \fi
+  }
 \newif\iftongjithesis@algorithmtwoe
 \str_if_eq:VnT \tongjithesis@algo { algorithm2e } { \tongjithesis@algorithmtwoetrue }
 \let\iftjalgorithmtwoe\iftongjithesis@algorithmtwoe
 \newif\iftongjithesis@doctype@taskbook
 \newif\iftongjithesis@doctype@proposal
 \newif\iftongjithesis@doctype@midterm
-% \iftongjithesis@form：doctype 为 3 份行政表格之一（即非 thesis）。三者共享页边距、
+\newif\iftongjithesis@doctype@spine
+% \iftongjithesis@form：doctype 为 3 份行政表格之一（taskbook、proposal、midterm）。三者共享页边距、
 % 封面版式等行为，凡“是否为行政表格”的判断都用本开关，避免同一条件写成三重嵌套。
 \newif\iftongjithesis@form
 \str_case:Vn \tongjithesis@doctype
@@ -239,7 +264,59 @@
     { taskbook } { \tongjithesis@doctype@taskbooktrue \tongjithesis@formtrue }
     { proposal } { \tongjithesis@doctype@proposaltrue \tongjithesis@formtrue }
     { midterm }  { \tongjithesis@doctype@midtermtrue  \tongjithesis@formtrue }
+    { spine }    { \tongjithesis@doctype@spinetrue }
   }
+% 3 份表格是本科的表格，研究生学位不改变它们。
+\iftongjithesis@form
+  \iftongjithesis@bachelor \else
+    \msg_warning:nnVV { tongjithesis } { degree-form }
+      \tongjithesis@degree \tongjithesis@doctype
+  \fi
+\fi
+% \iftongjithesis@english：language=english，只用于论文（doctype=thesis）：3 份表格与书脊是学校
+% 的中文表格，language=english 时仍为中文，只在日志中说明。英文论文的西文字体按规范用
+% Times New Roman，故同时打开 times；\documentclass 中写了 times=false 时警告。
+\newif\iftongjithesis@english
+\str_if_eq:VnT \tongjithesis@language { english }
+  {
+    \bool_lazy_or:nnTF
+      { \legacy_if_p:n { tongjithesis@form } }
+      { \legacy_if_p:n { tongjithesis@doctype@spine } }
+      {
+        \msg_info:nnV { tongjithesis } { language-form } \tongjithesis@doctype
+        \tl_set:Nn \tongjithesis@language { chinese }
+      }
+      {
+        \tongjithesis@englishtrue
+        \bool_lazy_and:nnT
+          { \l__tongjithesis_times_given_bool }
+          { ! \legacy_if_p:n { tongjithesis@times } }
+          { \msg_warning:nn { tongjithesis } { english-times } }
+        \tongjithesis@timestrue
+      }
+  }
+% \iftongjithesis@chinesenumbers：章节用中文数字编号（一、/（一）/ 1. /（1）），即文科的
+% 中文论文。英文论文不论文理都用阿拉伯数字（1 / 1.1 / 1.1.1）：撰写规范（三）（四）
+% “外语类论文的标题层次，可参照语言所在国通行的规则”。
+\newif\iftongjithesis@chinesenumbers
+\iftongjithesis@humanities
+  \iftongjithesis@english \else \tongjithesis@chinesenumberstrue \fi
+\fi
+% bibstyle=auto 按语言取值：本科英文论文为著者-出版年制（撰写规范（十四）），其余为顺序编码制
+% （研究生学位论文的参考文献按研究生院的指南，为顺序编码制）。\iftongjithesis@authoryear 为
+% 著者-出版年制。
+\newif\iftj@bibstyleauto
+\str_if_eq:VnT \tongjithesis@bibstyle { auto }
+  {
+    \tj@bibstyleautotrue
+    \bool_lazy_and:nnTF
+      { \legacy_if_p:n { tongjithesis@english } }
+      { \legacy_if_p:n { tongjithesis@bachelor } }
+      { \tl_set:Nn \tongjithesis@bibstyle { authoryear } }
+      { \tl_set:Nn \tongjithesis@bibstyle { numeric } }
+  }
+\newif\iftongjithesis@authoryear
+\str_if_eq:VnT \tongjithesis@bibstyle { authoryear } { \tongjithesis@authoryeartrue }
 \ExplSyntaxOff
 \RequirePackage{etoolbox}
 % \tj@lang{<中文>}{<英文>}：按 language 取其一（可展开），用于随语言变化的名称。
@@ -972,7 +1049,18 @@
 %   - 正文引用：“(Dowty, 1986: 37)”，页码在括号内，前加冒号（规范大段引文出处的格式）。
 % 只有 biblatex 能做到的：中英文混排（gbt7714 总是按语种分集）、姓名“Dowty, D. R.”
 % （gbt7714 为“Dowty D R”）、书名斜体、刊名与卷号之间不加逗号、最后两位作者之间用“&”、
-% 同一（组）作者的后续文献以“——”代替作者。
+% 同一（组）作者的后续文献以“——”代替作者，以及（十四）示例中论文集中的文章、整本论文集、
+% 学位论文、会议论文、报纸与网络文献的格式（见下面的著录格式）。
+% 英文论文的题名不论哪种著录方式都照 .bib 原样输出：顺序编码制原先的句首大写转换（见上文
+% （3））会把题名中未加花括号的专有名词也改为小写。
+\iftongjithesis@english
+  \iftongjithesis@biblatex
+    \renewcommand{\mktitlecase}[1]{#1}
+    \renewcommand{\mkbooktitlecase}[1]{#1}
+  \else
+    \gbtsetup{sentencecase=false}
+  \fi
+\fi
 \iftongjithesis@authoryear
   \iftongjithesis@biblatex
     \defbibenvironment{bibliography}
@@ -985,8 +1073,6 @@
       {\item}
     \iftongjithesis@english
       \setlength{\bibhang}{0.5in}
-      \renewcommand{\mktitlecase}[1]{#1}
-      \renewcommand{\mkbooktitlecase}[1]{#1}
       \DeclareDelimFormat[bib,biblist]{nameyeardelim}{\addperiod\space}
       \DeclareDelimFormat[bib,biblist]{finalnamedelim}{%
         \ifnumgreater{\value{liststop}}{2}{\addcomma}{}\addspace\&\space}
@@ -1008,15 +1094,117 @@
       \patchcmd{\abx@macro@author}
         {\printnames{author}\setunit{\printdelim{nameyeardelim}}}
         {\printtext{\bibnamedash}\setunit{\printdelim{nameyeardelim}}}
-        {}{\ClassWarning{tongjithesis}{Failed to patch the author macro of gb7714-2025ay}}
+        {}{\ClassError{tongjithesis}{Failed to patch the author macro of gb7714-2025ay}
+             {The installed biblatex-gb7714-2015 differs from the version this class\MessageBreak
+              was written for. Please report it with your log file.}}
       % 西文文献的译者前加“Trans.”（规范示例“Trans. Sheridan, A.”）；中文文献仍在译者后加“译”。
       \expandafter\patchcmd\csname abx@macro@bytranslator+others\endcsname
         {\printnames[bytranslator]{translator}}
         {\iffieldequalstr{usere}{chinese}{}{\printtext{Trans.}\setunit{\addspace}}%
          \printnames[bytranslator]{translator}}
-        {}{\ClassWarning{tongjithesis}{Failed to patch the translator macro of gb7714-2025ay}}
+        {}{\ClassError{tongjithesis}{Failed to patch the translator macro of gb7714-2025ay}
+             {The installed biblatex-gb7714-2015 differs from the version this class\MessageBreak
+              was written for. Please report it with your log file.}}
       % 中文文献（题名为中文）的标点用中文字体，如题名中的引号；其余文献用西文字体。
       \AtEveryBibitem{\iffieldequalstr{userd}{chinese}{\tj@punctchinese}{\tj@punctenglish}}
+      % （十四）“参考文献书写格式示例”中 GB/T 7714 没有的格式：
+      %   论文集中的文章 Labov, W. & Waletzky, J. 1967. Title. In Helm, J. ed., Book (pp. 12-44).
+      %     Place: Publisher.（@incollection，及有编者的 @inproceedings）
+      %   整本论文集     Davis, B. H. ed. 2005. Book. Place: Publisher.（@collection）
+      %   学位论文       Chomsky, N. 1955. Title. Diss. Place: University.（@thesis）
+      %   会议论文       Grice, H. P. 1967. Title. Conference. Place.（无编者的 @inproceedings）
+      %   报纸           Lohr, S. “Title.” Newspaper 3 Apr. 1998, late ed.: C1+.
+      %                  （@newspaper，或 entrysubtype = newspaper 的 @article；样式把两者都记作 news）
+      %   网络文献       Knuth, D. E. Title. 28 Nov. 2026 <URL>.（@online）
+      % 报纸与网络文献按示例（MLA 格式）在作者后不写年份，日期写在后面。
+      \newcommand*{\tj@enmonth}[1]{%
+        \ifcase\numexpr#1\relax\or Jan.\or Feb.\or Mar.\or Apr.\or May\or June\or
+          July\or Aug.\or Sept.\or Oct.\or Nov.\or Dec.\fi}
+      % tj@en:date{<前缀>}：“3 Apr. 1998”，<前缀> 为空（出版日期）或 url（访问日期）。
+      \newbibmacro*{tj@en:date}[1]{%
+        \iffieldundef{#1year}{}
+          {\printtext{%
+             \iffieldundef{#1day}{}{\thefield{#1day}\space}%
+             \iffieldundef{#1month}{}{\tj@enmonth{\thefield{#1month}}\space}%
+             \thefield{#1year}}}}
+      % 作者，不写年份（报纸、网络文献）；同一作者连续出现时写作“——”。
+      \newbibmacro*{tj@en:names}{%
+        \ifnameundef{author}{}
+          {\usebibmacro{bbx:dashcheck}
+             {\printtext{\bibnamedash}}
+             {\usebibmacro{bbx:savehash}\printnames{author}}}}
+      \newbibmacro*{tj@en:publisher}{%
+        \printlist{location}%
+        \setunit{\addcolon\space}%
+        \printlist{publisher}}
+      \newbibmacro*{tj@en:in}{%
+        \printtext{In}%
+        \setunit{\addspace}%
+        \ifnameundef{editor}{}
+          {\printnames{editor}\setunit{\addspace}\printtext{ed\adddot}\setunit{\addcomma\space}}%
+        \printfield{booktitle}%
+        \iffieldundef{pages}{}
+          {\setunit{\addspace}\printtext[parens]{pp\adddot\addspace\printfield{pages}}}}
+      \DeclareFieldFormat{tj@angleurl}{\textless\url{#1}\textgreater}
+      \DeclareFieldFormat{tj@quoted}{\mkbibquote{#1\addperiod}}
+      \DeclareBibliographyDriver{incollection}{%
+        \usebibmacro{bibindex}\usebibmacro{begentry}%
+        \usebibmacro{author}\newunit\newblock
+        \printfield{title}\newunit\newblock
+        \usebibmacro{tj@en:in}\newunit\newblock
+        \usebibmacro{tj@en:publisher}%
+        \usebibmacro{finentry}}
+      \DeclareBibliographyDriver{inproceedings}{%
+        \usebibmacro{bibindex}\usebibmacro{begentry}%
+        \usebibmacro{author}\newunit\newblock
+        \printfield{title}\newunit\newblock
+        \ifnameundef{editor}
+          {\printfield[default]{booktitle}\newunit\newblock
+           \iffieldundef{venue}{\printlist{location}}{\printfield{venue}}}
+          {\usebibmacro{tj@en:in}\newunit\newblock
+           \usebibmacro{tj@en:publisher}}%
+        \usebibmacro{finentry}}
+      \DeclareBibliographyDriver{collection}{%
+        \usebibmacro{bibindex}\usebibmacro{begentry}%
+        \ifnameundef{author}
+          {\printnames{editor}\setunit{\addspace}\printtext{ed\adddot}%
+           \setunit{\printdelim{nameyeardelim}}\usebibmacro{date+extradate}}
+          {\usebibmacro{author}}%
+        \newunit\newblock
+        \printfield{title}\newunit\newblock
+        \usebibmacro{tj@en:publisher}%
+        \usebibmacro{finentry}}
+      \DeclareBibliographyDriver{thesis}{%
+        \usebibmacro{bibindex}\usebibmacro{begentry}%
+        \usebibmacro{author}\newunit\newblock
+        \printfield{title}\newunit\newblock
+        \printtext{Diss\adddot}\newunit\newblock
+        \printlist{location}\setunit{\addcolon\space}\printlist{institution}%
+        \usebibmacro{finentry}}
+      \DeclareBibliographyDriver{online}{%
+        \usebibmacro{bibindex}\usebibmacro{begentry}%
+        \usebibmacro{tj@en:names}\newunit\newblock
+        \printfield{title}\newunit\newblock
+        \usebibmacro{tj@en:date}{}\newunit\newblock
+        \usebibmacro{tj@en:date}{url}\setunit{\addspace}%
+        \printfield[tj@angleurl]{url}%
+        \usebibmacro{finentry}}
+      \csletcs{blx@bbx@tj@article}{blx@bbx@article}
+      \DeclareBibliographyDriver{article}{%
+        \iffieldequalstr{entrysubtype}{news}
+          {\usebibmacro{bibindex}\usebibmacro{begentry}%
+           \usebibmacro{tj@en:names}\newunit\newblock
+           \printfield[tj@quoted]{title}\setunit{\addspace}%
+           \printfield{journaltitle}\setunit{\addspace}%
+           \usebibmacro{tj@en:date}{}%
+           \iffieldundef{edition}{}
+             {\setunit{\addcomma\space}\printtext{\thefield{edition}\addspace ed\adddot}}%
+           \setunit{\addcolon\space}\printfield{pages}%
+           \usebibmacro{finentry}}
+          {\csuse{blx@bbx@tj@article}}}
+      % 学位论文的题名与书名一样用斜体；网络文献的题名为网站或网页名，也用斜体（MLA）。
+      \DeclareFieldFormat[thesis,online]{title}{\tj@mkbibemph{#1}}
+      \DeclareFieldFormat[online]{labelurlyear}{#1}
       % 页码放进括号：\cite 与 \citep 原为“(Dowty, 1986)\textsuperscript{37}”。
       \DeclareFieldFormat{postnote}{#1}
       \DeclareFieldFormat{multipostnote}{#1}
@@ -1050,7 +1238,6 @@
         emphjournal=true,
         emphbooktitle=true,
         initializepinyin=true,
-        sentencecase=false,
         locator-in-brackets=true,
       }
       \setlength{\bibhang}{0.5in}
@@ -1935,9 +2122,15 @@
     school, major, student-id, author, title, subtitle, title-en, subtitle-en,
     advisor, date, abstract-title, abstract-subtitle, abstract-title-en,
     abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words,
-    info-materials, start-date, end-date, midterm-decision
+    info-materials, start-date, end-date, midterm-decision, degree-type,
+    school-en, author-en, advisor-en, co-advisor, co-advisor-en, category,
+    category-en, discipline, discipline-en, subdiscipline, subdiscipline-en,
+    research-direction, research-direction-en, joint-unit, joint-unit-en,
+    funding, secret-level, secret-years
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
+\clist_const:Nn \c__tongjithesis_degree_type_clist { academic, professional, equivalent }
+\clist_const:Nn \c__tongjithesis_secret_level_clist { none, secret, confidential }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
 \tl_new:N \l__tongjithesis_setup_tl
@@ -2102,6 +2295,24 @@
           \tongjitaskbookendyear \tongjitaskbookendmonth \tongjitaskbookendday
         \bool_gset_true:N \g__tongjithesis_period_bool
       } ,
+    % 研究生学位论文的中英文封面（degree=master|doctor；本科不读取这些键）
+    school-en            .tl_gset:N = \tongjischooleng ,
+    author-en            .tl_gset:N = \tongjiauthoreng ,
+    advisor-en           .tl_gset:N = \tongjithesisadvisoreng ,
+    co-advisor           .tl_gset:N = \tongjicoadvisor ,
+    co-advisor-en        .tl_gset:N = \tongjicoadvisoreng ,
+    category             .tl_gset:N = \tongjicategory ,
+    category-en          .tl_gset:N = \tongjicategoryeng ,
+    discipline           .tl_gset:N = \tongjidiscipline ,
+    discipline-en        .tl_gset:N = \tongjidisciplineeng ,
+    subdiscipline        .tl_gset:N = \tongjisubdiscipline ,
+    subdiscipline-en     .tl_gset:N = \tongjisubdisciplineeng ,
+    research-direction   .tl_gset:N = \tongjiresearchdirection ,
+    research-direction-en .tl_gset:N = \tongjiresearchdirectioneng ,
+    joint-unit           .tl_gset:N = \tongjijointunit ,
+    joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
+    funding              .tl_gset:N = \tongjifunding ,
+    secret-years         .tl_gset:N = \tongjisecretyears ,
     unknown              .code:n    = \__tongjithesis_setup_unknown: ,
   }
 % 成果类型：thesis（毕业论文）、design（毕业设计）、engineering（工程设计类毕业设计，
@@ -2116,6 +2327,18 @@
       { \tl_gclear:N \tongjimidtermdecision }
       { \tl_gset_eq:NN \tongjimidtermdecision \l_keys_choice_tl }
   }
+% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）或 equivalent
+% （同等学力），决定封面学位类型一行与学科栏目的名称。
+\__tongjithesis_setup_choice:nNn { degree-type } \c__tongjithesis_degree_type_clist
+  { \tl_gset_eq:NN \tongjidegreetype \l_keys_choice_tl }
+% 密级（研究生涉密学位论文）：none（默认，不标注）、secret（秘密）或 confidential（机密），
+% 与 secret-years 一起标在封面左上角，如“秘密★2年”。
+\__tongjithesis_setup_choice:nNn { secret-level } \c__tongjithesis_secret_level_clist
+  {
+    \str_if_eq:VnTF \l_keys_choice_tl { none }
+      { \tl_gclear:N \tongjisecretlevel }
+      { \tl_gset_eq:NN \tongjisecretlevel \l_keys_choice_tl }
+  }
 % 未设置的字段为空。
 \clist_map_inline:nn
   {
@@ -2123,9 +2346,11 @@
     \tongjithesisday, \tongjiinfotype, \tongjiinfowordcount, \tongjiinfothesiswords,
     \tongjitaskbookstartyear, \tongjitaskbookstartmonth, \tongjitaskbookstartday,
     \tongjitaskbookendyear, \tongjitaskbookendmonth, \tongjitaskbookendday,
-    \tongjitaskbookweeks, \tongjimidtermdecision
+    \tongjitaskbookweeks, \tongjimidtermdecision, \tongjisecretlevel
   }
   { \tl_if_exist:NF #1 { \tl_new:N #1 } }
+\tl_new:N \tongjidegreetype
+\tl_gset:Nn \tongjidegreetype { academic }
 
 % 未知的键：类选项提示写到 \documentclass；否则给出编辑距离最近的键（相差不超过
 % 键长的三分之一，至少 1）。
@@ -2799,7 +3024,31 @@
   \clearpage
 }
 
-% \MakeDocument：按 doctype 分派封面渲染；正文由 chapters/{taskbook,proposal,midterm}_body.tex 提供。
+% 书脊（doctype=spine，入口文件 spine.tex）：研究生学位论文印刷本的书脊，提交电子版时不需要。
+% 《同济大学研究生学位论文写作参考指南》（2025 年 10 月）4.3：仿宋四号，行距 16 磅，段前段后 0 磅；
+% 上方写论文题目，中间写研究生姓名，下方写“同济大学”，距上下边界均为 5cm 左右。
+% 文字竖排，每个汉字占一行，排在页面的竖直中线上：题目上端与“同济大学”下端各距页边 5cm，
+% 姓名居于两者之间。题目过长或含西文时，在 spine.tex 中用 \tjsetup{title = ...} 另写书脊上的题目。
+% 盲审版本不写姓名。不画装订线。
+\newcommand{\tj@spinecolumn}[1]{%
+  \parbox[t]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #1}}
+\newcommand{\MakeSpine}{%
+  \global\tjbindinglinefalse
+  \thispagestyle{empty}%
+  \AddToShipoutPictureFG*{%
+    \AtPageUpperLeft{\put(\LenToUnit{.5\paperwidth},\LenToUnit{-5cm}){%
+      \makebox(0,0)[t]{\vbox to\dimexpr\paperheight-10cm\relax{%
+        \hbox{\tj@spinecolumn{\tjtitlecninline{\tongjithesistitle}}}%
+        \vfill
+        \hbox{\tj@spinecolumn{\tjblind{\tongjiauthor}{}}}%
+        \vfill
+        \hbox{\tj@spinecolumn{\tongjiuniversity}}}}}}%
+  }%
+  \null\clearpage
+}
+
+% \MakeDocument：按 doctype 分派封面渲染；正文由 chapters/{taskbook,proposal,midterm}_body.tex 提供；
+% doctype=spine 只排书脊。
 % doctype=thesis（默认）不使用本命令——论文封面/信息页仍由 \MakeCover/\MakeInfoPage 显式调用（main.tex 不变）。
 \newcommand{\MakeDocument}{%
   \iftongjithesis@doctype@taskbook
@@ -2808,10 +3057,25 @@
     \MakeProposal
   \else\iftongjithesis@doctype@midterm
     \MakeMidterm
+  \else\iftongjithesis@doctype@spine
+    \MakeSpine
   \else
-    \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm directly.}%
-  \fi\fi\fi
+    \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm|spine}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm/\string\MakeSpine directly.}%
+  \fi\fi\fi\fi
 }
+
+% ==========================================
+% Graduate Theses
+% ==========================================
+% 硕士、博士学位论文（degree=master|doctor）的版式在 tongji-graduate.def 中：它在上面的本科
+% 版式之上改写版心、页眉页脚、标题、图表题注、目录、摘要、附录与封面，并定义研究生论文
+% 特有的部分（符号说明、致谢、个人简历及学术成果、原创性声明与版权使用授权书）。
+% 3 份表格（本科）与书脊不读入它。
+\iftongjithesis@bachelor\else\iftongjithesis@form\else\iftongjithesis@doctype@spine\else
+  \InputIfFileExists{tongji-graduate.def}{}
+    {\ClassError{tongjithesis}{Missing tongji-graduate.def}
+      {Copy tongji-graduate.def into the folder that holds tongjithesis.cls.}}
+\fi\fi\fi
 
 % ==========================================
 % Language
@@ -2836,7 +3100,8 @@
   {\par}
 
 % 英文论文（language=english）：撰写规范（十四）“英文撰写毕业设计（论文）规范参考”。规范
-% 未规定的项目沿用中文论文的格式（该条：“其余均依照中文撰写规范执行”）。
+% 未规定的项目沿用中文论文的格式（该条：“其余均依照中文撰写规范执行”）。研究生学位论文
+% （degree=master|doctor）保留 tongji-graduate.def 的版式，只把名称、题注与交叉引用换成英文。
 \iftongjithesis@english
   % 名称：目录（Contents）、参考文献（Bibliography，第十四条）在上文随语言设置；
   % 附录、插图与表格清单、图表题注用英文。
@@ -2851,45 +3116,60 @@
     indexname      = Index,
   }
   % 正文的标点用西文字体，siunitx 用英文连接词；中文部分（封面、信息说明页、中文摘要、
-  % 中文综述）在各自的分组内改回中文。
+  % 中文综述、研究生学位论文的声明与授权书）在各自的分组内改回中文。
   \tj@englishtext
   \let\tj@MakeCover@chinese\MakeCover
   \renewcommand{\MakeCover}{\begingroup\tj@chinesetext\tj@MakeCover@chinese\endgroup}
   \let\tj@MakeInfoPage@chinese\MakeInfoPage
   \renewcommand{\MakeInfoPage}{\begingroup\tj@chinesetext\tj@MakeInfoPage@chinese\endgroup}
-  % 标题：一级标题（章、目录、参考文献等未编号标题）居中、四号、加粗；二级标题顶格、加粗；
-  % 三级及以下规范未规定，沿用中文论文的字号与缩进，加粗。
-  \ctexset{
-    chapter/format       = {\centering\bfseries\tjfontheading},
-    section/format       = {\bfseries\tjfontbody},
-    subsection/format    = {\bfseries\tjfontbody},
-    subsubsection/format = {\bfseries\tjfontbody},
-    paragraph/format     = {\bfseries\tjfontbody},
-  }
-  \renewcommand{\tj@unnumberedheadingformat}{\ctexset{chapter/format={\centering\bfseries\tjfontheading}}}
-  % 目录：标题四号居中加粗（同上）；章标题顶格、四号、加粗；节标题四号、不加粗；规范未提
-  % 小节，与节相同。
-  \renewcommand{\cftchapfont}{\bfseries\tjfontheading}
-  \renewcommand{\cftchappagefont}{\bfseries\tjfontheading}
-  \renewcommand{\cftsecfont}{\tjfontheading}
-  \renewcommand{\cftsecpagefont}{\tjfontheading}
-  \renewcommand{\cftsubsecfont}{\tjfontheading}
-  \renewcommand{\cftsubsecpagefont}{\tjfontheading}
-  % 摘要：中文摘要宋体四号、英文摘要 Times New Roman 四号，行距 1.5 倍，首行缩进 2 字符，
-  % 各占一页（\MakeAbstractEng 另起一页）。题名与“摘要”“Abstract”标题的格式同中文论文。
+  \ifdefined\MakeDeclarations
+    \let\tj@MakeDeclarations@chinese\MakeDeclarations
+    \renewcommand{\MakeDeclarations}{\begingroup\tj@chinesetext\tj@MakeDeclarations@chinese\endgroup}
+  \fi
   \let\tj@MakeAbstract@chinese\MakeAbstract
-  \renewcommand{\MakeAbstract}[2]{%
-    \begingroup
-      \tj@chinesetext
-      \let\tjfontbody\tjfontheading
-      \tj@MakeAbstract@chinese{#1}{#2}%
-    \endgroup}
-  \let\tj@MakeAbstract@english\MakeAbstractEng
-  \renewcommand{\MakeAbstractEng}[2]{%
-    \begingroup
-      \let\tjfontbody\tjfontheading
-      \tj@MakeAbstract@english{#1}{#2}%
-    \endgroup}
+  \iftongjithesis@bachelor
+    % 标题：一级标题（章、目录、参考文献等未编号标题）居中、四号、加粗；二级标题顶格、加粗；
+    % 三级及以下规范未规定，沿用中文论文的字号与缩进，加粗。
+    \ctexset{
+      chapter/format       = {\centering\bfseries\tjfontheading},
+      section/format       = {\bfseries\tjfontbody},
+      subsection/format    = {\bfseries\tjfontbody},
+      subsubsection/format = {\bfseries\tjfontbody},
+      paragraph/format     = {\bfseries\tjfontbody},
+    }
+    \renewcommand{\tj@unnumberedheadingformat}{\ctexset{chapter/format={\centering\bfseries\tjfontheading}}}
+    % 目录：标题四号居中加粗（同上）；章标题顶格、四号、加粗；节标题四号、不加粗；规范未提
+    % 小节，与节相同。
+    \renewcommand{\cftchapfont}{\bfseries\tjfontheading}
+    \renewcommand{\cftchappagefont}{\bfseries\tjfontheading}
+    \renewcommand{\cftsecfont}{\tjfontheading}
+    \renewcommand{\cftsecpagefont}{\tjfontheading}
+    \renewcommand{\cftsubsecfont}{\tjfontheading}
+    \renewcommand{\cftsubsecpagefont}{\tjfontheading}
+    % 摘要：中文摘要宋体四号、英文摘要 Times New Roman 四号，行距 1.5 倍，首行缩进 2 字符，
+    % 各占一页（\MakeAbstractEng 另起一页）。题名与“摘要”“Abstract”标题的格式同中文论文。
+    \renewcommand{\MakeAbstract}[2]{%
+      \begingroup
+        \tj@chinesetext
+        \let\tjfontbody\tjfontheading
+        \tj@MakeAbstract@chinese{#1}{#2}%
+      \endgroup}
+    \let\tj@MakeAbstract@english\MakeAbstractEng
+    \renewcommand{\MakeAbstractEng}[2]{%
+      \begingroup
+        \let\tjfontbody\tjfontheading
+        \tj@MakeAbstract@english{#1}{#2}%
+      \endgroup}
+  \else
+    % 研究生学位论文：章标题写作“Chapter 1 ×××”，附录写作“Appendix A ×××”（中文为“第1章”
+    % “附录A”）；目录、符号说明、致谢与个人简历的标题在 tongji-graduate.def 中随语言设置。
+    \ctexset{
+      chapter/name  = {Chapter\nobreakspace,},
+      appendix/name = {Appendix\nobreakspace},
+    }
+    \renewcommand{\MakeAbstract}[2]{%
+      \begingroup\tj@chinesetext\tj@MakeAbstract@chinese{#1}{#2}\endgroup}
+  \fi
   % 正文分项：半角括号“(1)”，后空半个字符（中文论文的全角括号自带空白）。
   \setlist[enumerate,1]{label=(\arabic*),left=2em,nosep,labelsep=0.5em,wide=\parindent}
   % 交叉引用

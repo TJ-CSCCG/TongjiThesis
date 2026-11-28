@@ -2,12 +2,3 @@ This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 times=true, bibstyle=authoryear
 Contents, List of Figures, List of Tables, Figure, Table, Listing, Bibliography, Appendix
-chapter: macro:#1#2#3->#2Chapter~#1#3
-section: macro:#1#2#3->#2Section~#1#3
-figure: macro:#1#2#3->#2Figure~#1#3
-table: macro:#1#2#3->#2Table~#1#3
-equation: macro:#1#2#3->#2Equation~(#1)#3
-algorithm: macro:#1#2#3->#2Algorithm~#1#3
-thm: macro:#1#2#3->#2Theorem~#1#3
-macro:#1->Chapter~\ref {#1}
-macro:#1->Section~\ref {#1}

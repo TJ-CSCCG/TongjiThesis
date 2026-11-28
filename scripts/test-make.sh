@@ -98,7 +98,7 @@ if [[ $stage == no-tex ]]; then
 
   run_make "$root" help
   expect_ok "help runs without TeX" "Available targets"
-  for target in all forms clean; do
+  for target in all forms graduate english clean; do
     run_make "$root" "$target"
     expect_error "$target names the missing latexmk" "latexmk not found in PATH"
   done
