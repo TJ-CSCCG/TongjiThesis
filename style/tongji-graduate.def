@@ -326,7 +326,8 @@
 %   中文封面：（涉密论文左上角标密级）校标高 2.6cm；“硕士学位论文”隶书二号加粗；
 %     “（学术学位）”隶书三号加粗；论文题目黑体二号加粗，可分两行，有资助项目时在下一行用
 %     宋体三号注明；各栏目仿宋三号，缩进 4.5 字；日期宋体三号，用汉字；均单倍行距、居中。
-%   英文封面：校标；“A thesis submitted to …”三行 Times New Roman 四号；题目 Arial 小二号加粗；
+%   英文封面：校标；“A thesis submitted to …”三行 Times New Roman 四号；题目 Arial 小二号加粗，
+%     资助项目（funding-en，指南 2.2：英文封面与中文封面相对应）Times New Roman 三号；
 %     各栏目 Times New Roman 三号，缩进 4.5 字；日期 Times New Roman 三号。
 % 副导师（学术学位）或行业导师（专业学位）与联合培养单位非必填，未设置时不列出。
 % 盲审版本（blind=true）的姓名、学号、导师与联合培养单位留空，资助项目不列出。
@@ -341,14 +342,19 @@
   \hangindent=\dimexpr4.5em+\tj@grad@labelwidth\relax
   \hangafter=\@ne
   \noindent\hspace*{4.5em}#1#2\par}
-% 校标：校名“同济大学”与“TONGJI UNIVERSITY”，高 2.6cm。示例的校标含校徽，为 2.6cm×10cm；
-% 模板不附带校徽，宽度相应较窄。
+% 校标：示例的校标含校徽，为 2.6cm×10cm。模板不附带校徽：logo 键给出正式校标的图片时，按
+% 2.6cm×10cm 排入（保持比例）；不设置时用校名“同济大学”与“TONGJI UNIVERSITY”，高 2.6cm，
+% 宽度相应较窄。
 \newcommand{\tj@grad@logo}{%
-  \resizebox*{!}{2.6cm}{%
-    \begin{tabular}{@{}c@{}}
-      \includegraphics[width=10cm]{figures/tongji.pdf}\\[2mm]
-      \resizebox{10cm}{!}{\rmfamily\MakeUppercase{\tongjiuniversityeng}}
-    \end{tabular}}}
+  \ifx\tongjilogo\empty
+    \resizebox*{!}{2.6cm}{%
+      \begin{tabular}{@{}c@{}}
+        \includegraphics[width=10cm]{figures/tongji.pdf}\\[2mm]
+        \resizebox{10cm}{!}{\rmfamily\MakeUppercase{\tongjiuniversityeng}}
+      \end{tabular}}%
+  \else
+    \includegraphics[width=10cm,height=2.6cm,keepaspectratio]{\tongjilogo}%
+  \fi}
 % \tj@grad@ifset<中文><英文>{<栏目>}：副导师或行业导师、联合培养单位，中文或英文设置了任何
 % 一个时列出该栏目。
 \newcommand{\tj@grad@ifset}[3]{%
@@ -422,6 +428,10 @@
         \vspace{0.3\baselineskip}%
         \tj@grad@coverline{\tj@grad@sffamily\bfseries\zihao{3}}{---\tongjithesissubtitleeng}%
       \fi
+      \iftongjithesis@blind\else\ifx\tongjifundingeng\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\zihao{3}}{\tongjifundingeng}%
+      \fi\fi
     \end{center}
     \vfill
     {\zihao{3}\tj@grad@single

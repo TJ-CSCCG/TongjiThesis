@@ -2137,7 +2137,8 @@
     school-en, author-en, advisor-en, co-advisor, co-advisor-en, category,
     category-en, discipline, discipline-en, subdiscipline, subdiscipline-en,
     research-direction, research-direction-en, joint-unit, joint-unit-en,
-    funding, secret-level, secret-years, declarations-file, declarations
+    funding, funding-en, secret-level, secret-years, logo, declarations-file,
+    declarations
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
 \clist_const:Nn \c__tongjithesis_degree_type_clist
@@ -2325,6 +2326,9 @@
     joint-unit           .tl_gset:N = \tongjijointunit ,
     joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
     funding              .tl_gset:N = \tongjifunding ,
+    funding-en           .tl_gset:N = \tongjifundingeng ,
+    % 封面校标的图片文件（含校徽的 2.6cm×10cm 正式校标），不设置时用校名字样。
+    logo                 .tl_gset:N = \tongjilogo ,
     secret-years         .tl_gset:N = \tongjisecretyears ,
     % 研究生学位论文的原创性声明与版权使用授权书：签名后扫描的 PDF，\MakeDeclarations 插入
     % 它的全部页面代替生成的一页（盲审版本不用）。
