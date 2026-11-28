@@ -99,7 +99,7 @@
 \renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
 \ctexset{
   chapter = {
-    format      = {\centering\heiti\bfseries\zihao{3}\tj@grad@single},
+    format      = {\centering\heiti\tj@grad@heilatin\bfseries\zihao{3}\tj@grad@single},
     name        = {第,章},
     number      = {\arabic{chapter}},
     aftername   = {\hspace{1em}},
@@ -109,7 +109,7 @@
     afterindent = true,
   },
   section = {
-    format      = {\heiti\zihao{-3}\tj@grad@single},
+    format      = {\heiti\tj@grad@heilatin\zihao{-3}\tj@grad@single},
     aftername   = {\hspace{1em}},
     beforeskip  = {24bp},
     afterskip   = {6bp},
@@ -117,7 +117,7 @@
     afterindent = true,
   },
   subsection = {
-    format      = {\heiti\zihao{4}\tj@grad@single},
+    format      = {\heiti\tj@grad@heilatin\zihao{4}\tj@grad@single},
     aftername   = {\hspace{1em}},
     beforeskip  = {12bp},
     afterskip   = {6bp},
@@ -125,7 +125,7 @@
     afterindent = true,
   },
   subsubsection = {
-    format      = {\heiti\zihao{-4}\tj@grad@single},
+    format      = {\heiti\tj@grad@heilatin\zihao{-4}\tj@grad@single},
     number      = {\thesubsubsection},
     aftername   = {\hspace{1em}},
     beforeskip  = {12bp},
@@ -236,6 +236,28 @@
     \msg_warning:nn { tongjithesis } { graduate-lishu }
   }
 \ExplSyntaxOff
+% 标题中的数字与西文：指南 4.6 的各级标题只写黑体，示例的“第1章”“1.1”也用黑体排数字，故
+% \tj@grad@heilatin 把西文字体换成本字体集的黑体（宋体、黑体模拟加粗的字体集同样模拟加粗）。
+% 字体集的黑体：用 \tj@cjkfonts 定义的字体集（windows、founder、adobe、texlive 与按其写法自定义
+% 的字体集）取 \tj@hei，fandol 与 mac 各有写法；无从得知时（其他自定义字体集）西文保持原样。
+% 英文论文（language=english）的标题仍用西文字体。
+\newcommand{\tj@grad@heilatin}{}
+\iftongjithesis@english\else
+  \ifdefstring{\tongjithesis@fontset}{fandol}{%
+    \ifdefined\tj@fandolhei
+      \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{FandolHei}{\tj@fandolhei}%
+    \fi}{%
+  \ifdefstring{\tongjithesis@fontset}{mac}{%
+    \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{Heiti SC}
+      {UprightFont=* Medium,AutoFakeBold=\tj@fakebold}}{%
+  \ifdefined\tj@hei
+    \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{\tj@hei}
+      {\tj@cjkpath AutoFakeBold=\tj@fakebold}%
+  \fi}}%
+  \ifdefined\tj@grad@heilatinfamily
+    \renewcommand{\tj@grad@heilatin}{\tj@grad@heilatinfamily}%
+  \fi
+\fi
 % 英文封面题名与英文摘要标题用 Arial（指南 4.2、4.4）；系统没有时用 TeX Live 自带、度量与之
 % 相近的 TeX Gyre Heros（按文件名加载，各平台都能找到，同 times=true 的回退）。
 \IfFontExistsTF{Arial}
