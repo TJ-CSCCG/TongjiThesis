@@ -146,6 +146,7 @@ Configure in `main.tex` via `\documentclass`:
   fontset=auto,         % Font set: auto (default) picks the installed set closest to the Word template's fonts; see "Font Selection" below
   times=false,          % true: system Times New Roman; false: newtx (default)
   fullwidthstop=circle, % Period style: circle keeps "。" (default) / dot replaces with "．"
+  blind=false,          % true: the version for blind review; see "Blind Review" below
 ]{tongjithesis}
 
 \tjbibresource{bib/note.bib}  % Bib database (supports multiple, comma-separated); styled per GB/T 7714-2025
@@ -186,6 +187,16 @@ Chinese fonts have no italics, so the template uses Kai instead. The sets withou
 
 > [!NOTE]
 > The fonts' copyright belongs to their owners; use them under their licences. After installing fonts on Linux, run `fc-cache -fv` to refresh the font cache.
+
+### Blind Review
+
+When an anonymized thesis is required (for example, a blind review organized by your college), change `blind=false` to `blind=true` and recompile instead of editing the content by hand:
+
+- the cover keeps its fields but leaves the student's name, student ID and advisor blank;
+- the acknowledgements are left out (`\tjblind{\input{chapters/ack}}{}` in `main.tex`);
+- the PDF's document properties name no author.
+
+Mark other identifying text with `\tjblind{<official text>}{<blind text>}`, for example `\tjblind{National Natural Science Foundation of China (12345678)}{a funded project}`; list your own publications by author position only. The plagiarism-check upload and the undergraduate thesis spot checks require the official version (同济本〔2021〕33号; Shanghai's spot checks take the archived original), so do not use the blind version for them.
 
 ### Code Highlighting & Algorithm Typesetting
 

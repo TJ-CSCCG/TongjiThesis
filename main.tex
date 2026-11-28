@@ -9,6 +9,7 @@
   fontset=auto,
   times=false,
   fullwidthstop=circle,
+  blind=false,
 ]{tongjithesis}
 
 \tjbibresource{bib/note.bib}
@@ -44,6 +45,6 @@
 \input{chapters/appendix}
 
 \backmatter
-\input{chapters/ack}
+\tjblind{\input{chapters/ack}}{}  % 盲审版本（blind=true）不含谢辞
 
 \end{document}

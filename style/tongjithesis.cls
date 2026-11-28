@@ -45,6 +45,11 @@
 \DeclareStringOption[circle]{fullwidthstop}
 % Define times option (default is false)
 \DeclareBoolOption[false]{times}
+% Define blind option (default is false): true typesets the version for blind
+% review. The cover keeps its labels but leaves the student's name, student ID
+% and advisor blank, \tjblind{<real>}{<anonymized>} prints its second argument,
+% and the PDF names no author.
+\DeclareBoolOption[false]{blind}
 % Define minted option (default is false)
 \DeclareBoolOption[false]{minted}
 % Define biblatex option (default is true)
@@ -470,6 +475,8 @@
 
 % Cross-referencing and hyperlinks
 \RequirePackage[colorlinks,allcolors=black,unicode=true]{hyperref}
+% 盲审版本：PDF 文档属性中不写作者（本类默认也不写，此处显式清空，防止其他宏包或用户设置写入）。
+\AtBeginDocument{\iftongjithesis@blind\hypersetup{pdfauthor={}}\fi}
 \RequirePackage{nameref}
 \RequirePackage[nameinlink,noabbrev]{cleveref}
 
@@ -1525,6 +1532,12 @@
   \par\nointerlineskip
 }
 
+% 盲审：\tjblind{<正式版内容>}{<盲审版内容>}。正式版输出第一个参数，blind=true 时输出第二个参数，
+% 用于封面上的学生姓名、学号与指导教师（盲审版留空），也供用户隐去谢辞、项目名称、本人成果等。
+\NewDocumentCommand{\tjblind}{+m +m}{%
+  \iftongjithesis@blind\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi{#1}{#2}%
+}
+
 % 论文基本信息配置
 \newcommand{\school}[1]{\def\tongjischool{#1}}
 \newcommand{\major}[1]{\def\tongjimajor{#1}}
@@ -1558,9 +1571,9 @@
         \tjfonttitle\heiti{副\enskip{}标\enskip{}题} & \ulinecentered{\tjfonttitle\heiti{\tongjithesissubtitle}} \\
         \tjfonttitle\heiti{学\quad{}\quad{}院} & \ulinecentered{\tjfonttitle\heiti{\tongjischool}} \\
         \tjfonttitle\heiti{专\quad{}\quad{}业} & \ulinecentered{\tjfonttitle\heiti{\tongjimajor}} \\
-        \tjfonttitle\heiti{学生姓名} & \ulinecentered{\tjfonttitle\heiti{\tongjiauthor}} \\
-        \tjfonttitle\heiti{学\quad{}\quad{}号} & \ulinecentered{\tjfonttitle\heiti{\tongjiauthornumber}} \\
-        \tjfonttitle\heiti{指导教师} & \ulinecentered{\tjfonttitle\heiti{\tongjithesisadvisor}} \\
+        \tjfonttitle\heiti{学生姓名} & \ulinecentered{\tjfonttitle\heiti{\tjblind{\tongjiauthor}{}}} \\
+        \tjfonttitle\heiti{学\quad{}\quad{}号} & \ulinecentered{\tjfonttitle\heiti{\tjblind{\tongjiauthornumber}{}}} \\
+        \tjfonttitle\heiti{指导教师} & \ulinecentered{\tjfonttitle\heiti{\tjblind{\tongjithesisadvisor}{}}} \\
         \tjfonttitle\heiti{日\quad{}\quad{}期} & \ulinecentered{\tjfonttitle\heiti{\tongjithesisyear{}年\tongjithesismonth{}月\tongjithesisday{}日}} \\
       \end{information}
 

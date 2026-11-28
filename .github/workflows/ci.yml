@@ -159,6 +159,8 @@ jobs:
             pygments: false
           - variant: times-true
             pygments: false
+          - variant: blind
+            pygments: false
           # The two font paths also run under LuaLaTeX, which resolves font files
           # (Path=, .ttc collections, TeX Live file names) through luaotfload.
           - variant: fontset-texlive
@@ -232,6 +234,11 @@ jobs:
         run: |
           sed -i 's/times=false/times=true/' main.tex
 
+      - name: Configure blind variant
+        if: matrix.variant == 'blind'
+        run: |
+          sed -i 's/blind=false/blind=true/' main.tex
+
       - name: Configure fontset=texlive variant
         if: matrix.variant == 'fontset-texlive'
         run: |
@@ -266,6 +273,9 @@ jobs:
           if [ "${{ matrix.variant }}" = "times-true" ]; then
             grep -q 'times=true' main.tex || { echo "ERROR: times=true not set"; exit 1; }
           fi
+          if [ "${{ matrix.variant }}" = "blind" ]; then
+            grep -q 'blind=true' main.tex || { echo "ERROR: blind=true not set"; exit 1; }
+          fi
           if [ "${{ matrix.variant }}" = "fontset-texlive" ]; then
             grep -q 'fontset=texlive' main.tex || { echo "ERROR: fontset=texlive not set"; exit 1; }
           fi
@@ -276,6 +286,22 @@ jobs:
       - name: Compile LaTeX document
         run: |
           make ENGINE="$ENGINE" all
+
+      # The blind version must not reveal the sample student: no name, student ID,
+      # advisor or acknowledgements in the text, and no author in the PDF properties.
+      - name: Check the blind version is anonymous
+        if: matrix.variant == 'blind'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          pdftotext main.pdf main.txt
+          # The cover's subtitle proves the text extraction works, so a clean result is real.
+          grep -qF 模板排版功能示例 main.txt || { echo "ERROR: pdftotext did not extract the cover text"; exit 1; }
+          for s in 张同舟 2654321 李共济 感谢指导老师在课题选定; do
+            if grep -qF "$s" main.txt; then echo "ERROR: the blind PDF contains $s"; exit 1; fi
+          done
+          author=$(pdfinfo main.pdf | sed -n 's/^Author: *//p')
+          if [ -n "$author" ]; then echo "ERROR: the blind PDF names an author: $author"; exit 1; fi
+          echo "The blind PDF names no student, advisor or author."
 
       - name: Check the chosen fontset
         if: matrix.variant == 'fonts-windows'
