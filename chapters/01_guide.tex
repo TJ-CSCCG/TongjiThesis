@@ -245,6 +245,8 @@
 
 \texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
 
+本人的成果已收在参考文献数据库（\verb|.bib|）中时，可在 \texttt{resume} 环境中用 \cs{tjpublications}\verb|{键 = 盲审版的作者, ...}| 列出（需 \texttt{biblatex=true}）：成果按参考文献的格式排版（指南 4.7），单独从 [1] 编号，不进入正文的参考文献表；盲审版本不印作者、编者与译者，改印“=”后的文字。例如 \verb|\tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}| 在正式版中列出两条文献的全部作者，在盲审版本中写作“第一作者. 题名[J]. ……”。不需要盲审版的写法时只写键。使用 \texttt{biblatex=false} 时，用 \texttt{publications} 环境逐条书写。
+
 \subsection{研究生学位论文的盲审版本}\label{sec:graduate-blind}
 
 \texttt{blind=true} 按《同济大学研究生学位论文送盲审印刷格式的统一要求》排版盲审版本：中英文封面的姓名、学号、指导教师、副导师或行业导师与联合培养单位留空，不显示资助项目，学院、学科与题目保留；致谢只保留标题；PDF 文档属性中不写作者。书脊是单独的文档，在 \verb|spine.tex| 中同样设置 \texttt{blind=true}，书脊即不写姓名。原创性声明与版权使用授权书不签名，模板生成的签名处本就留空。个人简历与学术成果中的个人信息用 \cs{tjblind} 写出盲审版：个人简历留空，学术成果只注明本人是第几作者，项目名称写作“某项目”，写法见 \verb|chapters/graduate/resume.tex|；正文中的项目名称、代号同样用 \cs{tjblind} 隐去。研究生学位论文送查重的版本与送盲审的版本相同，即盲审版本。各学院的要求不尽相同（如有的学院删去两页声明，有的隐去学院名称），以学院的通知为准。

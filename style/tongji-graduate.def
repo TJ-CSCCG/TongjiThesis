@@ -558,7 +558,8 @@
 %       \item \tjblind{张三，李四. 论文题目[J]. 期刊名称，2026，…}{第一作者. 论文题目[J]. 期刊名称，2026，…}
 %     \end{publications}
 %   \end{resume}
-% 盲审版本的个人简历与成果中不能出现作者姓名等个人信息，用 \tjblind 给出盲审版的写法。
+% 盲审版本的个人简历与成果中不能出现作者姓名等个人信息，用 \tjblind 给出盲审版的写法；
+% 用 \tjpublications 从参考文献数据库列出的成果在盲审版本中自动隐去作者。
 \newcommand{\tj@grad@resumename}{\tj@lang{个人简历、在读期间发表的学术成果}{Resume and Publications}}
 \NewDocumentEnvironment{resume}{}
   {%
@@ -570,6 +571,57 @@
   }
   {\par}
 \newcommand{\resumeitem}[1]{\par\addvspace{\baselineskip}\textbf{#1\tj@lang{：}{:}}\par}
+% \tjpublications{<条目>, ...}（biblatex=true）：从参考文献数据库列出本人的成果，格式同参考文献
+% （指南 4.7），单独编号，不进入正文的参考文献表。条目写作 <键> 或 <键> = <盲审版的作者>，如
+% \tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}。盲审版本（blind=true）不印作者、
+% 编者与译者，代之以“= ”后的文字（如“第一作者”）。
+\ExplSyntaxOn
+\msg_new:nnnn { tongjithesis } { publications-bibtex }
+  { \iow_char:N \\tjpublications~needs~biblatex~=~true. }
+  { With~biblatex~=~false,~list~the~publications~in~the~publications~environment. }
+\prop_new:N \l__tongjithesis_pub_prop
+\seq_new:N \l__tongjithesis_pub_seq
+\tl_new:N \l__tongjithesis_pub_tl
+\cs_new_protected:Npn \__tongjithesis_pub_key:n #1
+  { \seq_put_right:Ne \l__tongjithesis_pub_seq { \tl_trim_spaces:n {#1} } }
+\cs_new_protected:Npn \__tongjithesis_pub_keyval:nn #1#2
+  {
+    \__tongjithesis_pub_key:n {#1}
+    \prop_put:Nen \l__tongjithesis_pub_prop { \tl_trim_spaces:n {#1} } {#2}
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { Ne }
+\iftongjithesis@biblatex
+  % 每条文献开头的钩子，只在盲审版本的 \tjpublications 中有内容。
+  \cs_new_protected:Npn \__tongjithesis_pub_item: { }
+  \AtEveryBibitem { \__tongjithesis_pub_item: }
+  \NewDocumentCommand \tjpublications { m }
+    {
+      \prop_clear:N \l__tongjithesis_pub_prop
+      \seq_clear:N \l__tongjithesis_pub_seq
+      \keyval_parse:NNn \__tongjithesis_pub_key:n \__tongjithesis_pub_keyval:nn {#1}
+      \begin{refsection}
+        \exp_args:Ne \nocite { \seq_use:Nn \l__tongjithesis_pub_seq { , } }
+        \group_begin:
+          \iftongjithesis@blind
+            \cs_set_protected:Npn \__tongjithesis_pub_item:
+              {
+                \clearname { author }
+                \clearname { editor }
+                \clearname { translator }
+                \prop_get:NeNT \l__tongjithesis_pub_prop { \thefield { entrykey } }
+                  \l__tongjithesis_pub_tl
+                  { \tl_use:N \l__tongjithesis_pub_tl .~ }
+              }
+          \fi
+          \printbibliography [ heading = none ]
+        \group_end:
+      \end{refsection}
+    }
+\else
+  \NewDocumentCommand \tjpublications { m }
+    { \msg_error:nn { tongjithesis } { publications-bibtex } }
+\fi
+\ExplSyntaxOff
 \newcounter{tj@publication}
 \newenvironment{publications}
   {\list{[\arabic{tj@publication}]}{%
