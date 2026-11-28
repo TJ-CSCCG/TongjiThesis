@@ -3042,19 +3042,23 @@
 % 文字竖排，每个汉字占一行，排在页面的竖直中线上：题目上端与“同济大学”下端各距页边 5cm，
 % 姓名居于两者之间。题目过长或含西文时，在 spine.tex 中用 \tjsetup{title = ...} 另写书脊上的题目。
 % 盲审版本不写姓名。不画装订线。
-\newcommand{\tj@spinecolumn}[1]{%
-  \parbox[t]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #1}}
+% \tj@spinecolumn[<t|c|b>]{<文字>}：一列竖排文字；位置参数同 \parbox。“同济大学”一列以
+% 末行对齐（b），整列落在距下边界 5cm 之内，不会因其余各行的深度伸出下边界。
+\newcommand{\tj@spinecolumn}[2][t]{%
+  \parbox[#1]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #2}}
 \newcommand{\MakeSpine}{%
   \global\tjbindinglinefalse
   \thispagestyle{empty}%
   \AddToShipoutPictureFG*{%
     \AtPageUpperLeft{\put(\LenToUnit{.5\paperwidth},\LenToUnit{-5cm}){%
       \makebox(0,0)[t]{\vbox to\dimexpr\paperheight-10cm\relax{%
+        \offinterlineskip
         \hbox{\tj@spinecolumn{\tjtitlecninline{\tongjithesistitle}}}%
         \vfill
-        \hbox{\tj@spinecolumn{\tjblind{\tongjiauthor}{}}}%
+        \hbox{\tj@spinecolumn[c]{\tjblind{\tongjiauthor}{}}}%
         \vfill
-        \hbox{\tj@spinecolumn{\tongjiuniversity}}}}}}%
+        \hbox{\tj@spinecolumn[b]{\tongjiuniversity}}%
+        \boxmaxdepth\z@}}}}%
   }%
   \null\clearpage
 }
