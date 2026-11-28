@@ -1,6 +1,6 @@
 \chapter{模板使用指南}\label{chap:guide}
 
-本文档是 \TongjiThesis{} 模板的使用示例，基本覆盖了模板的全部排版功能。建议在阅读本示例的同时参考源代码，了解各排版效果的实现方式。在正式撰写毕业设计（论文）时，请删除本章及后续示例章节，替换为实际内容。
+本文档是 \TongjiThesis{} 模板的使用示例，基本覆盖了模板的全部排版功能。建议在阅读本示例的同时参考源代码，了解各排版效果的实现方式。在正式撰写毕业设计（论文）或学位论文时，请删除本章及后续示例章节，替换为实际内容。模板排版本科毕业设计（论文）（\verb|main.tex|）与硕士、博士学位论文（\verb|graduate.tex|，见\cref{sec:graduate}），两者共用本章及后续示例章节。
 
 后续示例章节依次演示：\cref{chap:introduction}（标题、列表、字体）、\cref{chap:float}（图、表、算法、代码）、\cref{chap:math}（数字单位、公式、定理）、\cref{chap:reference}（参考文献、脚注、交叉引用）、\cref{chap:conclusion}（总结与展望），附录则示范 \cs{appendixsection}/\cs{appendixsubsection} 的用法。
 
@@ -15,18 +15,18 @@
     \toprule
     \textbf{选项} & \textbf{默认值} & \textbf{说明} \\
     \midrule
-    \texttt{doctype} & \texttt{thesis} & 文档类型。\texttt{thesis}（默认）：本指南其余部分描述的论文正文；\texttt{taskbook}/\texttt{proposal}/\texttt{midterm}：分别生成任务书/开题报告/中期报告，详见\cref{sec:doctypes}。 \\
+    \texttt{doctype} & \texttt{thesis} & 文档类型。\texttt{thesis}（默认）：本指南其余部分描述的论文正文；\texttt{taskbook}/\texttt{proposal}/\texttt{midterm}：分别生成任务书/开题报告/中期报告，详见\cref{sec:doctypes}；\texttt{spine}：研究生学位论文的书脊，见\cref{sec:graduate}。 \\
     \texttt{oneside / twoside} & \texttt{oneside} & 单面或双面排版。双面模式下章节从奇数页开始，装订线自动左右交替。 \\
-    \texttt{degree} & \texttt{bachelor} & 学位类型，目前支持 \texttt{bachelor}（学士）。 \\
-    \texttt{field} & \texttt{science} & 专业类别。\texttt{science}：理工科（工科/理科），章节编号采用阿拉伯数字体系；\texttt{humanities}：文科（人文/法学/外语/艺术），章节编号采用汉字体系，详见\cref{tab:heading-levels}。经管类编号依理工科：26 届为过渡期，两者均可；自 27 届起统一使用 \texttt{science}。 \\
+    \texttt{degree} & \texttt{bachelor} & 学位：\texttt{bachelor}（本科毕业设计（论文），默认）、\texttt{master}（硕士学位论文）或 \texttt{doctor}（博士学位论文），研究生学位论文见\cref{sec:graduate}。 \\
+    \texttt{field} & \texttt{science} & 专业类别。\texttt{science}：理工科（工科/理科），章节编号采用阿拉伯数字体系；\texttt{humanities}：文科（人文/法学/外语/艺术），章节编号采用汉字体系，详见\cref{tab:heading-levels}。经管类编号依理工科：26 届为过渡期，两者均可；自 27 届起统一使用 \texttt{science}。只用于本科：研究生学位论文的各层次标题一律用阿拉伯数字编号。 \\
     \texttt{language} & \texttt{chinese} & 撰写语言，\texttt{english} 为英文论文，见\cref{sec:english}。 \\
     \texttt{bibstyle} & \texttt{auto} & 参考文献的著录方式，见\cref{sec:english-bib}。 \\
     \texttt{algo} & \texttt{algpseudocode} & 算法排版方案。\texttt{algpseudocode}（默认）与 \texttt{algorithm2e} 语法不同，示例见\cref{sec:algorithm}。 \\
-    \texttt{minted} & \texttt{false} & 代码高亮方案。\texttt{false} 使用 \pkg{listings}（默认，无外部依赖），\texttt{true} 使用 \pkg{minted}（需安装 Python 3.11–3.13 和 Pygments）。 \\
+    \texttt{minted} & \texttt{false} & 代码高亮：\texttt{false} 用 \pkg{listings}，\texttt{true} 用 \pkg{minted}（需 Python 3.11–3.13 与 Pygments）。 \\
     \texttt{biblatex} & \texttt{true} & 参考文献方案。\texttt{true} 使用 \BibLaTeX{} + \texttt{biber}（功能更丰富），\texttt{false} 使用 \BibTeX{} + \pkg{gbt7714}（编译更快）。 \\
     \texttt{fontset} & \texttt{auto} & 中文字体集，见\cref{sec:fontset}。 \\
-    \texttt{fontdir} & \texttt{fonts/} & 字体文件所在的文件夹。\texttt{windows}、\texttt{founder}、\texttt{adobe}、\texttt{fandol} 的文件在其中时从这里加载（如 Overleaf 上传的字体），否则按字体名从系统加载。 \\
-    \texttt{times} & \texttt{false} & \texttt{true}：通过 \pkg{fontspec} 调用系统的 Times New Roman 字体，系统未安装该字体时（如 Linux、Overleaf）改用 \TeX{} Live 自带的 TeX Gyre Termes；\texttt{false}：使用 \pkg{newtx} 宏包提供的 \TeX{} 原生 Times 风格字体。两者视觉效果相近。 \\
+    \texttt{fontdir} & \texttt{fonts/} & 字体文件所在的文件夹：字体集的文件在其中时从这里加载（如 Overleaf 上传的字体），否则从系统加载。 \\
+    \texttt{times} & \texttt{false} & 西文字体。\texttt{true}：系统的 Times New Roman，没有时（如 Linux、Overleaf）用 TeX Gyre Termes；\texttt{false}：\pkg{newtx} 的 Times 风格字体，两者相近。 \\
     \texttt{fullwidthstop} & \texttt{circle} & 句号样式：\texttt{circle}（默认，保留“。”）或 \texttt{dot}（替换为“．”全角句点）。 \\
     \texttt{blind} & \texttt{false} & \texttt{true} 时编译盲审版本，见\cref{sec:blind}。 \\
     \bottomrule
@@ -39,7 +39,7 @@
 
 \subsection{盲审版本}\label{sec:blind}
 
-\texttt{blind=true} 时编译盲审版本：封面上的学生姓名、学号、指导教师与 3 份表格上的学生姓名、学号留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容用 \cs{tjblind}\verb|{正式版内容}{盲审版内容}| 标记，例如本句此处输出“\tjblind{正式版}{盲审版}”。查重上传与抽检须提交正式版。
+\texttt{blind=true} 时编译盲审版本：封面上的学生姓名、学号、指导教师与 3 份表格上的学生姓名、学号留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容用 \cs{tjblind}\verb|{正式版内容}{盲审版内容}| 标记，例如本句此处输出“\tjblind{正式版}{盲审版}”。本科毕业设计（论文）的查重上传与抽检须提交正式版；研究生学位论文的盲审版本见\cref{sec:graduate-blind}。
 
 \section{填写论文信息}\label{sec:metadata}
 
@@ -165,11 +165,80 @@
 
 构建命令：\verb|make taskbook| / \verb|make proposal| / \verb|make midterm|（或一次性 \verb|make forms|），Windows 下对应 \verb|.\make.bat taskbook| 等。
 
+\section{研究生学位论文}\label{sec:graduate}
+
+\texttt{degree=master} 排版硕士学位论文，\texttt{degree=doctor} 排版博士学位论文，格式依据研究生院《同济大学研究生学位论文写作参考指南》（2025 年 10 月，下称“指南”）及其写作参考示例。指南前言规定，各学位评定分委员会可根据学科专业特点自行制定学位论文撰写格式；学院另有规定时以学院的规定为准，可在 \verb|style/tongjithesis.cfg| 中改写相应设置。研究生院提及的 2026 年《学位论文或实践成果写作规范（试行）》尚未公开，公开后模板将据此更新。
+
+入口文件为 \verb|graduate.tex|（\texttt{degree=master}，改为 \texttt{degree=doctor} 即为博士学位论文），论文信息写在 \verb|chapters/graduate/metadata.tex| 中（符号说明、致谢与个人简历的示例也在 \verb|chapters/graduate/| 中），构建命令为 \verb|make graduate|（Windows 下为 \verb|.\make.bat graduate|）。\cref{tab:graduate-structure}列出了论文的组成部分，各部分从新的一页开始。3 份表格（\cref{sec:doctypes}）是本科的表格，与研究生学位无关。
+
+\begin{table}[htbp]
+  \centering
+  \caption{研究生学位论文的结构}\label{tab:graduate-structure}
+  \begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{部分} & \textbf{命令} & \textbf{说明} \\
+    \midrule
+    中英文封面 & \cs{MakeCover} & 由 \verb|metadata.tex| 中的信息生成 \\
+    摘要、Abstract & \cs{MakeAbstract} & 用法同本科（\verb|00_abstract.tex|）；关键词 3～5 个，用“，”分开；不列入目录 \\
+    目录 & \cs{tableofcontents} & 列出章、一级节与二级节 \\
+    符号说明 & \texttt{notation} & 环境，可选（\verb|notation.tex|） \\
+    正文 & \cs{mainmatter} & “第1章 引言”至最后一章“结论” \\
+    参考文献 & \cs{makereferences} & 宋体五号，行距 16 磅 \\
+    附录 & \cs{appendix} & 每个附录一章，标题为“附录A ×××”，其中的图、表、公式编号为 A1、A2 \\
+    致谢 & \texttt{acknowledgements} & 环境，仿宋小四号（\verb|ack.tex|） \\
+    个人简历与学术成果 & \texttt{resume} & 环境，标题为“个人简历、在读期间发表的学术成果”（\verb|resume.tex|） \\
+    声明与授权书 & \cs{MakeDeclarations} & 原创性声明与版权使用授权书（指南原文），两者排在同一页；签名与日期留空，打印后亲笔签名 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+版式按指南第 4 章设置：A4 纸，上、下边距 2.54cm，左、右边距 3.17cm，不画装订线；页眉从中文摘要开始，居中写所在部分或章的标题（如“摘要”“第1章 引言”）；页码居中，第 1 章之前用大写罗马数字，从第 1 章起用阿拉伯数字。正文宋体小四号，行距 20 磅；章标题“第1章 ×××”为黑体三号加粗居中，一级至三级节标题（1.1、1.1.1、1.1.1.1）依次为黑体小三号、四号、小四号，左顶格；摘要、目录、参考文献、附录、致谢等的标题与章标题相同。图题在图下、表题在表上，编号如“图3.1”“表3.3”。研究生学位论文不分理工与文科，\texttt{field} 选项只用于本科。
+
+论文自中文摘要起双面印刷，之前部分单面印刷：使用 \texttt{twoside} 选项时，\cs{MakeCover} 在中文封面与英文封面之后各留一个空白页，中文摘要从新的一张纸开始；封面用布纹纸，各章从奇数页开始。印刷本的书脊由 \verb|spine.tex|（\texttt{doctype=spine}）生成，构建命令为 \verb|make spine|：仿宋四号竖排，上方写题目，中间写姓名，下方写“同济大学”，距上下边界各 5cm；题目过长或含西文时，在 \verb|spine.tex| 中用 \cs{tjsetup}\verb|{title = ...}| 另写书脊上的题目。提交电子版时不需要书脊。
+
+封面的“硕士学位论文”与“（学术学位）”用隶书，字体集中没有隶书时（如 \texttt{fandol}、\texttt{texlive}）改用楷体（楷体没有粗体，不加粗），并在编译日志中给出警告；英文封面的题名与英文摘要的标题“ABSTRACT”用 Arial，系统没有时用 TeX Gyre Heros。模板不附带校徽，封面的校标为“同济大学”字样与英文校名。使用外国语言接受学历教育的国际学生可用相应外国文字撰写，但须有中文摘要（指南 3.1）。
+
+\subsection{研究生学位论文的信息}
+
+研究生学位论文沿用\cref{tab:setup-keys}中的 \texttt{title}、\texttt{subtitle}、\texttt{title-en}、\texttt{subtitle-en}、\texttt{author}、\texttt{student-id}、\texttt{school}、\texttt{advisor} 与 \texttt{date}（封面只写年月：中文封面用汉字，如“二〇二七年六月”，英文封面如“June 2027”），另有\cref{tab:graduate-keys}中的键；本科不读取这些键。学科门类、学科、专业学位类别与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写。
+
+\begin{table}[htbp]
+  \centering
+  \caption{研究生学位论文的 \cs{tjsetup} 键}\label{tab:graduate-keys}
+  \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{键} & \textbf{说明} \\
+    \midrule
+    \texttt{degree-type} & 学位类型：\texttt{academic}（学术学位，默认）、\texttt{professional}（专业学位）或 \texttt{equivalent}（同等学力），决定封面上的“（学术学位）”一行与下面两个学科栏目、副导师栏目的名称 \\
+    \texttt{category} & 学科门类，如“工学” \\
+    \texttt{discipline} & 学术学位与同等学力为一级学科，专业学位为专业学位类别 \\
+    \texttt{subdiscipline} & 学术学位与同等学力为二级学科，专业学位为专业领域 \\
+    \texttt{research-direction} & 研究方向 \\
+    \texttt{co-advisor} & 经正式批准备案的副导师（学术学位）或行业导师（专业学位），限一位，后附职称；没有时不设置，封面不列出该栏目 \\
+    \texttt{joint-unit} & 联合培养单位，没有时不设置 \\
+    \texttt{funding} & 资助项目，在中文封面题目的下一行注明，建议不超过一项 \\
+    \texttt{secret-level} & 涉密学位论文的密级：\texttt{none}（默认）、\texttt{secret}（秘密）或 \texttt{confidential}（机密）。设置后封面左上角标注“秘密\ensuremath{\bigstar}2年”，版权使用授权书勾选“保密”；未设置时两格留空，打印后勾选 \\
+    \texttt{secret-years} & 保密期限（年），与 \texttt{secret-level} 一起设置 \\
+    \texttt{...-en} & 英文封面的各项：\texttt{school-en}（School）、\texttt{author-en}（Candidate）、\texttt{advisor-en}（Supervisor）、\texttt{category-en}、\texttt{discipline-en}、\texttt{subdiscipline-en}、\texttt{research-direction-en}、\texttt{co-advisor-en}、\texttt{joint-unit-en}。英文封面写明所申请的学位：学术学位与同等学力取学科门类（如 Master of Engineering），专业学位取专业学位类别（如 Master of Finance） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+同等学力人员的封面样式尚未公开，模板按学术学位的栏目排版，学位类型一行写作“（同等学力）”。
+
+\subsection{符号说明、致谢与个人简历}
+
+\texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
+
+\subsection{研究生学位论文的盲审版本}\label{sec:graduate-blind}
+
+\texttt{blind=true} 按《同济大学研究生学位论文送盲审印刷格式的统一要求》排版盲审版本：中英文封面的姓名、学号、指导教师、副导师或行业导师与联合培养单位留空，不显示资助项目，学院、学科与题目保留；致谢只保留标题；PDF 文档属性中不写作者。书脊是单独的文档，在 \verb|spine.tex| 中同样设置 \texttt{blind=true}，书脊即不写姓名。原创性声明与版权使用授权书不签名，模板生成的签名处本就留空。个人简历与学术成果中的个人信息用 \cs{tjblind} 写出盲审版：个人简历留空，学术成果只注明本人是第几作者，项目名称写作“某项目”，写法见 \verb|chapters/graduate/resume.tex|；正文中的项目名称、代号同样用 \cs{tjblind} 隐去。研究生学位论文送查重的版本与送盲审的版本相同，即盲审版本。各学院的要求不尽相同（如有的学院删去两页声明，有的隐去学院名称），以学院的通知为准。
+
 \section{英文论文}\label{sec:english}
 
 撰写规范（一）规定了论文的撰写语言：中文授课专业的国际学生须使用汉语；其他语言授课专业的学生原则上按授课语言选择撰写语言；参加国境外合作双学位项目并在国外完成毕业设计（论文）的中国学生，允许使用外文撰写，但须附一份不少于 5000 字的中文综述，对全稿内容进行综合阐述。使用中、英文以外语言撰写的论文，其撰写规范由所在学院自行制定，本模板不提供。
 
-英文论文按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版，该条未规定的项目“依照中文撰写规范执行”。设置 \verb|language=english| 即可，\verb|main-en.tex| 是一篇完整的英文论文示例，正文在 \verb|chapters/en/| 中，参考文献数据库为 \verb|bib/note-en.bib|，论文信息与 \verb|main.tex| 共用 \verb|chapters/metadata.tex|。\verb|make|、Overleaf 与 GitHub Actions（\verb|thesis.yml|）默认编译 \verb|main.tex|：可将 \verb|main-en.tex| 的内容复制到 \verb|main.tex|，或在本地用 \verb|make THESIS=main-en| 编译。
+英文论文按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版，该条未规定的项目“依照中文撰写规范执行”。设置 \verb|language=english| 即可，\verb|main-en.tex| 是一篇完整的英文论文示例，正文在 \verb|chapters/en/| 中，参考文献数据库为 \verb|bib/note-en.bib|，论文信息与 \verb|main.tex| 共用 \verb|chapters/metadata.tex|。构建命令为 \verb|make english|（Windows 下为 \verb|.\make.bat english|）；在 Overleaf 中，在菜单的“主文档”中选择 \verb|main-en.tex|；GitHub Actions 的 \verb|thesis.yml| 也编译 \verb|main-en.tex|。
 
 \begin{table}[htbp]
   \centering

@@ -1,0 +1,46 @@
+\documentclass[
+  doctype=thesis,
+  oneside,
+  degree=master,
+  algo=algpseudocode,
+  minted=false,
+  biblatex=true,
+  fontset=auto,
+  times=false,
+  fullwidthstop=circle,
+  blind=false,
+]{tongjithesis}
+
+\tjbibresource{bib/note.bib}
+
+\begin{document}
+
+\input{chapters/graduate/metadata}
+\MakeCover
+
+\frontmatter
+\input{chapters/00_abstract}
+\tableofcontents
+% \listoffigures   % 插图清单（根据需要取消注释）
+% \listoftables    % 表格清单（根据需要取消注释）
+\input{chapters/graduate/notation}
+
+\mainmatter
+\input{chapters/01_guide}
+\input{chapters/02_intro}
+\input{chapters/03_float}
+\input{chapters/04_math}
+\input{chapters/05_reference}
+\input{chapters/06_conclusion}
+
+\makereferences
+
+\appendix
+\input{chapters/appendix}
+
+\backmatter
+\input{chapters/graduate/ack}
+\input{chapters/graduate/resume}
+\MakeDeclarations
+
+\end{document}

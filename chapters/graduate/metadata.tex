@@ -1,0 +1,48 @@
+% ============================================================
+%  研究生学位论文信息（graduate.tex 与 spine.tex 共用）
+%  学位在 graduate.tex 的 \documentclass 中设置：degree=master（硕士）或 degree=doctor（博士）。
+%  各键的说明见模板使用指南（第 1 章）“研究生学位论文”一节。值中有西文逗号或等号时用
+%  花括号括起；可以多次调用 \tjsetup，后设的值覆盖先设的值。
+% ============================================================
+
+% ============================================================
+%  中英文封面
+% ============================================================
+\tjsetup{
+  % 学位类型：academic（学术学位）、professional（专业学位）、equivalent（同等学力）
+  degree-type   = academic,
+  title         = {\TongjiThesis{}同济大学研究生学位论文模板与\LaTeX{}排版技术应用},
+  subtitle      = {模板排版功能示例与格式设置指南},
+  % 英文题名：仅首词与专有名词首字母大写
+  title-en      = {\TongjiThesis{} template and \LaTeX{} typesetting for Tongji University graduate theses},
+  subtitle-en   = {A guide to typesetting features and formatting},
+  author        = 张同舟,
+  author-en     = Zhang Tongzhou,
+  student-id    = 2632101,
+  school        = 计算机科学与技术学院,
+  school-en     = {School of Computer Science and Technology},
+  % 学科门类、学科（专业学位类别）与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写
+  category      = 工学,
+  category-en   = Engineering,
+  % 学术学位：一级学科、二级学科；专业学位：专业学位类别、专业领域
+  discipline       = 计算机科学与技术,
+  discipline-en    = Computer Science and Technology,
+  subdiscipline    = 计算机软件与理论,
+  subdiscipline-en = Computer Software and Theory,
+  research-direction    = 文档排版系统,
+  research-direction-en = Document Typesetting Systems,
+  advisor       = {李共济\quad 教授},
+  advisor-en    = {Prof. Li Gongji},
+  % 副导师（学术学位）或行业导师（专业学位），经正式批准备案的，限一位；没有时删去
+  co-advisor    = {王济民\quad 研究员},
+  co-advisor-en = {Prof. Wang Jimin},
+  % 联合培养单位，没有时删去
+  % joint-unit    = {},
+  % joint-unit-en = {},
+  % 资助项目：在题目下一行注明，建议不超过一项；盲审版本不显示
+  funding       = {国家自然科学基金资助项目（编号：00000000）},
+  % 涉密学位论文：在封面左上角标注密级与保密期限，如“秘密★2年”
+  % secret-level  = secret, % secret（秘密）或 confidential（机密）
+  % secret-years  = 2,
+  date          = {\the\year-\the\month-\the\day}, % 论文成文打印日期；也可以写成 2027-06-01
+}

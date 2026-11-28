@@ -177,7 +177,8 @@ jobs:
           retention-days: 30
 
   # Option variants: test minted=true, bibtex, and other configurations (Linux-only; XeLaTeX,
-  # plus LuaLaTeX for the two font legs)
+  # plus LuaLaTeX for the two font legs and the master's thesis). The degree-* legs compile
+  # the graduate sample (graduate.tex, degree=master) and its spine instead of main.tex.
   build-variants:
     needs: scope
     if: needs.scope.outputs.skip != 'true'
@@ -213,22 +214,45 @@ jobs:
           - variant: fonts-windows
             pygments: false
             engine: -lualatex
+          # Graduate theses: the master's thesis as graduate.tex has it, under both
+          # engines; a doctoral thesis printed two-sided with BibTeX; the blind version.
+          - variant: degree-master
+            pygments: false
+            doc: graduate
+          - variant: degree-master
+            pygments: false
+            doc: graduate
+            engine: -lualatex
+          - variant: degree-doctor
+            pygments: false
+            doc: graduate
+          - variant: degree-master-blind
+            pygments: false
+            doc: graduate
           # The English sample (main-en.tex, language=english), with each
           # bibliography backend and under LuaLaTeX, whose punctuation classes
           # come from luatexja rather than xeCJK.
           - variant: english
             pygments: false
+            doc: main-en
           - variant: english
             pygments: false
+            doc: main-en
             engine: -lualatex
           - variant: english-bibtex
             pygments: false
+            doc: main-en
+          # An English master's thesis: the graduate formats with English names.
+          - variant: english-master
+            pygments: false
+            doc: main-en
     runs-on: ubuntu-latest
     env:
       ENGINE: ${{ matrix.engine || '-xelatex' }}
       ENGINE_NAME: ${{ matrix.engine == '-lualatex' && 'lualatex' || 'xelatex' }}
-      # The document a variant compiles: main.tex, or main-en.tex for the English legs.
-      THESIS: ${{ startsWith(matrix.variant, 'english') && 'main-en' || 'main' }}
+      # The document a variant compiles: main.tex unless the leg names another
+      # (main-en.tex for the English legs, graduate.tex for the graduate ones).
+      DOC: ${{ matrix.doc || 'main' }}
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -306,9 +330,21 @@ jobs:
         if: matrix.variant == 'fonts-windows'
         run: make fonts
 
+      - name: Configure degree-doctor variant
+        if: matrix.variant == 'degree-doctor'
+        run: |
+          sed -i 's/degree=master/degree=doctor/' graduate.tex
+          sed -i 's/oneside/twoside/' graduate.tex
+          sed -i 's/biblatex=true/biblatex=false/' graduate.tex
+
+      - name: Configure degree-master-blind variant
+        if: matrix.variant == 'degree-master-blind'
+        run: |
+          sed -i 's/blind=false/blind=true/' graduate.tex spine.tex
+
       - name: Verify variant configuration
         run: |
-          git diff main.tex main-en.tex
+          git diff main.tex main-en.tex graduate.tex
           if [ "${{ matrix.variant }}" = "minted-true" ]; then
             grep -q 'minted=true' main.tex || { echo "ERROR: minted=true not set"; exit 1; }
           fi
@@ -342,10 +378,31 @@ jobs:
           if [ "${{ matrix.variant }}" = "english-bibtex" ]; then
             grep -q 'biblatex=false' main-en.tex || { echo "ERROR: biblatex=false not set in main-en.tex"; exit 1; }
           fi
+          if [ "${{ matrix.variant }}" = "english-master" ]; then
+            grep -q 'degree=master' main-en.tex || { echo "ERROR: degree=master not set in main-en.tex"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "degree-master" ] || [ "${{ matrix.variant }}" = "degree-master-blind" ]; then
+            grep -q 'degree=master' graduate.tex || { echo "ERROR: degree=master not set"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "degree-doctor" ]; then
+            grep -q 'degree=doctor' graduate.tex || { echo "ERROR: degree=doctor not set"; exit 1; }
+            grep -q 'twoside' graduate.tex || { echo "ERROR: twoside not set"; exit 1; }
+            grep -q 'biblatex=false' graduate.tex || { echo "ERROR: biblatex=false not set"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "degree-master-blind" ]; then
+            grep -q 'blind=true' graduate.tex || { echo "ERROR: blind=true not set"; exit 1; }
+            grep -q 'blind=true' spine.tex || { echo "ERROR: blind=true not set in spine.tex"; exit 1; }
+          fi
 
       - name: Compile LaTeX document
         run: |
-          make ENGINE="$ENGINE" THESIS="$THESIS" all
+          if [ "$DOC" = graduate ]; then
+            make ENGINE="$ENGINE" graduate spine
+          elif [ "$DOC" = main-en ]; then
+            make ENGINE="$ENGINE" english
+          else
+            make ENGINE="$ENGINE" all
+          fi
 
       # The blind version must not reveal the sample student: no name, student ID,
       # advisor or acknowledgements in the text, and no author in the PDF properties.
@@ -390,20 +447,78 @@ jobs:
         run: |
           grep -q 'fontset=auto chose windows' main.log || { echo "ERROR: fontset=auto did not choose windows from fonts/"; exit 1; }
 
+      # The graduate thesis follows the graduate school's 2025-10 guide: the cover
+      # names the degree and its type, the English cover the degree it is submitted
+      # for, and the two declarations close the thesis. The spine stacks the title,
+      # the name and the university.
+      - name: Check the graduate thesis
+        if: matrix.doc == 'graduate'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          pdftotext graduate.pdf graduate.txt
+          pdftotext spine.pdf spine.txt
+          if [ "${{ matrix.variant }}" = "degree-doctor" ]; then
+            expect=(博士学位论文 '（学术学位）' 'A dissertation submitted to' 'the degree of Doctor of Engineering')
+          else
+            expect=(硕士学位论文 '（学术学位）' 'A thesis submitted to' 'the degree of Master of Engineering')
+          fi
+          # Extended regular expressions: pdftotext puts a space between a Chinese
+          # character and a digit or letter under one engine and not the other.
+          expect+=(摘要 ABSTRACT 'Key Words' 目录 符号说明 '第 ?1 ?章' '附录 ?A' 致谢 个人简历、在读期间发表的学术成果 同济大学学位论文原创性声明 同济大学学位论文版权使用授权书)
+          for s in "${expect[@]}"; do
+            grep -qE "$s" graduate.txt || { echo "ERROR: the graduate thesis lacks '$s'"; exit 1; }
+          done
+          grep -qF 同 spine.txt || { echo "ERROR: the spine has no text"; exit 1; }
+          echo "The graduate thesis has its covers, parts and declarations."
+
+      # Printed two-sided from the abstract on, one-sided before it: each cover
+      # is followed by a blank page.
+      - name: Check the covers print one-sided
+        if: matrix.variant == 'degree-doctor'
+        run: |
+          for p in 2 4; do
+            text=$(pdftotext -f $p -l $p graduate.pdf - | tr -d '[:space:]')
+            if [ -n "$text" ]; then echo "ERROR: page $p, the back of a cover, is not blank: $text"; exit 1; fi
+          done
+          pdftotext -f 5 -l 5 graduate.pdf - | grep -qF 摘要 || { echo "ERROR: the abstract does not start on page 5"; exit 1; }
+          echo "Both covers are followed by a blank page."
+
+      # The blind graduate thesis, which is also the copy checked for plagiarism,
+      # must not reveal the sample student: no name, student ID, advisors, funded
+      # project, acknowledgements or curriculum vitae, and no PDF author; the
+      # publications name only the author's position, and the spine no name.
+      - name: Check the blind graduate thesis is anonymous
+        if: matrix.variant == 'degree-master-blind'
+        run: |
+          grep -qF 硕士学位论文 graduate.txt || { echo "ERROR: pdftotext did not extract the cover text"; exit 1; }
+          grep -qF 第一作者 graduate.txt || { echo "ERROR: the publications do not use their blind version"; exit 1; }
+          for s in 张同舟 'Zhang Tongzhou' 2632101 李共济 'Li Gongji' 王济民 'Wang Jimin' 00000000 感谢导师在课题选定 2001年1月生; do
+            if grep -qF "$s" graduate.txt; then echo "ERROR: the blind PDF contains $s"; exit 1; fi
+          done
+          grep -qF 同 spine.txt || { echo "ERROR: pdftotext did not extract the spine text"; exit 1; }
+          for s in 张 舟; do
+            if grep -qF "$s" spine.txt; then echo "ERROR: the blind spine names the author ($s)"; exit 1; fi
+          done
+          author=$(pdfinfo graduate.pdf | sed -n 's/^Author: *//p')
+          if [ -n "$author" ]; then echo "ERROR: the blind PDF names an author: $author"; exit 1; fi
+          echo "The blind graduate thesis names no student, advisor, project or author."
+
       - name: Show log on failure
         if: failure()
-        run: cat "$THESIS.log"
+        run: cat "$DOC.log"
 
       - name: Rename PDF
         if: success()
-        run: mv "$THESIS.pdf" tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}.pdf
+        run: |
+          mv "$DOC.pdf" tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}.pdf
+          if [ "$DOC" = graduate ]; then mv spine.pdf tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}-spine.pdf; fi
 
       - name: Upload PDF
         if: success()
         uses: actions/upload-artifact@v7
         with:
           name: tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}
-          path: tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}.pdf
+          path: tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}*.pdf
           retention-days: 30
 
   # The workflow writers run in their own copies: the thesis with the Word

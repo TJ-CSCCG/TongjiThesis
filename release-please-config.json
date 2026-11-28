@@ -22,6 +22,7 @@
         { "type": "generic", "path": "style/tongjithesis.cls" },
         { "type": "generic", "path": "style/tongjithesis.cfg" },
         { "type": "generic", "path": "style/tongji-circled.def" },
+        { "type": "generic", "path": "style/tongji-graduate.def" },
         { "type": "generic", "path": "style/font/tongji-cjk-font-fandol.def" },
         { "type": "generic", "path": "style/font/tongji-cjk-font-mac.def" },
         { "type": "generic", "path": "style/font/tongji-cjk-font-windows.def" },

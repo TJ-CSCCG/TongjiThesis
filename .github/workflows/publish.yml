@@ -113,7 +113,7 @@ jobs:
       - name: Create the template zips
         run: |
           git archive --format=zip -o TongjiThesis-overleaf.zip HEAD \
-            main.tex main-en.tex taskbook.tex proposal.tex midterm.tex latexmkrc \
+            main.tex main-en.tex taskbook.tex proposal.tex midterm.tex graduate.tex spine.tex latexmkrc \
             chapters style figures bib
           git archive --format=zip -o TongjiThesis-style.zip HEAD style
           unzip -l TongjiThesis-overleaf.zip | tail -1

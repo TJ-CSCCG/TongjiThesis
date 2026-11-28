@@ -10,7 +10,7 @@ For immediate help type H <return>.
  ...                                              
 l. ...\tjsetup{titel = Title}
 Chapter 1 of the sample thesis (texdoc tongjithesis) describes each key.
-! Class tongjithesis Error: Unknown \tjsetup key 'supervisor'. Valid keys: school, major, student-id, author, title, subtitle, title-en, subtitle-en, advisor, date, abstract-title, abstract-subtitle, abstract-title-en, abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words, info-materials, start-date, end-date, midterm-decision.
+! Class tongjithesis Error: Unknown \tjsetup key 'supervisor'. Valid keys: school, major, student-id, author, title, subtitle, title-en, subtitle-en, advisor, date, abstract-title, abstract-subtitle, abstract-title-en, abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words, info-materials, start-date, end-date, midterm-decision, degree-type, school-en, author-en, advisor-en, co-advisor, co-advisor-en, category, category-en, discipline, discipline-en, subdiscipline, subdiscipline-en, research-direction, research-direction-en, joint-unit, joint-unit-en, funding, secret-level, secret-years.
 For immediate help type H <return>.
  ...                                              
 l. ...\tjsetup{supervisor = Chen}

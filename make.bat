@@ -10,6 +10,10 @@ REM report, mid-term report) — each is its own tongjithesis document, sharing
 REM chapters/metadata.tex but selected via the doctype= class option.
 set FORMS=taskbook proposal midterm
 
+REM Basenames of the master's or doctoral thesis and its spine (graduate theses;
+REM graduate.tex sets degree=master or degree=doctor, spine.tex doctype=spine).
+set GRADUATE=graduate spine
+
 REM Parse command line arguments
 set TARGET=%1
 if "%TARGET%"=="" set TARGET=all
@@ -39,7 +43,7 @@ if "%TARGET%"=="help" goto :help
 if "%TARGET%"=="view" goto :view
 if "%TARGET%"=="wordcount" goto :wordcount
 if "%TARGET%"=="fonts" goto :fonts
-for %%T in (all thesis pvc taskbook proposal midterm forms clean cleanall) do if "%TARGET%"=="%%T" goto :buildtarget
+for %%T in (all thesis pvc taskbook proposal midterm forms graduate spine clean cleanall) do if "%TARGET%"=="%%T" goto :buildtarget
 
 echo Unknown target: %TARGET%
 goto :help
@@ -81,6 +85,16 @@ goto :help
 :midterm
     echo Building midterm.pdf with %ENGINE%...
     latexmk %LATEXMK_OPT% midterm.tex
+    exit /b %ERRORLEVEL%
+
+:graduate
+    echo Building graduate.pdf with %ENGINE%...
+    latexmk %LATEXMK_OPT% graduate.tex
+    exit /b %ERRORLEVEL%
+
+:spine
+    echo Building spine.pdf with %ENGINE%...
+    latexmk %LATEXMK_OPT% spine.tex
     exit /b %ERRORLEVEL%
 
 :forms
@@ -168,7 +182,7 @@ goto :help
 :clean
     echo Cleaning auxiliary files...
     latexmk -c -bibtex -silent %THESIS%.tex 2>nul
-    for %%f in (%FORMS%) do (
+    for %%f in (%FORMS% %GRADUATE%) do (
         latexmk -c -bibtex -silent %%f.tex 2>nul
     )
     echo Clean complete.
@@ -177,7 +191,7 @@ goto :help
 :cleanall
     echo Cleaning all generated files...
     latexmk -C -bibtex -silent %THESIS%.tex 2>nul
-    for %%f in (%FORMS%) do (
+    for %%f in (%FORMS% %GRADUATE%) do (
         latexmk -C -bibtex -silent %%f.tex 2>nul
     )
     if exist %THESIS%.pdf (
@@ -185,7 +199,7 @@ goto :help
         pause
         goto :cleanall
     )
-    for %%f in (%FORMS%) do (
+    for %%f in (%FORMS% %GRADUATE%) do (
         if exist %%f.pdf (
             echo Close the file: '%%f.pdf'!
             pause
@@ -207,6 +221,8 @@ goto :help
     echo   proposal  - Build proposal.pdf (毕业设计（论文）开题报告)
     echo   midterm   - Build midterm.pdf (毕业设计（论文）中期报告)
     echo   forms     - Build taskbook.pdf, proposal.pdf, and midterm.pdf
+    echo   graduate  - Build graduate.pdf (硕士/博士学位论文, master's or doctoral thesis)
+    echo   spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)
     echo   fonts     - Download the Word template's fonts into fonts\ (second parameter: windows, founder, adobe or fandol)
     echo   help      - Show this help message
     echo   thesis    - Legacy alias for 'all'

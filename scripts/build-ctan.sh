@@ -18,11 +18,12 @@ CURRENT_YEAR="${CURRENT_YEAR:-$(date +%Y)}"
 PACKAGE_AUTHOR="${PACKAGE_AUTHOR:-TJ-CSCCG}"
 DOC_PDF="${DOC_PDF:-}"
 
-# The class hard-errors (\ClassError) without tongji-circled.def and the
-# tongji-cjk-font-*.def matching the requested fontset, so every .def
-# under style/ is a required runtime file, not an optional extra.
+# The class hard-errors (\ClassError) without tongji-circled.def, the
+# tongji-cjk-font-*.def matching the requested fontset and, for a master's or
+# doctoral thesis, tongji-graduate.def, so every .def under style/ is a
+# required runtime file, not an optional extra.
 for f in style/tongjithesis.cls style/tongjithesis.cfg \
-         style/tongji-circled.def \
+         style/tongji-circled.def style/tongji-graduate.def \
          style/font/tongji-cjk-font-fandol.def \
          style/font/tongji-cjk-font-mac.def \
          style/font/tongji-cjk-font-windows.def \
@@ -40,7 +41,7 @@ mkdir -p ctan/tongjithesis/example/figures ctan/tongjithesis/example/bib
 # \input's them by bare filename, so kpathsea resolves them from the same
 # texmf directory the user installs the class into.
 cp style/tongjithesis.cls style/tongjithesis.cfg ctan/tongjithesis/
-cp style/tongji-circled.def style/font/tongji-cjk-font-*.def ctan/tongjithesis/
+cp style/tongji-circled.def style/tongji-graduate.def style/font/tongji-cjk-font-*.def ctan/tongjithesis/
 cp figures/tongji.pdf figures/tongji-header.pdf ctan/tongjithesis/example/figures/
 # example.tex calls \tjbibresource{bib/note.bib} + \makereferences, so the
 # bibliography database has to ship with it or the example cannot compile.
@@ -70,6 +71,7 @@ This work consists of the files:
 - tongjithesis.cls (main class file)
 - tongjithesis.cfg (configuration file)
 - tongji-circled.def (circled numeral support)
+- tongji-graduate.def (master's and doctoral thesis format)
 - tongji-cjk-font-*.def (per-fontset CJK font definitions)
 - README.md (documentation)
 - tongjithesis.pdf (user guide: the compiled sample thesis)
@@ -78,15 +80,19 @@ HEREDOC
 
 # Generate README
 cat > ctan/tongjithesis/README.md << 'HEREDOC'
-# Tongji University Undergraduate Thesis Template
+# Tongji University Thesis Template
 
 ## Overview
 
-`tongjithesis` is a LaTeX class for creating undergraduate theses that comply with the official requirements of Tongji University, China. This template is designed to help students focus on content creation rather than formatting details.
+`tongjithesis` is a LaTeX class for bachelor's, master's and doctoral theses that comply with the official requirements of Tongji University, China. This template is designed to help students focus on content creation rather than formatting details.
 
 ## Features
 
 - Compliant with Tongji University's official undergraduate thesis requirements
+- Master's and doctoral theses (`degree=master|doctor`) after the graduate
+  school's writing guide of October 2025: Chinese and English covers, academic,
+  professional and equivalent-education degrees, the two declarations, the
+  spine and a blind-review version
 - Support for both one-sided and two-sided printing
 - Comprehensive formatting for title page, abstract, table of contents, chapters, etc.
 - Customized citation styles that comply with Chinese GB/T 7714-2025 standard
@@ -106,13 +112,15 @@ cat > ctan/tongjithesis/README.md << 'HEREDOC'
 ## Installation
 
 1. **Manual Installation**:
-   - Copy `tongjithesis.cls`, `tongjithesis.cfg`, `tongji-circled.def` and the
-     `tongji-cjk-font-*.def` files to your project directory, or
+   - Copy `tongjithesis.cls`, `tongjithesis.cfg`, `tongji-circled.def`,
+     `tongji-graduate.def` and the `tongji-cjk-font-*.def` files to your project
+     directory, or
    - Install to your local texmf tree (recommended)
 
-   All of these files are required: the class `\input`s `tongji-circled.def` and the
-   `tongji-cjk-font-<fontset>.def` matching the `fontset` option, and errors out if
-   either is missing. Keep them in the same directory as the class.
+   All of these files are required: the class `\input`s `tongji-circled.def`, the
+   `tongji-cjk-font-<fontset>.def` matching the `fontset` option and, for a master's
+   or doctoral thesis, `tongji-graduate.def`, and errors out if one is missing. Keep
+   them in the same directory as the class.
 
 2. **Install to TEXMF tree**:
    - For TeX Live on Unix-like systems: `~/texmf/tex/latex/tongjithesis/`
@@ -168,9 +176,10 @@ not have is an error that lists the valid values.
 
 `tongjithesis.pdf` (`texdoc tongjithesis`) is the compiled sample thesis: its
 first chapter is the user guide (class options, every `\tjsetup` key, document structure,
-the task book, opening report and mid-term report forms, fonts, blind review),
-and the other chapters demonstrate headings, floats, mathematics, citations and
-the bibliography. The full template project, with Overleaf and local build
+the task book, opening report and mid-term report forms, master's and doctoral
+theses, fonts, blind review), and the other chapters demonstrate headings,
+floats, mathematics, citations and the bibliography. The full template project,
+with the graduate sample (graduate.tex) and Overleaf and local build
 instructions, is on GitHub.
 
 ## License
@@ -191,6 +200,7 @@ LICENSE                       # License information
 tongjithesis.cls              # Main LaTeX class file
 tongjithesis.cfg              # Configuration file
 tongji-circled.def            # Circled numeral glyph support
+tongji-graduate.def           # Master's and doctoral thesis format (degree=master|doctor)
 tongji-cjk-font-fandol.def    # CJK fonts: fandol  (fontset=fandol)
 tongji-cjk-font-mac.def       # CJK fonts: macOS   (fontset=mac)
 tongji-cjk-font-windows.def   # CJK fonts: Windows (fontset=windows)
