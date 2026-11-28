@@ -1,0 +1,32 @@
+\ProvidesFile{tongji-graduate.def}[v1.6.0 Graduate thesis format (TongjiThesis)] %x-release-please-version
+% 硕士、博士学位论文（degree=master|doctor）的版式。tongjithesis.cls 在本科版式之后读入本文件，
+% 本文件改写其中与学位有关的部分，并定义研究生论文特有的部分。
+%
+% 依据：《同济大学研究生学位论文写作参考指南》（研究生院，2025 年 10 月，下称“指南”）及
+% 研究生院随指南发布的写作参考示例；示例只有版式说明的部分（封面、书脊）参照 2025 年 5 月版
+% 示例。各学位评定分委员会可根据学科专业特点自行制定格式（指南前言），学院另有规定的从其规定。
+%
+% 字号用 ctex 的 \zihao；Word 的“磅”即 bp。固定行距写成 \setstretch 的倍数：
+% 目标磅数 ÷ (字号 × 1.2)，与本科的 \tjinfoabstractspread 同一算法。
+
+% ------------------------------------------
+% 学位与学位类型
+% ------------------------------------------
+\ExplSyntaxOn
+% \tj@grad@ifprofessional{<专业学位>}{<学术学位或同等学力>}
+\cs_new:Npn \tj@grad@ifprofessional
+  { \str_if_eq:VnTF \tongjidegreetype { professional } }
+% 封面：“硕士学位论文”“（学术学位）”。
+\cs_new:Npn \tj@grad@degreetitle
+  { \iftongjithesis@doctor 博士 \else 硕士 \fi 学位论文 }
+\cs_new:Npn \tj@grad@degreetype
+  {
+    \str_case:Vn \tongjidegreetype
+      {
+        { academic }     { （学术学位） }
+        { professional } { （专业学位） }
+        { equivalent }   { （同等学力） }
+      }
+  }
+\ExplSyntaxOff
+

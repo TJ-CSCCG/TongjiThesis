@@ -73,8 +73,16 @@
     \clist_if_in:NVT \c__tongjithesis_fontset_clist \tongjithesis@fontset
       { \msg_error:nne { tongjithesis } { fontset-missing } { \tongjithesis@fontset } }
   }
-\msg_new:nnn { tongjithesis } { degree-reserved }
-  { degree~=~#1~is~reserved~for~future~use.~Falling~back~to~bachelor~format. }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnVV }
+\msg_new:nnn { tongjithesis } { field-graduate }
+  {
+    field~=~humanities~applies~to~bachelor~theses~only.~A~degree~=~#1~thesis~
+    numbers~every~heading~in~Arabic~numerals,~so~field~=~science~is~used.
+  }
+\msg_new:nnn { tongjithesis } { degree-form }
+  {
+    doctype~=~#2~is~the~undergraduate~form,~so~degree~=~#1~does~not~change~it.
+  }
 
 \clist_const:Nn \c__tongjithesis_fontset_clist
   { auto, windows, founder, adobe, mac, fandol, texlive }
@@ -158,7 +166,8 @@
 \__tongjithesis_option_bool:nn { minted } { false }
 % biblatex（默认 true）：true 用 biblatex + biber，false 用 BibTeX + gbt7714。
 \__tongjithesis_option_bool:nn { biblatex } { true }
-% degree：bachelor（默认）；master、doctor 留作扩展，暂按 bachelor 排版并给出警告。
+% degree：bachelor（默认，本科毕业设计（论文））、master（硕士学位论文）、doctor（博士学位
+% 论文）。研究生学位论文的版式见 tongji-graduate.def。
 \__tongjithesis_option_choice:nNn { degree } \c__tongjithesis_degree_clist { bachelor }
 % field：science（默认，理工科）、humanities（文科：人文、法学、外语、艺术）。
 % 经管类属社科：编号要求依理工，撰写依理工模板。26 届为过渡期，可选 science 或
@@ -184,19 +193,32 @@
   }
 
 % 由选项派生的开关
+% \iftongjithesis@bachelor：本科；否则为研究生（master 或 doctor），\iftongjithesis@doctor 区分二者。
 \newif\iftongjithesis@bachelor
-\tongjithesis@bachelortrue
-\str_if_eq:VnF \tongjithesis@degree { bachelor }
-  { \msg_warning:nnV { tongjithesis } { degree-reserved } \tongjithesis@degree }
+\newif\iftongjithesis@doctor
+\str_case:Vn \tongjithesis@degree
+  {
+    { bachelor } { \tongjithesis@bachelortrue }
+    { doctor }   { \tongjithesis@doctortrue }
+  }
+% 研究生学位论文的层次标题一律用阿拉伯数字编号，不分理工与文科，field 只对本科生效。
 \newif\iftongjithesis@humanities
-\str_if_eq:VnT \tongjithesis@field { humanities } { \tongjithesis@humanitiestrue }
+\str_if_eq:VnT \tongjithesis@field { humanities }
+  {
+    \iftongjithesis@bachelor
+      \tongjithesis@humanitiestrue
+    \else
+      \msg_warning:nnV { tongjithesis } { field-graduate } \tongjithesis@degree
+      \tl_set:Nn \tongjithesis@field { science }
+    \fi
+  }
 \newif\iftongjithesis@algorithmtwoe
 \str_if_eq:VnT \tongjithesis@algo { algorithm2e } { \tongjithesis@algorithmtwoetrue }
 \let\iftjalgorithmtwoe\iftongjithesis@algorithmtwoe
 \newif\iftongjithesis@doctype@taskbook
 \newif\iftongjithesis@doctype@proposal
 \newif\iftongjithesis@doctype@midterm
-% \iftongjithesis@form：doctype 为 3 份行政表格之一（即非 thesis）。三者共享页边距、
+% \iftongjithesis@form：doctype 为 3 份行政表格之一（taskbook、proposal、midterm）。三者共享页边距、
 % 封面版式等行为，凡“是否为行政表格”的判断都用本开关，避免同一条件写成三重嵌套。
 \newif\iftongjithesis@form
 \str_case:Vn \tongjithesis@doctype
@@ -205,6 +227,13 @@
     { proposal } { \tongjithesis@doctype@proposaltrue \tongjithesis@formtrue }
     { midterm }  { \tongjithesis@doctype@midtermtrue  \tongjithesis@formtrue }
   }
+% 3 份表格是本科的表格，研究生学位不改变它们。
+\iftongjithesis@form
+  \iftongjithesis@bachelor \else
+    \msg_warning:nnVV { tongjithesis } { degree-form }
+      \tongjithesis@degree \tongjithesis@doctype
+  \fi
+\fi
 \ExplSyntaxOff
 \RequirePackage{etoolbox}
 
@@ -1708,9 +1737,10 @@
     school, major, student-id, author, title, subtitle, title-en, subtitle-en,
     advisor, date, abstract-title, abstract-subtitle, abstract-title-en,
     abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words,
-    info-materials, start-date, end-date, midterm-decision
+    info-materials, start-date, end-date, midterm-decision, degree-type
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
+\clist_const:Nn \c__tongjithesis_degree_type_clist { academic, professional, equivalent }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
 \tl_new:N \l__tongjithesis_setup_tl
@@ -1889,6 +1919,10 @@
       { \tl_gclear:N \tongjimidtermdecision }
       { \tl_gset_eq:NN \tongjimidtermdecision \l_keys_choice_tl }
   }
+% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）或 equivalent
+% （同等学力），决定封面学位类型一行与学科栏目的名称。
+\__tongjithesis_setup_choice:nNn { degree-type } \c__tongjithesis_degree_type_clist
+  { \tl_gset_eq:NN \tongjidegreetype \l_keys_choice_tl }
 % 未设置的字段为空。
 \clist_map_inline:nn
   {
@@ -1899,6 +1933,8 @@
     \tongjitaskbookweeks, \tongjimidtermdecision
   }
   { \tl_if_exist:NF #1 { \tl_new:N #1 } }
+\tl_new:N \tongjidegreetype
+\tl_gset:Nn \tongjidegreetype { academic }
 
 % 未知的键：类选项提示写到 \documentclass；否则给出编辑距离最近的键（相差不超过
 % 键长的三分之一，至少 1）。
@@ -2583,6 +2619,19 @@
     \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm directly.}%
   \fi\fi\fi
 }
+
+% ==========================================
+% Graduate Theses
+% ==========================================
+% 硕士、博士学位论文（degree=master|doctor）的版式在 tongji-graduate.def 中：它在上面的本科
+% 版式之上改写版心、页眉页脚、标题、图表题注、目录、摘要、附录与封面，并定义研究生论文
+% 特有的部分（符号说明、致谢、个人简历及学术成果、原创性声明与版权使用授权书）。
+% 3 份表格（本科）不读入它。
+\iftongjithesis@bachelor\else\iftongjithesis@form\else
+  \InputIfFileExists{tongji-graduate.def}{}
+    {\ClassError{tongjithesis}{Missing tongji-graduate.def}
+      {Copy tongji-graduate.def into the folder that holds tongjithesis.cls.}}
+\fi\fi
 
 % ==========================================
 % Configuration Input

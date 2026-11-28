@@ -1,0 +1,9 @@
+% A graduate thesis (degree=master|doctor) numbers every heading in Arabic
+% numerals, so field=humanities warns and the class uses field=science.
+\input{tjtest}
+\START
+\documentclass[degree=doctor, field=humanities, fontset=fandol]{tongjithesis}
+\makeatletter
+\TYPE{field: \tongjithesis@field}
+\makeatother
+\END
