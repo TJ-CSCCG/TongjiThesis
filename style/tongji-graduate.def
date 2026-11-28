@@ -106,6 +106,8 @@
     beforeskip  = {33.6bp},
     afterskip   = {18bp},
     fixskip     = true,
+    % twoside 时各部分从奇数页开始；文档类选项 openany 改为从下一页开始（空白页较少）。
+    break       = {\if@openright\cleardoublepage\else\clearpage\fi},
     afterindent = true,
   },
   section = {
@@ -536,12 +538,16 @@
 % ------------------------------------------
 % 指南 2.10、4.7：标题同章标题，正文仿宋小四号，行距 20 磅；列入目录。盲审版本只保留标题
 % （送盲审印刷格式：致谢页不能出现个人信息）。
-\NewDocumentEnvironment{acknowledgements}{+b}
+% 可选参数为文末右对齐的日期（示例：“2025年5月”），如 \begin{acknowledgements}[2027年6月]。
+\NewDocumentEnvironment{acknowledgements}{O{} +b}
   {%
     \chapter*{\tj@lang{致谢}{Acknowledgements}}%
     \addcontentsline{toc}{chapter}{\tj@lang{致谢}{Acknowledgements}}%
     \markboth{\tj@lang{致谢}{Acknowledgements}}{\tj@lang{致谢}{Acknowledgements}}%
-    \tjblind{{\fangsong #1\par}}{}%
+    \tjblind{{\fangsong #2\par
+      \if\relax\detokenize{#1}\relax\else
+        \vspace{\baselineskip}{\raggedleft #1\par}%
+      \fi}}{}%
   }
   {}
 
@@ -655,7 +661,7 @@
 \newcommand{\tj@grad@cutline}{%
   \par\noindent\hbox to\linewidth{\leaders\hbox to 6pt{\hss\rule[0.5ex]{3pt}{0.4pt}\hss}\hfill}\par}
 \newcommand{\tj@grad@declarationspage}{%
-  \cleardoublepage
+  \if@openright\cleardoublepage\else\clearpage\fi
   \thispagestyle{tj@gradplain}%
   \markboth{}{}%
   \begingroup

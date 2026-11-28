@@ -206,13 +206,13 @@
 
 版式按指南第 4 章设置：A4 纸，上、下边距 2.54cm，左、右边距 3.17cm，不画装订线；页眉从中文摘要开始，居中写所在部分或章的标题（如“摘要”“第1章 引言”）；页码居中，第 1 章之前用大写罗马数字，从第 1 章起用阿拉伯数字。正文宋体小四号，行距 20 磅；章标题“第1章 ×××”为黑体三号加粗居中，一级至三级节标题（1.1、1.1.1、1.1.1.1）依次为黑体小三号、四号、小四号，左顶格；摘要、目录、参考文献、附录、致谢等的标题与章标题相同。图题在图下、表题在表上，编号如“图3.1”“表3.3”。研究生学位论文不分理工与文科，\texttt{field} 选项只用于本科。
 
-论文自中文摘要起双面印刷，之前部分单面印刷：使用 \texttt{twoside} 选项时，\cs{MakeCover} 在中文封面与英文封面之后各留一个空白页，中文摘要从新的一张纸开始；封面用布纹纸，各章从奇数页开始。印刷本的书脊由 \verb|spine.tex|（\texttt{doctype=spine}）生成，构建命令为 \verb|make spine|：仿宋四号竖排，上方写题目，中间写姓名，下方写“同济大学”，距上下边界各 5cm；题目过长或含西文时，在 \verb|spine.tex| 中用 \cs{tjsetup}\verb|{title = ...}| 另写书脊上的题目。提交电子版时不需要书脊。
+论文自中文摘要起双面印刷，之前部分单面印刷：使用 \texttt{twoside} 选项时，\cs{MakeCover} 在中文封面与英文封面之后各留一个空白页，中文摘要从新的一张纸开始；封面用布纹纸，各章与摘要、目录等各部分从奇数页开始；文档类选项再加 \texttt{openany} 时改为从下一页开始，空白页较少（两张封面之后的空白页不变）。印刷本的书脊由 \verb|spine.tex|（\texttt{doctype=spine}）生成，构建命令为 \verb|make spine|：仿宋四号竖排，上方写题目，中间写姓名，下方写“同济大学”，距上下边界各 5cm；题目过长或含西文时，在 \verb|spine.tex| 中用 \cs{tjsetup}\verb|{title = ...}| 另写书脊上的题目。提交电子版时不需要书脊。
 
 封面的“硕士学位论文”与“（学术学位）”用隶书，字体集中没有隶书时（如 \texttt{fandol}、\texttt{texlive}）改用楷体（楷体没有粗体，不加粗），并在编译日志中给出警告；英文封面的题名与英文摘要的标题“ABSTRACT”用 Arial，系统没有时用 TeX Gyre Heros。模板不附带校徽，封面的校标默认为“同济大学”字样与英文校名，可用 \texttt{logo} 键换成正式校标的图片。使用外国语言接受学历教育的国际学生可用相应外国文字撰写，但须有中文摘要（指南 3.1）。
 
 \subsection{研究生学位论文的信息}
 
-研究生学位论文沿用\cref{tab:setup-keys}中的 \texttt{title}、\texttt{subtitle}、\texttt{title-en}、\texttt{subtitle-en}、\texttt{author}、\texttt{student-id}、\texttt{school}、\texttt{advisor} 与 \texttt{date}（封面只写年月：中文封面用汉字，如“二〇二七年六月”，英文封面如“June 2027”），另有\cref{tab:graduate-keys}中的键；本科不读取这些键。学科门类、学科、专业学位类别与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写。
+研究生学位论文沿用\cref{tab:setup-keys}中的 \texttt{title}、\texttt{subtitle}、\texttt{title-en}、\texttt{subtitle-en}、\texttt{author}、\texttt{student-id}、\texttt{school}、\texttt{advisor} 与 \texttt{date}（封面只写年月：中文封面用汉字，如“二〇二七年六月”，英文封面如“June 2027”），另有\cref{tab:graduate-keys}中的键；本科不读取这些键。学科门类、学科、专业学位类别与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写。示例的学术学位封面注明“可根据实际情况填写两位指导教师”：两位指导教师都写在 \texttt{advisor} 中，如 \verb|advisor = {李共济\quad 教授\quad 王济民\quad 研究员}|（英文封面的写在 \texttt{advisor-en} 中）；经正式批准备案的副导师或行业导师另写在 \texttt{co-advisor} 中。
 
 \begin{table}[htbp]
   \centering
@@ -243,13 +243,13 @@
 
 \subsection{符号说明、致谢与个人简历}
 
-\texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
+\texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢，可选参数为文末右对齐的日期，如 \verb|\begin{acknowledgements}[2027年6月]|。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
 
 本人的成果已收在参考文献数据库（\verb|.bib|）中时，可在 \texttt{resume} 环境中用 \cs{tjpublications}\verb|{键 = 盲审版的作者, ...}| 列出（需 \texttt{biblatex=true}）：成果按参考文献的格式排版（指南 4.7），单独从 [1] 编号，不进入正文的参考文献表；盲审版本不印作者、编者与译者，改印“=”后的文字。例如 \verb|\tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}| 在正式版中列出两条文献的全部作者，在盲审版本中写作“第一作者. 题名[J]. ……”。不需要盲审版的写法时只写键。使用 \texttt{biblatex=false} 时，用 \texttt{publications} 环境逐条书写。
 
 \subsection{研究生学位论文的盲审版本}\label{sec:graduate-blind}
 
-\texttt{blind=true} 按《同济大学研究生学位论文送盲审印刷格式的统一要求》排版盲审版本：中英文封面的姓名、学号、指导教师、副导师或行业导师与联合培养单位留空，不显示资助项目，学院、学科与题目保留；致谢只保留标题；PDF 文档属性中不写作者。书脊是单独的文档，在 \verb|spine.tex| 中同样设置 \texttt{blind=true}，书脊即不写姓名。原创性声明与版权使用授权书不签名，模板生成的签名处本就留空。个人简历与学术成果中的个人信息用 \cs{tjblind} 写出盲审版：个人简历留空，学术成果只注明本人是第几作者，项目名称写作“某项目”，写法见 \verb|chapters/graduate/resume.tex|；正文中的项目名称、代号同样用 \cs{tjblind} 隐去。研究生学位论文送查重的版本与送盲审的版本相同，即盲审版本。各学院的要求不尽相同（如有的学院删去两页声明，有的隐去学院名称），以学院的通知为准。
+\texttt{blind=true} 按《同济大学研究生学位论文送盲审印刷格式的统一要求》排版盲审版本：中英文封面的姓名、学号、指导教师、副导师或行业导师与联合培养单位留空，不显示资助项目，学院、学科与题目保留；致谢只保留标题；PDF 文档属性中不写作者。书脊是单独的文档，在 \verb|spine.tex| 中同样设置 \texttt{blind=true}，书脊即不写姓名。原创性声明与版权使用授权书不签名：不插入 \texttt{declarations-file}，\texttt{declarations = keep}（默认）排出未签名的一页，\texttt{omit} 不排。个人简历与学术成果中的个人信息用 \cs{tjblind} 写出盲审版：个人简历留空，学术成果只注明本人是第几作者，项目名称写作“某项目”，写法见 \verb|chapters/graduate/resume.tex|；正文中的项目名称、代号同样用 \cs{tjblind} 隐去。研究生学位论文送查重的版本与送盲审的版本相同，即盲审版本。各学院的要求不尽相同（如有的学院删去两页声明，有的隐去学院名称），以学院的通知为准。
 
 \section{英文论文}\label{sec:english}
 
