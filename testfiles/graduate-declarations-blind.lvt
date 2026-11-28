@@ -1,0 +1,18 @@
+% A blind graduate thesis never inserts the signed declarations-file: with
+% declarations = keep (the default) it typesets the unsigned page, with
+% declarations = omit nothing.
+\input{tjtest}
+\documentclass[blind, degree=master, fontset=fandol]{tongjithesis}
+\begin{document}
+\makeatletter
+\renewcommand\tj@grad@declarationspage{\TYPE{declarations: the generated page}}
+\renewcommand\tj@grad@insertpdf[1]{\TYPE{declarations: the pages of #1}}
+\makeatother
+\START
+\tjsetup{declarations-file = signed-declarations.pdf}
+\TYPE{keep:}
+\MakeDeclarations
+\tjsetup{declarations = omit}
+\TYPE{omit:}
+\MakeDeclarations
+\END

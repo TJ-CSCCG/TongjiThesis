@@ -1,5 +1,5 @@
 % blind leaves the graduate cover's name, student ID, advisors and joint unit
-% blank and omits the funding line, keeps the school, disciplines and title,
+% blank and omits the funding lines, keeps the school, disciplines and title,
 % and keeps the author out of the PDF properties.
 \input{tjtest}
 \documentclass[blind, degree=master, fontset=fandol]{tongjithesis}
@@ -23,6 +23,7 @@
   co-advisor-en = Prof. Zhao,
   joint-unit    = 某研究院,
   funding       = 某基金资助项目,
+  funding-en    = A Funded Project,
   date          = 2027-06-01,
 }
 \TYPEGRADCOVER

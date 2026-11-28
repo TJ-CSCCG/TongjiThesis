@@ -1,6 +1,7 @@
 % The Chinese and English covers of a master's thesis read the graduate
 % \tjsetup keys; a professional degree names its category and field, and its
-% co-advisor is the industry mentor. A secrecy level marks the cover.
+% co-advisor is the industry mentor. A secrecy level marks the cover, and the
+% funded project shows on both covers.
 \input{tjtest}
 \documentclass[degree=master, fontset=fandol]{tongjithesis}
 \begin{document}
@@ -30,6 +31,7 @@
   joint-unit            = 某研究院,
   joint-unit-en         = An Institute,
   funding               = 某基金资助项目,
+  funding-en            = A Funded Project,
   secret-level          = secret,
   secret-years          = 2,
   date                  = 2027-06-01,

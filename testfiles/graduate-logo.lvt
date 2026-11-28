@@ -1,0 +1,17 @@
+% The graduate covers show the logo key's image, the official 2.6 cm x 10 cm
+% mark with the emblem, fitted into that box; without the key, the wordmark
+% from figures/tongji.pdf.
+\input{tjtest}
+\documentclass[degree=master, fontset=fandol]{tongjithesis}
+\begin{document}
+\makeatletter
+\setbox0\hbox{\renewcommand\includegraphics[2][]{\mbox{}}\tj@grad@logo}
+\START
+\begingroup
+\renewcommand\includegraphics[2][]{\TYPE{\string\includegraphics[#1]{#2}}\mbox{}}
+\setbox0\hbox{\tj@grad@logo}
+\tjsetup{logo = emblem-logo.pdf}
+\setbox0\hbox{\tj@grad@logo}
+\endgroup
+\makeatother
+\END

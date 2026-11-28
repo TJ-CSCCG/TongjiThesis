@@ -1491,6 +1491,13 @@
 \newcommand{\tjlongtablecont}[1]{%
   \multicolumn{#1}{r@{\hspace{2em}}}{\zihao{5}\songti\tj@lang{续表~\thetable}{\tablename~\thetable\ (continued)}}\\%
 }
+% 转页处的表尾：横线与右对齐的“续下页”。用法：在 longtable 的 \endfoot 之前调用
+% \tjlongtablefoot{列数}。研究生学位论文的续表与表尾见 tongji-graduate.def。
+\newcommand{\tjlongtablefoot}[1]{\hline\multicolumn{#1}{r}{\tj@lang{续下页}{continued on next page}}}
+% \tjifgraduate{<研究生>}{<本科>}：硕士、博士学位论文（degree=master|doctor）取第一个参数，本科取
+% 第二个；供本科与研究生共用的文字（如示例章节）写出各自的规定。
+\newcommand{\tjifgraduate}{%
+  \iftongjithesis@bachelor\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
 
 % 大段引文（撰写规范（十四））：超过 4 行的引文独立成段，不加引号，与正文上下各空一行，
 % 整体左缩进 4 个字符、右侧与正文对齐，字体与行距同正文；出处在下一行右对齐，
@@ -2130,11 +2137,14 @@
     school-en, author-en, advisor-en, co-advisor, co-advisor-en, category,
     category-en, discipline, discipline-en, subdiscipline, subdiscipline-en,
     research-direction, research-direction-en, joint-unit, joint-unit-en,
-    funding, secret-level, secret-years
+    funding, funding-en, secret-level, secret-years, logo, declarations-file,
+    declarations
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
-\clist_const:Nn \c__tongjithesis_degree_type_clist { academic, professional, equivalent }
+\clist_const:Nn \c__tongjithesis_degree_type_clist
+  { academic, professional, equivalent-academic, equivalent-professional }
 \clist_const:Nn \c__tongjithesis_secret_level_clist { none, secret, confidential }
+\clist_const:Nn \c__tongjithesis_declarations_clist { keep, omit }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
 \tl_new:N \l__tongjithesis_setup_tl
@@ -2316,7 +2326,13 @@
     joint-unit           .tl_gset:N = \tongjijointunit ,
     joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
     funding              .tl_gset:N = \tongjifunding ,
+    funding-en           .tl_gset:N = \tongjifundingeng ,
+    % 封面校标的图片文件（含校徽的 2.6cm×10cm 正式校标），不设置时用校名字样。
+    logo                 .tl_gset:N = \tongjilogo ,
     secret-years         .tl_gset:N = \tongjisecretyears ,
+    % 研究生学位论文的原创性声明与版权使用授权书：签名后扫描的 PDF，\MakeDeclarations 插入
+    % 它的全部页面代替生成的一页（盲审版本不用）。
+    declarations-file    .tl_gset:N = \tongjideclarationsfile ,
     unknown              .code:n    = \__tongjithesis_setup_unknown: ,
   }
 % 成果类型：thesis（毕业论文）、design（毕业设计）、engineering（工程设计类毕业设计，
@@ -2331,8 +2347,9 @@
       { \tl_gclear:N \tongjimidtermdecision }
       { \tl_gset_eq:NN \tongjimidtermdecision \l_keys_choice_tl }
   }
-% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）或 equivalent
-% （同等学力），决定封面学位类型一行与学科栏目的名称。
+% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）、
+% equivalent-academic（同等学力学术型）或 equivalent-professional（同等学力专业型），决定封面
+% 学位类型一行与学科栏目的名称。
 \__tongjithesis_setup_choice:nNn { degree-type } \c__tongjithesis_degree_type_clist
   { \tl_gset_eq:NN \tongjidegreetype \l_keys_choice_tl }
 % 密级（研究生涉密学位论文）：none（默认，不标注）、secret（秘密）或 confidential（机密），
@@ -2343,6 +2360,10 @@
       { \tl_gclear:N \tongjisecretlevel }
       { \tl_gset_eq:NN \tongjisecretlevel \l_keys_choice_tl }
   }
+% 研究生学位论文盲审版本的原创性声明与版权使用授权书：keep（默认，排出未签名的一页）或
+% omit（不排）。
+\__tongjithesis_setup_choice:nNn { declarations } \c__tongjithesis_declarations_clist
+  { \tl_gset_eq:NN \tongjideclarations \l_keys_choice_tl }
 % 未设置的字段为空。
 \clist_map_inline:nn
   {
@@ -2355,6 +2376,8 @@
   { \tl_if_exist:NF #1 { \tl_new:N #1 } }
 \tl_new:N \tongjidegreetype
 \tl_gset:Nn \tongjidegreetype { academic }
+\tl_new:N \tongjideclarations
+\tl_gset:Nn \tongjideclarations { keep }
 
 % 未知的键：类选项提示写到 \documentclass；否则给出编辑距离最近的键（相差不超过
 % 键长的三分之一，至少 1）。
@@ -3040,19 +3063,23 @@
 % 文字竖排，每个汉字占一行，排在页面的竖直中线上：题目上端与“同济大学”下端各距页边 5cm，
 % 姓名居于两者之间。题目过长或含西文时，在 spine.tex 中用 \tjsetup{title = ...} 另写书脊上的题目。
 % 盲审版本不写姓名。不画装订线。
-\newcommand{\tj@spinecolumn}[1]{%
-  \parbox[t]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #1}}
+% \tj@spinecolumn[<t|c|b>]{<文字>}：一列竖排文字；位置参数同 \parbox。“同济大学”一列以
+% 末行对齐（b），整列落在距下边界 5cm 之内，不会因其余各行的深度伸出下边界。
+\newcommand{\tj@spinecolumn}[2][t]{%
+  \parbox[#1]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #2}}
 \newcommand{\MakeSpine}{%
   \global\tjbindinglinefalse
   \thispagestyle{empty}%
   \AddToShipoutPictureFG*{%
     \AtPageUpperLeft{\put(\LenToUnit{.5\paperwidth},\LenToUnit{-5cm}){%
       \makebox(0,0)[t]{\vbox to\dimexpr\paperheight-10cm\relax{%
+        \offinterlineskip
         \hbox{\tj@spinecolumn{\tjtitlecninline{\tongjithesistitle}}}%
         \vfill
-        \hbox{\tj@spinecolumn{\tjblind{\tongjiauthor}{}}}%
+        \hbox{\tj@spinecolumn[c]{\tjblind{\tongjiauthor}{}}}%
         \vfill
-        \hbox{\tj@spinecolumn{\tongjiuniversity}}}}}}%
+        \hbox{\tj@spinecolumn[b]{\tongjiuniversity}}%
+        \boxmaxdepth\z@}}}}%
   }%
   \null\clearpage
 }
