@@ -218,7 +218,7 @@ Chinese fonts have no italics, so the template uses Kai instead. The sets withou
 
 When an anonymized thesis is required (for example, a blind review organized by your college), change `blind=false` to `blind=true` and recompile instead of editing the content by hand:
 
-- the cover keeps its fields but leaves the student's name, student ID and advisor blank;
+- the cover keeps its fields but leaves the student's name, student ID and advisor blank, and the task book, opening report and mid-term report leave the name and student ID blank;
 - the acknowledgements are left out (`\tjblind{\input{chapters/ack}}{}` in `main.tex`);
 - the PDF's document properties name no author.
 

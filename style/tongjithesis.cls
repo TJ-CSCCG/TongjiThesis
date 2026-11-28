@@ -2401,7 +2401,7 @@
 % 课题信息表：任务书/开题报告/中期报告共用。沿用论文封面 \MakeCover 的版式——
 % 整体居中，每个字段独占一行，用 \ulinecentered 定宽下划线：下划线长度、位置
 % 不随是否填写而变化（空则为纯下划线，内容过长则在定宽内居中换行），与论文
-% 封面风格统一。
+% 封面风格统一。blind=true 时学生姓名与学号留空，与论文封面一致。
 \newcommand{\tj@formsubjecttable}{%
   \begin{center}
     \begin{tjformtable}{M{5em}M{22em}}
@@ -2409,8 +2409,8 @@
       副\enskip{}标\enskip{}题 & \ulinecentered{\tongjithesissubtitle} \\
       学\quad{}\quad{}院 & \ulinecentered{\tongjischool} \\
       专\quad{}\quad{}业 & \ulinecentered{\tongjimajor} \\
-      学生姓名 & \ulinecentered{\tongjiauthor} \\
-      学\quad{}\quad{}号 & \ulinecentered{\tongjiauthornumber} \\
+      学生姓名 & \ulinecentered{\tjblind{\tongjiauthor}{}} \\
+      学\quad{}\quad{}号 & \ulinecentered{\tjblind{\tongjiauthornumber}{}} \\
     \end{tjformtable}
   \end{center}%
 }
