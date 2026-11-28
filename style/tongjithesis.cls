@@ -1676,10 +1676,7 @@
       { Valid~keys:~\clist_use:Nn \c__tongjithesis_setup_keys_clist { ,~ } . }
       { Did~you~mean~'#2'? }
   }
-  {
-    Valid~keys:~\clist_use:Nn \c__tongjithesis_setup_keys_clist { ,~ } .~
-    Chapter~1~of~the~sample~thesis~(texdoc~tongjithesis)~describes~each~key.
-  }
+  { Chapter~1~of~the~sample~thesis~(texdoc~tongjithesis)~describes~each~key. }
 \msg_new:nnnn { tongjithesis } { setup-class-option }
   { '#1'~is~a~class~option,~not~a~\iow_char:N \\tjsetup~key. }
   { Set~it~in~\iow_char:N \\documentclass[#1~=~...]{tongjithesis}~instead. }
