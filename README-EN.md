@@ -18,7 +18,7 @@
 LaTeX template for Tongji University undergraduate thesis (design).
 
 > [!NOTE]
-> Full sample PDFs: [Release page](https://github.com/TJ-CSCCG/TongjiThesis/releases) or [Overleaf Template PDF](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn.pdf). Detailed option documentation is in the compiled template guide (Chapter 1).
+> Full sample PDFs: [Release page](https://github.com/TJ-CSCCG/TongjiThesis/releases), or run `texdoc tongjithesis` on a computer with TeX Live. Detailed option documentation is in the compiled template guide (Chapter 1).
 
 ---
 
@@ -26,7 +26,7 @@ LaTeX template for Tongji University undergraduate thesis (design).
 
 | Method             | Description                                                                                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overleaf**       | Use the [Overleaf template](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn) directly — zero setup |
+| **Overleaf**       | [Open the latest version in Overleaf](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip) to create a project in one click; see [Using Overleaf](#using-overleaf) |
 | **Local**          | Install [TeX Live 2026+](https://tug.org/texlive/quickinstall.html), clone the repo, run `make`                                                         |
 | **GitHub Actions** | [Build and download the thesis or forms](#compiling-in-github-actions) in your fork                                                                     |
 
@@ -46,17 +46,17 @@ LaTeX template for Tongji University undergraduate thesis (design).
 
 ### Online Use
 
-#### Using Directly via Overleaf Template
+#### Using Overleaf
+
+[Open the latest version in Overleaf](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip): the link always points to the latest release's project file (`TongjiThesis-overleaf.zip`), and after you log in Overleaf creates a project with XeLaTeX and `main.tex` as the main file.
 
 > [!IMPORTANT]
-> When using the Overleaf template, check the compiler and main entry settings:
->
-> - Set `main.tex` as the main entry file, instead of other files (such as `tongjithesis.cls`);
-> - Use `XeLaTeX` or `LuaLaTeX` compilers; `pdfLaTeX` is not supported.
+> - The compiler must be `XeLaTeX` or `LuaLaTeX` and the main file `main.tex`; `pdfLaTeX` is not supported.
+> - If the build reports a bibliography style as not found, choose TeX Live 2026 or newer under **Menu → Settings → TeX Live version**.
+> - Overleaf's free plan limits compile time, and a full thesis may time out. Comment out the chapters you are not working on in `main.tex`, or compile locally or with GitHub Actions.
+> - To use the Zhongyi fonts of the Word template, upload the font files from `windows.zip` to a `fonts` folder in the project; see [Font Selection](#font-selection).
 
-#### Importing This Repository on Overleaf
-
-Download this repository via `Code | Download ZIP` and drag-and-drop the ZIP file into [Overleaf](https://www.overleaf.com/).
+The version in Overleaf's [template gallery](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn) is updated only after Overleaf reviews it and may lag behind the latest release; you can also download this repository via `Code | Download ZIP` and drag the ZIP into Overleaf.
 
 #### Compiling in GitHub Actions
 
@@ -127,6 +127,16 @@ Install the LaTeX Workshop plugin, then **open this project's root directory dir
 ##### Using in Docker
 
 For detailed usage, see [TongjiThesis-env](https://github.com/TJ-CSCCG/TongjiThesis-env).
+
+### Updating the Template
+
+To update the template in the middle of writing, replace only the `style/` folder; your own `main.tex`, `chapters/` and other content stay as they are:
+
+1. Download [`TongjiThesis-style.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-style.zip) from the latest release;
+2. Delete the project's `style/` folder and put the archive's `style/` in its place (on Overleaf, delete the `style` folder first, then upload the files in the archive);
+3. Check the "Note" and new items in the [CHANGELOG](CHANGELOG.md) for changes to the output (for example fonts or bold text).
+
+TeX Live 2026 and later also carry the class (`tlmgr update tongjithesis`). The project's `style/` folder takes precedence over the TeX Live copy, so a thesis always uses the copy in its project and cannot change by surprise when the system updates.
 
 ### Template Configuration
 

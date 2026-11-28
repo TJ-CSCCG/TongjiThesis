@@ -8,11 +8,15 @@
 #                                    example to prove the package is usable
 #
 # Run from the repository root. Optional: CURRENT_YEAR, PACKAGE_AUTHOR
-# (publish.yml exports PACKAGE_AUTHOR; the defaults below cover the rest).
+# (publish.yml exports PACKAGE_AUTHOR; the defaults below cover the rest), and
+# DOC_PDF: the compiled sample thesis, whose chapter 1 is the user guide. When
+# set, it ships as tongjithesis.pdf, which `texdoc tongjithesis` opens; Publish
+# always sets it, CI's build-ctan job does not need it.
 set -euo pipefail
 
 CURRENT_YEAR="${CURRENT_YEAR:-$(date +%Y)}"
 PACKAGE_AUTHOR="${PACKAGE_AUTHOR:-TJ-CSCCG}"
+DOC_PDF="${DOC_PDF:-}"
 
 # The class hard-errors (\ClassError) without tongji-circled.def and the
 # tongji-cjk-font-*.def matching the requested fontset, so every .def
@@ -41,6 +45,10 @@ cp figures/tongji.pdf figures/tongji-header.pdf ctan/tongjithesis/example/figure
 # example.tex calls \tjbibresource{bib/note.bib} + \makereferences, so the
 # bibliography database has to ship with it or the example cannot compile.
 cp bib/note.bib ctan/tongjithesis/example/bib/
+if [ -n "$DOC_PDF" ]; then
+  [ -f "$DOC_PDF" ] || { echo "Error: DOC_PDF $DOC_PDF not found"; exit 1; }
+  cp "$DOC_PDF" ctan/tongjithesis/tongjithesis.pdf
+fi
 
 # Generate LICENSE
 cat > ctan/tongjithesis/LICENSE << HEREDOC
@@ -64,6 +72,7 @@ This work consists of the files:
 - tongji-circled.def (circled numeral support)
 - tongji-cjk-font-*.def (per-fontset CJK font definitions)
 - README.md (documentation)
+- tongjithesis.pdf (user guide: the compiled sample thesis)
 - example/ (example files)
 HEREDOC
 
@@ -144,7 +153,12 @@ cat > ctan/tongjithesis/README.md << 'HEREDOC'
 
 ## Documentation
 
-For detailed documentation, please refer to the GitHub repository.
+`tongjithesis.pdf` (`texdoc tongjithesis`) is the compiled sample thesis: its
+first chapter is the user guide (class options, metadata, document structure,
+the task book, opening report and mid-term report forms, fonts, blind review),
+and the other chapters demonstrate headings, floats, mathematics, citations and
+the bibliography. The full template project, with Overleaf and local build
+instructions, is on GitHub.
 
 ## License
 
@@ -153,12 +167,13 @@ This template is licensed under the LaTeX Project Public License (LPPL) version 
 ## Links
 
 - GitHub: https://github.com/TJ-CSCCG/TongjiThesis
-- Overleaf: https://www.overleaf.com/latex/templates/tongji-university-undergraduate-thesis-template/tfvdvyggqybn
+- Open the latest release in Overleaf: https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip
 HEREDOC
 
 # Generate MANIFEST
 cat > ctan/tongjithesis/MANIFEST << 'HEREDOC'
 README.md                     # Package description and usage information
+tongjithesis.pdf              # User guide: the compiled sample thesis
 LICENSE                       # License information
 tongjithesis.cls              # Main LaTeX class file
 tongjithesis.cfg              # Configuration file
@@ -186,7 +201,7 @@ cat > ctan/tongjithesis/example/example.tex << 'HEREDOC'
 \documentclass[
   oneside,
   degree=bachelor,
-  fullwidthstop=false,
+  fullwidthstop=circle,
   fontset=auto,
   times=false,
   minted=false,
@@ -318,6 +333,9 @@ required_files=(
   "ctan/tongjithesis/example/figures/tongji.pdf"
   "ctan/tongjithesis/example/figures/tongji-header.pdf"
 )
+if [ -n "$DOC_PDF" ]; then
+  required_files+=("ctan/tongjithesis/tongjithesis.pdf")
+fi
 for file in "${required_files[@]}"; do
   [ -f "$file" ] || { echo "Error: $file missing"; exit 1; }
 done
