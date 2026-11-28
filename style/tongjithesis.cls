@@ -1000,8 +1000,8 @@
 % 设置摘要与目录页样式（如页眉、页脚等）
 \fancypagestyle{firststyle}{
   \fancyhf{}
-  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm]{figures/tongji-header.pdf}~}
-  \fancyhead[RE]{~\includegraphics[height=1.14cm]{figures/tongji-header.pdf}\hspace*{1cm}}
+  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}~}
+  \fancyhead[RE]{~\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}\hspace*{1cm}}
   \fancyhead[RO,LE]{\tjfontbody ~\tjheadertext~\\}
   \fancyfoot[C]{\tjfontbody \thepage}
   \renewcommand{\headrule}{\tjdoubleheadrule}
@@ -1011,8 +1011,8 @@
 % 设置正文页样式（如页眉、页脚等）
 \fancypagestyle{mainstyle}{
   \fancyhf{}
-  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm]{figures/tongji-header.pdf}~}
-  \fancyhead[RE]{~\includegraphics[height=1.14cm]{figures/tongji-header.pdf}\hspace*{1cm}}
+  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}~}
+  \fancyhead[RE]{~\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}\hspace*{1cm}}
   \fancyhead[RO,LE]{\tjfontbody ~\tjheadertext~\\}
   \fancyfoot[RO]{{\tjfontbody 共\quad \pageref{LastPage}\quad 页\quad 第\quad \thepage \quad 页}}
   \fancyfoot[LE]{{\tjfontbody 第\quad \thepage \quad 页\quad 共\quad \pageref{LastPage}\quad 页}}
@@ -2133,7 +2133,7 @@
       \pagestyle{empty}% 防止多页封面在第二页出现页码（titlepage 只 \thispagestyle empty）
       \vfill
 
-      \includegraphics[height=2.5cm]{figures/tongji.pdf}\\
+      \includegraphics[height=2.5cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
 
       \tjfonttitle\MakeUppercase{\textbf{\tongjiuniversityeng}}\\
       % \vskip 20pt
@@ -2506,7 +2506,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 任务书}\par
     \vspace{3\baselineskip}
@@ -2539,7 +2539,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 开题报告}\par
     \vspace{3\baselineskip}
@@ -2558,7 +2558,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 中期报告}\par
     \vspace{3\baselineskip}
