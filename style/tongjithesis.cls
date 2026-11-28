@@ -1693,6 +1693,12 @@
     For~the~current~date~write~#1~=~\iow_char:N \\the\iow_char:N \\year-
     \iow_char:N \\the\iow_char:N \\month-\iow_char:N \\the\iow_char:N \\day.
   }
+\msg_new:nnnn { tongjithesis } { setup-date-invalid }
+  { \iow_char:N \\tjsetup~key~'#1'~got~'#2',~which~is~not~a~calendar~date. }
+  {
+    The~year~starts~at~1,~the~month~runs~from~1~to~12~and~the~day~stays~
+    within~the~month~(February~has~29~days~only~in~a~leap~year).
+  }
 \msg_new:nnn { tongjithesis } { deprecated-command }
   {
     \iow_char:N \\#1~is~deprecated;~use~
@@ -1721,6 +1727,44 @@
 \cs_generate_variant:Nn \keys_if_exist:nnTF { nV }
 \cs_generate_variant:Nn \msg_error:nnnn { nnee }
 
+% \__tongjithesis_date_if_valid:nnnTF {<年>} {<月>} {<日>}：年不小于 1，月在 1–12 之间，
+% 日不超过该月的天数（闰年：能被 4 整除而不能被 100 整除，或能被 400 整除）。
+\prg_new_conditional:Npnn \__tongjithesis_date_if_valid:nnn #1#2#3 { TF }
+  {
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn {#1} > { 0 } }
+        { \int_compare_p:nNn {#2} > { 0 } }
+        { \int_compare_p:nNn {#2} < { 13 } }
+        { \int_compare_p:nNn {#3} > { 0 } }
+        { \int_compare_p:nNn {#3} < { \__tongjithesis_month_days:nn {#1} {#2} + 1 } }
+      }
+      { \prg_return_true: }
+      { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \__tongjithesis_date_if_valid:nnn { eee } { TF }
+\cs_new:Npn \__tongjithesis_month_days:nn #1#2
+  {
+    \int_case:nnF {#2}
+      {
+        { 2 }
+          {
+            \bool_lazy_or:nnTF
+              { \int_compare_p:nNn { \int_mod:nn {#1} { 400 } } = { 0 } }
+              {
+                \bool_lazy_and_p:nn
+                  { \int_compare_p:nNn { \int_mod:nn {#1} { 4 } } = { 0 } }
+                  { ! \int_compare_p:nNn { \int_mod:nn {#1} { 100 } } = { 0 } }
+              }
+              { 29 } { 28 }
+          }
+        { 4 } { 30 }
+        { 6 } { 30 }
+        { 9 } { 30 }
+        { 11 } { 30 }
+      }
+      { 31 }
+  }
 % \__tongjithesis_date_gset:nnNNN {<键>} {<值>} <年> <月> <日>：<值> 先展开
 % （以便写 \the\year-\the\month-\the\day；受保护的命令原样保留），再按 YYYY-MM-DD
 % 拆为不带前导零的数字；空值清空三项。
@@ -1734,22 +1778,17 @@
           { \A \s* (\d{4}) - (\d{1,2}) - (\d{1,2}) \s* \Z }
           \l__tongjithesis_date_tl \l__tongjithesis_date_seq
           {
-            \bool_lazy_and:nnTF
-              {
-                \int_compare_p:nNn { \seq_item:Nn \l__tongjithesis_date_seq { 3 } } > { 0 }
-                && \int_compare_p:nNn { \seq_item:Nn \l__tongjithesis_date_seq { 3 } } < { 13 }
-              }
-              {
-                \int_compare_p:nNn { \seq_item:Nn \l__tongjithesis_date_seq { 4 } } > { 0 }
-                && \int_compare_p:nNn { \seq_item:Nn \l__tongjithesis_date_seq { 4 } } < { 32 }
-              }
+            \__tongjithesis_date_if_valid:eeeTF
+              { \seq_item:Nn \l__tongjithesis_date_seq { 2 } }
+              { \seq_item:Nn \l__tongjithesis_date_seq { 3 } }
+              { \seq_item:Nn \l__tongjithesis_date_seq { 4 } }
               {
                 \tl_gset:Ne #3 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 2 } } }
                 \tl_gset:Ne #4 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 3 } } }
                 \tl_gset:Ne #5 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 4 } } }
               }
               {
-                \msg_error:nnne { tongjithesis } { setup-date } {#1}
+                \msg_error:nnne { tongjithesis } { setup-date-invalid } {#1}
                   { \exp_not:V \l__tongjithesis_date_tl }
               }
           }
@@ -2326,14 +2365,16 @@
   \pgfcalendardatetojulian{\tongjitaskbookendyear-\tj@zeropad{\tongjitaskbookendmonth}-\tj@zeropad{\tongjitaskbookendday}}{\tj@julianend}%
   \ifnum\tj@julianend<\tj@julianstart
     \ClassError{tongjithesis}{The task book's end-date is before its start-date}{Swap the values of start-date and end-date in \string\tjsetup.}%
+    \gdef\tongjitaskbookweeks{0}%
+  \else
+    % \numexpr's "/" rounds to nearest (ties away from zero), not truncates,
+    % so a plain (delta+7-1)/7 ceiling-division trick silently over-counts by
+    % one week for many date ranges. \divide truncates (unlike \numexpr's "/"),
+    % so compute the sum with \numexpr and only then \divide.
+    \tj@weeks=\numexpr\tj@julianend-\tj@julianstart+7\relax
+    \divide\tj@weeks by 7
+    \xdef\tongjitaskbookweeks{\the\tj@weeks}%
   \fi
-  % \numexpr's "/" rounds to nearest (ties away from zero), not truncates,
-  % so a plain (delta+7-1)/7 ceiling-division trick silently over-counts by
-  % one week for many date ranges. \divide truncates (unlike \numexpr's "/"),
-  % so compute the sum with \numexpr and only then \divide.
-  \tj@weeks=\numexpr\tj@julianend-\tj@julianstart+7\relax
-  \divide\tj@weeks by 7
-  \xdef\tongjitaskbookweeks{\the\tj@weeks}%
 }
 
 % 中期报告专用信息：专业审核意见的“同意/不同意”复选框由 \tjsetup 的 midterm-decision
