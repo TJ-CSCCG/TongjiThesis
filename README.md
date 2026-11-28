@@ -230,4 +230,6 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 ## 联系方式
 
+编译或使用中遇到问题，请先查看[常见问题](docs/faq.md)。
+
 如有问题，请通过 [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions) 提问。

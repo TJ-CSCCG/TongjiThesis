@@ -230,4 +230,6 @@ This project uses the [LPPL-1.3c license](https://www.latex-project.org/lppl/lpp
 
 ## Contact
 
+For build and usage problems, see the [FAQ](docs/faq.md#english) first.
+
 For questions, please use [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions).
