@@ -1,0 +1,59 @@
+% 英文撰写的毕业设计（论文）：language=english，见模板使用指南（main.tex 第 1 章）中
+% “英文论文”一节。封面、信息说明页与中文摘要仍为中文，信息与 main.tex 共用
+% chapters/metadata.tex。
+% An English-language thesis (language=english); see the section on English theses
+% in chapter 1 of main.tex. The cover, the information page and the Chinese abstract
+% stay in Chinese.
+\documentclass[
+  doctype=thesis,
+  oneside,
+  degree=bachelor,
+  field=science,
+  language=english,
+  bibstyle=auto,
+  algo=algpseudocode,
+  minted=false,
+  biblatex=true,
+  fontset=auto,
+  fullwidthstop=circle,
+  blind=false,
+]{tongjithesis}
+
+\tjbibresource{bib/note-en.bib}
+
+\begin{document}
+
+\input{chapters/metadata}
+\MakeCover
+\cleardoublepage
+\MakeInfoPage
+\cleardoublepage
+
+\frontmatter
+\input{chapters/en/abstract}
+
+\clearpage
+\tableofcontents
+% \listoffigures
+% \listoftables
+\cleardoublepage
+
+\mainmatter
+\input{chapters/en/introduction}
+\input{chapters/en/elements}
+\input{chapters/en/conclusion}
+
+\makereferences
+
+\appendix
+\input{chapters/en/appendix}
+
+% 双学位项目以外文撰写的论文须附中文综述（撰写规范（一）（二））；其他英文论文删除此行。
+% Dual-degree students who write in a foreign language add the Chinese summary; delete
+% this line otherwise.
+\input{chapters/en/summary}
+
+\backmatter
+\tjblind{\input{chapters/en/ack}}{}
+
+\end{document}

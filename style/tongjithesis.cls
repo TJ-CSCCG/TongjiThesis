@@ -84,6 +84,8 @@
 \clist_const:Nn \c__tongjithesis_algo_clist { algpseudocode, algorithm2e }
 \clist_const:Nn \c__tongjithesis_doctype_clist
   { thesis, taskbook, proposal, midterm }
+\clist_const:Nn \c__tongjithesis_language_clist { chinese, english }
+\clist_const:Nn \c__tongjithesis_bibstyle_clist { auto, numeric, authoryear }
 
 % \__tongjithesis_option_choice:nNn {<选项>} {<可选值>} {<默认值>}：选中的值存入
 % \tongjithesis@<选项>；其他值报错并列出可选值。只写选项名时取默认值（同 kvoptions）。
@@ -171,6 +173,15 @@
 % \MakeCover/\MakeInfoPage；taskbook 为毕业设计（论文）任务书，proposal 为开题报告，
 % midterm 为中期报告。
 \__tongjithesis_option_choice:nNn { doctype } \c__tongjithesis_doctype_clist { thesis }
+% language：论文的撰写语言。chinese（默认）；english 按撰写规范（十四）“英文撰写毕业设计
+% （论文）规范参考”排版：西文用 Times New Roman（同 times=true），章节名称、图表题注与
+% 交叉引用用英文，标题、目录、摘要与参考文献按该条的格式。封面、信息说明页与中文摘要
+% 仍为中文。
+\__tongjithesis_option_choice:nNn { language } \c__tongjithesis_language_clist { chinese }
+% bibstyle：参考文献的著录与引用方式。auto（默认）随 language 选择：chinese 为顺序编码制
+% （numeric，撰写规范（九）），english 为著者-出版年制（authoryear，撰写规范（十四）要求
+% 按作者姓氏字母顺序排列、不加序号）；也可直接指定 numeric 或 authoryear。
+\__tongjithesis_option_choice:nNn { bibstyle } \c__tongjithesis_bibstyle_clist { auto }
 % 其他选项交给 ctexbook。
 \keys_define:nn { tongjithesis / option }
   { unknown .code:n = \PassOptionsToClass { \CurrentOption } { ctexbook } }
@@ -190,6 +201,28 @@
   { \msg_warning:nnV { tongjithesis } { degree-reserved } \tongjithesis@degree }
 \newif\iftongjithesis@humanities
 \str_if_eq:VnT \tongjithesis@field { humanities } { \tongjithesis@humanitiestrue }
+% \iftongjithesis@english：language=english。英文论文的西文字体按规范用 Times New Roman，
+% 故同时打开 times。
+\newif\iftongjithesis@english
+\str_if_eq:VnT \tongjithesis@language { english }
+  { \tongjithesis@englishtrue \tongjithesis@timestrue }
+% \iftongjithesis@chinesenumbers：章节用中文数字编号（一、/（一）/ 1. /（1）），即文科的
+% 中文论文。英文论文不论文理都用阿拉伯数字（1 / 1.1 / 1.1.1）：撰写规范（三）（四）
+% “外语类论文的标题层次，可参照语言所在国通行的规则”。
+\newif\iftongjithesis@chinesenumbers
+\iftongjithesis@humanities
+  \iftongjithesis@english \else \tongjithesis@chinesenumberstrue \fi
+\fi
+% bibstyle=auto 按语言取值；\iftongjithesis@authoryear 为著者-出版年制。
+\newif\iftj@bibstyleauto
+\str_if_eq:VnT \tongjithesis@bibstyle { auto }
+  {
+    \tj@bibstyleautotrue
+    \tl_set:Ne \tongjithesis@bibstyle
+      { \iftongjithesis@english authoryear \else numeric \fi }
+  }
+\newif\iftongjithesis@authoryear
+\str_if_eq:VnT \tongjithesis@bibstyle { authoryear } { \tongjithesis@authoryeartrue }
 \newif\iftongjithesis@algorithmtwoe
 \str_if_eq:VnT \tongjithesis@algo { algorithm2e } { \tongjithesis@algorithmtwoetrue }
 \let\iftjalgorithmtwoe\iftongjithesis@algorithmtwoe
@@ -207,6 +240,9 @@
   }
 \ExplSyntaxOff
 \RequirePackage{etoolbox}
+% \tj@lang{<中文>}{<英文>}：按 language 取其一（可展开），用于随语言变化的名称。
+\newcommand\tj@lang{%
+  \iftongjithesis@english\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
 
 % ==========================================
 % Class Loading
@@ -310,6 +346,8 @@
     \\ doctype=\tongjithesis@doctype ,~
     degree=\tongjithesis@degree ,~
     field=\tongjithesis@field ,
+    \\ language=\tongjithesis@language ,~
+    bibstyle=\tongjithesis@bibstyle \legacy_if:nT { tj@bibstyleauto } { ~(auto) } ,
     \\ blind=\legacy_if:nTF { tongjithesis@blind } { true } { false } ,~
     biblatex=\legacy_if:nTF { tongjithesis@biblatex } { true } { false } ,~
     minted=\legacy_if:nTF { tongjithesis@minted } { true } { false } ,
@@ -503,8 +541,8 @@
   escapeinside=||,
   belowskip=0pt,
 }
-\renewcommand{\lstlistingname}{代码}
-\renewcommand{\lstlistlistingname}{代码列表}
+\renewcommand{\lstlistingname}{\tj@lang{代码}{Listing}}
+\renewcommand{\lstlistlistingname}{\tj@lang{代码列表}{List of Listings}}
 
 % Enhanced verbatim support (pure TeX, no Python dependency).
 % fvextra extends fancyvrb with breaklines/breakanywhere/\Verb/bgcolor/etc.
@@ -545,14 +583,14 @@
   \@ifpackagelater{fvextra}{2024/09/14}{%
     \setminted{bgcolor=bg}%
   }{}
-  \renewcommand{\listingscaption}{代码}
+  \renewcommand{\listingscaption}{\tj@lang{代码}{Listing}}
 
   % When using minted, DO NOT redefine the listing environment
   % It's already defined by the minted package
 \else
   % When not using minted, create compatibility layer
   \newfloat{listing}{htbp}{lop}
-  \floatname{listing}{代码}
+  \floatname{listing}{\tj@lang{代码}{Listing}}
 
   % Define a minted-compatible environment that forwards to listings.
   % Must be \lstnewenvironment, not a plain \newenvironment wrapper around
@@ -612,6 +650,32 @@
 \newcommand*{\tj@siunitxenglish}{%
   \sisetup{list-separator = {, }, list-final-separator = { and },
             list-pair-separator = { and }, range-phrase = { to }}}
+\newcommand*{\tj@siunitxchinese}{%
+  \sisetup{list-separator = {、}, list-final-separator = {\tj@numsep 和\tj@numsep},
+            list-pair-separator = {\tj@numsep 和\tj@numsep}, range-phrase = {～}}}
+% 中西文共用的标点（弯引号、间隔号、连接号、破折号、省略号）：中文排版取中文字体的全角
+% 字形，英文排版取西文字体。XeTeX 由 xeCJK 的字符类别决定（默认 FullLeft/FullRight，
+% 改为 HalfLeft/HalfRight 即用西文字体），LuaTeX 由 luatexja 的字符范围 9 决定；两者的
+% 设置都只在当前分组内有效。做法同 thuthesis，见 CTeX-org/ctex-kit#389。
+\newcommand*{\tj@punctenglish}{%
+  \ifdefined\XeTeXrevision
+    \xeCJKDeclareCharClass{HalfLeft}{"2018, "201C}%
+    \xeCJKDeclareCharClass{HalfRight}{"00B7, "2019, "201D, "2013, "2014, "2025, "2026, "2E3A}%
+  \else
+    \ltjsetparameter{jacharrange={-9}}%
+  \fi}
+\newcommand*{\tj@punctchinese}{%
+  \ifdefined\XeTeXrevision
+    \xeCJKDeclareCharClass{FullLeft}{"2018, "201C}%
+    \xeCJKDeclareCharClass{FullRight}{"00B7, "2019, "201D, "2013, "2014, "2025, "2026, "2E3A}%
+  \else
+    \ltjsetparameter{jacharrange={+9}}%
+  \fi}
+% \tj@englishtext / \tj@chinesetext：在当前分组内按英文或中文排版正文（标点与 siunitx 的连接词）。
+% 英文摘要用前者；英文论文（language=english）全文用前者，其中的中文部分（封面、信息说明页、
+% 中文摘要、中文综述）用后者。
+\newcommand*{\tj@englishtext}{\tj@siunitxenglish\tj@punctenglish}
+\newcommand*{\tj@chinesetext}{\tj@siunitxchinese\tj@punctchinese}
 \RequirePackage{pgf}
 \RequirePackage{tikz}
 
@@ -622,10 +686,25 @@
 %   - biblatex 路径：biblatex-gb7714-2015 >= v1.1x（提供 gb7714-2025 样式；下方的覆盖定义按 v1.1x 编写）
 %   - bibtex   路径：gbt7714 >= v2.2.0（提供 gbt7714-2025-numeric.bst）
 % 版本过旧会报“style/bst not found”错误；升级步骤见 README“快速开始”提示。
+% bibstyle=numeric 为顺序编码制（gb7714-2025 / gbt7714-2025-numeric），bibstyle=authoryear 为
+% 著者-出版年制（gb7714-2025ay / gbt7714-2025-authoryear）；著者-出版年制的设置在本节末尾。
 \iftongjithesis@biblatex
+  \iftongjithesis@authoryear
+    \PassOptionsToPackage{style=gb7714-2025ay}{biblatex}
+    % 英文论文（撰写规范（十四））：按作者姓、年份、题名排序，中英文文献混排，不按语种分集
+    % （sorting=nyt；中文文献的作者写作拼音即与英文文献一起按字母排序）；姓名写作
+    % “Dowty, D. R.”（gbnamefmt=familyahead）；不著录文献类型标识（gbtype=false）；
+    % 引用与文献表中的“et al.”“and”等一律用英文（gbcitelocal、gbbiblocal），两位作者的
+    % 文献引用时写出两位（maxcitenames=2）。
+    \iftongjithesis@english
+      \PassOptionsToPackage{sorting=nyt, gbnamefmt=familyahead, gbtype=false,
+        gbcitelocal=english, gbbiblocal=english, maxcitenames=2}{biblatex}
+    \fi
+  \else
+    \PassOptionsToPackage{style=gb7714-2025}{biblatex}
+  \fi
   \RequirePackage[
     backend=biber,
-    style=gb7714-2025,
     gbpunctwidth=half,    % 撰写规范：参考文献与正文引用方括号内的标点统一采用半角
     natbib=true,
   ]{biblatex}
@@ -802,7 +881,11 @@
       {\usebibmacro{tj@name:gblowercase}{#1}{#2}{#3}{#4}}}
 \else
   \RequirePackage[sort&compress, bibpunct=half]{gbt7714}   % 半角标点，与 biblatex 的 gbpunctwidth=half 对齐（撰写规范：参考文献标点统一采用半角）
-  \bibliographystyle{gbt7714-2025-numeric}
+  \iftongjithesis@authoryear
+    \bibliographystyle{gbt7714-2025-authoryear}
+  \else
+    \bibliographystyle{gbt7714-2025-numeric}
+  \fi
   \setlength{\bibsep}{3pt}
   % 目录条目写在“参考文献”标题之后，页码与跳转锚点才落在标题所在页（与 biblatex 的 heading=bibintoc 一致）。
   % 其余沿用 natbib 对 book 类的定义。
@@ -824,7 +907,7 @@
     \setlength{\labelsep}{0pt}%
     \setlength{\itemsep}{\bibsep}%
     \setlength{\parsep}{\z@}}
-  \AtBeginDocument{\let\@bibsetup\tj@bibsetup}
+  \iftongjithesis@authoryear\else\AtBeginDocument{\let\@bibsetup\tj@bibsetup}\fi
 \fi
 
 % \tjbibresource{file1,file2,...} — register bib files (preamble only)
@@ -850,7 +933,7 @@
   \newcommand{\makereferences}{%
     \begingroup
     \tj@unnumberedheadingformat
-    \printbibliography[heading=bibintoc,title=参考文献]%
+    \printbibliography[heading=bibintoc,title=\tj@lang{参考文献}{Bibliography}]%
     \endgroup
   }
 \else
@@ -860,6 +943,104 @@
     \bibliography{\tj@bibfiles}%
     \endgroup
   }
+\fi
+
+% 著者-出版年制（bibstyle=authoryear）。中文论文沿用 GB/T 7714—2025 著者-出版年制的默认格式
+% （按语种分集，中文在前），只取消上面为顺序编码制设置的序号标签：文献按悬挂缩进排列。
+% 英文论文另按撰写规范（十四）“参考文献要求”与示例调整，两种后端都有的设置两边一致：
+%   - 文献表：不著录文献类型标识；作者与年份之间用句点（“Dowty, D. R. 1986.”）；刊名与
+%     论文集名用斜体；悬挂缩进“5 个空格”，取 MLA 对同一要求的写法“one-half inch (or five
+%     spaces)”，即 0.5 英寸；题名的大小写照 .bib 原样（规范要求书名、刊名实词首字母大写，
+%     期刊论文题名只大写首词与冒号后的首词，写 .bib 时按此书写）。
+%   - 正文引用：“(Dowty, 1986: 37)”，页码在括号内，前加冒号（规范大段引文出处的格式）。
+% 只有 biblatex 能做到的：中英文混排（gbt7714 总是按语种分集）、姓名“Dowty, D. R.”
+% （gbt7714 为“Dowty D R”）、书名斜体、刊名与卷号之间不加逗号、最后两位作者之间用“&”、
+% 同一（组）作者的后续文献以“——”代替作者。
+\iftongjithesis@authoryear
+  \iftongjithesis@biblatex
+    \defbibenvironment{bibliography}
+      {\list{}
+         {\setlength{\leftmargin}{\bibhang}%
+          \setlength{\itemindent}{-\leftmargin}%
+          \setlength{\itemsep}{\bibitemsep}%
+          \setlength{\parsep}{\bibparsep}}}
+      {\endlist}
+      {\item}
+    \iftongjithesis@english
+      \setlength{\bibhang}{0.5in}
+      \renewcommand{\mktitlecase}[1]{#1}
+      \renewcommand{\mkbooktitlecase}[1]{#1}
+      \DeclareDelimFormat[bib,biblist]{nameyeardelim}{\addperiod\space}
+      \DeclareDelimFormat[bib,biblist]{finalnamedelim}{%
+        \ifnumgreater{\value{liststop}}{2}{\addcomma}{}\addspace\&\space}
+      % 引用中两位作者之间用“and”，与 gbt7714 的 citelang=english 一致（样式原为逗号，
+      % 其 and 字符串也定义为逗号，故直接写出）。
+      \DeclareDelimFormat{finalnamedelim}{\addspace and\space}
+      \renewcommand{\jourdatevoldelim}{\addspace}
+      % 斜体只用于西文：中文书名、刊名不排斜体（中文字体的“斜体”是楷体）。
+      \newcommand*{\tj@mkbibemph}[1]{\iffieldequalstr{userd}{chinese}{#1}{\mkbibemph{#1}}}
+      \DeclareFieldFormat{journaltitle}{\tj@mkbibemph{#1\isdot}}
+      \DeclareFieldFormat{booktitle}{\tj@mkbibemph{#1}}
+      \DeclareFieldFormat{maintitle}{\tj@mkbibemph{#1}}
+      \DeclareFieldFormat
+        [book,mvbook,collection,mvcollection,proceedings,mvproceedings,reference,mvreference]
+        {title}{\tj@mkbibemph{#1}}
+      % 同一（组）作者连续出现时，后续文献的作者写作“——”。gb7714-2025ay 在作者相同的分支
+      % 里仍输出姓名，这里换成 \bibnamedash。
+      \renewcommand*{\bibnamedash}{——}
+      \patchcmd{\abx@macro@author}
+        {\printnames{author}\setunit{\printdelim{nameyeardelim}}}
+        {\printtext{\bibnamedash}\setunit{\printdelim{nameyeardelim}}}
+        {}{\ClassWarning{tongjithesis}{Failed to patch the author macro of gb7714-2025ay}}
+      % 西文文献的译者前加“Trans.”（规范示例“Trans. Sheridan, A.”）；中文文献仍在译者后加“译”。
+      \expandafter\patchcmd\csname abx@macro@bytranslator+others\endcsname
+        {\printnames[bytranslator]{translator}}
+        {\iffieldequalstr{usere}{chinese}{}{\printtext{Trans.}\setunit{\addspace}}%
+         \printnames[bytranslator]{translator}}
+        {}{\ClassWarning{tongjithesis}{Failed to patch the translator macro of gb7714-2025ay}}
+      % 中文文献（题名为中文）的标点用中文字体，如题名中的引号；其余文献用西文字体。
+      \AtEveryBibitem{\iffieldequalstr{userd}{chinese}{\tj@punctchinese}{\tj@punctenglish}}
+      % 页码放进括号：\cite 与 \citep 原为“(Dowty, 1986)\textsuperscript{37}”。
+      \DeclareFieldFormat{postnote}{#1}
+      \DeclareFieldFormat{multipostnote}{#1}
+      \DeclareDelimFormat{postnotedelim}{\addcolon\space}
+      \DeclareCiteCommand{\cite}
+        {\usebibmacro{cite:init}\mkbibleftborder\usebibmacro{prenote}}
+        {\usebibmacro{citeindex}\usebibmacro{cite}}
+        {}
+        {\usebibmacro{postnote}\mkbibrightborder}
+      \DeclareCiteCommand{\citep}
+        {\usebibmacro{cite:init}\mkbibleftborder\usebibmacro{prenote}}
+        {\usebibmacro{citeindex}\usebibmacro{cite}}
+        {}
+        {\usebibmacro{postnote}\mkbibrightborder}
+      \renewbibmacro*{citet:postnote}{\usebibmacro{textcite:postnote}}
+    \fi
+  \else
+    % 著者-出版年制的引用括号与标点也用半角（gbt7714 默认全角）。\cite 与 \parencite 同
+    % \citep，为括号内的“(作者, 年份)”，与 gb7714-2025ay 一致（natbib 的 \cite 在著者-出版年制
+    % 下同 \citet，gbt7714 的 \parencite 为顺序编码制而设）。
+    \gbtsetup{citepunct=half}
+    \let\cite\citep
+    \let\parencite\citep
+    \iftongjithesis@english
+      \gbtsetup{
+        citelang=english,
+        maxcitenames=2,
+        entrytypeid=false,
+        entrymediumid=false,
+        nameyeardelim=period,
+        emphjournal=true,
+        emphbooktitle=true,
+        initializepinyin=true,
+        sentencecase=false,
+        locator-in-brackets=true,
+      }
+      \setlength{\bibhang}{0.5in}
+      % 页码前用冒号；.aux 中的 \bibstyle 在 \begin{document} 读入时重设分隔符，故在其后设置。
+      \AtBeginDocument{\setcitestyle{notesep={: }}}
+    \fi
+  \fi
 \fi
 
 % ==========================================
@@ -1045,8 +1226,8 @@
 \renewcommand{\appendix}{%
   \tj@origappendix
   \tj@unnumberedheadingformat
-  \chapter*{附录}%
-  \addcontentsline{toc}{chapter}{附录}%
+  \chapter*{\appendixname}%
+  \addcontentsline{toc}{chapter}{\appendixname}%
   % 附录内小节：A B C … Z AA AB …（alphalph 包提供，>26 自动延伸）
   \setcounter{section}{0}%
   \renewcommand{\thesection}{\AlphAlph{\value{section}}}%
@@ -1068,7 +1249,7 @@
   \counterwithin{exmp}{section}%
   \counterwithin{rem}{section}%
   % 理工科：“A. 节名”；文科：“（A） 节名”（括号来自正文 section/name 延续，无点号）
-  \iftongjithesis@humanities
+  \iftongjithesis@chinesenumbers
     \ctexset{section/number={\thesection},section/aftername={\hspace{0.5em}}}%
   \else
     \ctexset{section/name={,},section/number={\thesection},section/aftername={.\hspace{0.5em}}}%
@@ -1100,8 +1281,26 @@
 % 续表行：五号宋体，右对齐，右空2格（规范要求）
 % 用法：在 longtable 的 \endhead 中，列头重复前调用 \tjlongtablecont{列数}
 \newcommand{\tjlongtablecont}[1]{%
-  \multicolumn{#1}{r@{\hspace{2em}}}{\zihao{5}\songti 续表~\thetable}\\%
+  \multicolumn{#1}{r@{\hspace{2em}}}{\zihao{5}\songti\tj@lang{续表~\thetable}{\tablename~\thetable\ (continued)}}\\%
 }
+
+% 大段引文（撰写规范（十四））：超过 4 行的引文独立成段，不加引号，与正文上下各空一行，
+% 整体左缩进 4 个字符、右侧与正文对齐，字体与行距同正文；出处在下一行右对齐，
+% 写作“(作者姓氏, 出版年份: 页码)”。
+% 用法：\begin{tjquote}[<出处>] <引文> \end{tjquote}；出处中有方括号时用花括号括起，
+% 如 [{\parencite[37]{key}}]。中文论文同样可用。
+\NewDocumentEnvironment{tjquote}{o}
+  {\list{}{%
+     \setlength{\leftmargin}{4em}%
+     \setlength{\rightmargin}{\z@}%
+     \setlength{\itemindent}{\z@}%
+     \setlength{\listparindent}{\parindent}%
+     \setlength{\topsep}{\baselineskip}%
+     \setlength{\partopsep}{\z@}%
+     \setlength{\parsep}{\z@}}%
+   \item\relax}
+  {\IfValueT{#1}{\par\nopagebreak{\raggedleft #1\par}}%
+   \endlist}
 
 % ==========================================
 % Lists and Enumerations
@@ -1135,7 +1334,7 @@
 \setlength{\cftbeforechapskip}{0pt}
 \setlength{\cftbeforesecskip}{0pt}
 \setlength{\cftbeforesubsecskip}{0pt}
-\renewcommand{\contentsname}{目\hspace{0.5em}录}
+\renewcommand{\contentsname}{\tj@lang{目\hspace{0.5em}录}{Contents}}
 % 目录标题后留一空行
 % tocloft[titles] 下 \cftaftertoctitleskip 无效——\tableofcontents 内部走 \chapter*，
 % 所以直接在 \@starttoc 前注入 \vspace。
@@ -1244,8 +1443,8 @@
 
 % 文科类专业（field=humanities）：章节编号改用中文数字体系
 % 理工科（science，默认）：1 / 1.1 / 1.1.1 / A. / a.
-% 文科  （humanities）  ：一、/（一）/ 1. / （1） / ①②③
-\iftongjithesis@humanities
+% 文科  （humanities）  ：一、/（一）/ 1. / （1） / ①②③（英文论文用理工科的编号，见 \iftongjithesis@chinesenumbers）
+\iftongjithesis@chinesenumbers
   \renewcommand{\thechapter}{\chinese{chapter}}
   \renewcommand{\thesubsection}{\arabic{subsection}}
   \renewcommand{\thesubsubsection}{\arabic{subsubsection}}
@@ -1313,16 +1512,16 @@
 % ==========================================
 \theoremstyle{definition}
 
-\newtheorem{thm}{定理\hspace{0.05pt}}[chapter]
-\newtheorem{cor}{推论\hspace{0.05pt}}[chapter]
-\newtheorem{lem}{引理\hspace{0.05pt}}[chapter]
-\newtheorem{prop}{命题\hspace{0.05pt}}[chapter]
-\newtheorem{conj}{猜想\hspace{0.05pt}}[chapter]
-\newtheorem{assume}{假设\hspace{0.05pt}}[chapter]
-\newtheorem{dfn}{定义\hspace{0.05pt}}[chapter]
-\newtheorem{exmp}{例\hspace{0.05pt}}[chapter]
-\newtheorem{rem}{注\hspace{0.05pt}}[chapter]
-\newtheorem*{pf}{证明}
+\newtheorem{thm}{\tj@lang{定理}{Theorem}\hspace{0.05pt}}[chapter]
+\newtheorem{cor}{\tj@lang{推论}{Corollary}\hspace{0.05pt}}[chapter]
+\newtheorem{lem}{\tj@lang{引理}{Lemma}\hspace{0.05pt}}[chapter]
+\newtheorem{prop}{\tj@lang{命题}{Proposition}\hspace{0.05pt}}[chapter]
+\newtheorem{conj}{\tj@lang{猜想}{Conjecture}\hspace{0.05pt}}[chapter]
+\newtheorem{assume}{\tj@lang{假设}{Assumption}\hspace{0.05pt}}[chapter]
+\newtheorem{dfn}{\tj@lang{定义}{Definition}\hspace{0.05pt}}[chapter]
+\newtheorem{exmp}{\tj@lang{例}{Example}\hspace{0.05pt}}[chapter]
+\newtheorem{rem}{\tj@lang{注}{Remark}\hspace{0.05pt}}[chapter]
+\newtheorem*{pf}{\tj@lang{证明}{Proof}}
 
 % Math commands
 \providecommand{\dd}{\mathop{}\!\mathrm{d}}
@@ -1349,15 +1548,15 @@
 
 % 伪代码
 \iftongjithesis@algorithmtwoe
-  \SetAlgorithmName{算法}{算法}{算法列表}
-  \SetKwInput{KwIn}{输入}
-  \SetKwInput{KwOut}{输出}
+  \SetAlgorithmName{\tj@lang{算法}{Algorithm}}{\tj@lang{算法}{Algorithm}}{\tj@lang{算法列表}{List of Algorithms}}
+  \SetKwInput{KwIn}{\tj@lang{输入}{Input}}
+  \SetKwInput{KwOut}{\tj@lang{输出}{Output}}
   \gdef\algocf@Vspace{\vskip\baselineskip\relax}
   \AtBeginEnvironment{algorithm}{\linespread{1.0}\selectfont\tj@algodisplayskips}
   \AfterEndEnvironment{algorithm}{\vspace{\baselineskip}}
 \else
-  \renewcommand{\algorithmicrequire}{\textbf{输入: }}
-  \renewcommand{\algorithmicensure}{\textbf{输出: }}
+  \renewcommand{\algorithmicrequire}{\textbf{\tj@lang{输入}{Input}: }}
+  \renewcommand{\algorithmicensure}{\textbf{\tj@lang{输出}{Output}: }}
   \AtBeginEnvironment{algorithmic}{\linespread{1.0}\selectfont\tj@algodisplayskips}
   \renewenvironment{algorithm}
   {
@@ -1365,7 +1564,7 @@
     \refstepcounter{algorithm}% New algorithm
     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
     \renewcommand{\caption}[2][\relax]{% 使用中文 caption
-      {\raggedright\textbf{算法~\thealgorithm} ##2\par}%
+      {\raggedright\textbf{\tj@lang{算法}{Algorithm}~\thealgorithm} ##2\par}%
       \ifx\relax##1\relax % #1 is \relax
         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
       \else % #1 is not \relax
@@ -1385,14 +1584,14 @@
 
 % 交叉引用
 % \ref/\cref: Chinese numerals sit flush against Chinese chars — no ~ spacing needed
-\iftongjithesis@humanities
+\iftongjithesis@chinesenumbers
   \newcommand*{\chapref}[1]{第\ref{#1}章}
   \newcommand*{\secref}[1]{第\ref{#1}节}
 \else
   \newcommand*{\chapref}[1]{第~\ref{#1}~章}
   \newcommand*{\secref}[1]{第~\ref{#1}~节}
 \fi
-\newcommand*{\algoref}[1]{算法~\ref{#1}\tj@refpeek}
+\newcommand*{\algoref}[1]{\tj@lang{算法}{Algorithm}~\ref{#1}\tj@refpeek}
 \renewcommand*{\eqref}[1]{式~(\ref{#1})}
 \newcommand*{\tabref}[1]{\tablename~\ref{#1}\tj@refpeek}
 \newcommand*{\figref}[1]{\figurename~\ref{#1}\tj@refpeek}
@@ -1408,7 +1607,7 @@
 
 % Configure references in Chinese
 % “第X章/节” pattern: number is wrapped, needs full multi/range formats
-\iftongjithesis@humanities
+\iftongjithesis@chinesenumbers
   \crefformat{chapter}{#2第#1章#3\tj@refnotnum}
   \crefmultiformat{chapter}{#2第#1章#3\tj@refnotnum}{和#2第#1章#3\tj@refnotnum}{、#2第#1章#3\tj@refnotnum}{和#2第#1章#3\tj@refnotnum}
   \crefrangeformat{chapter}{#3第#1章#4至#5第#2章#6\tj@refnotnum}
@@ -2310,11 +2509,11 @@
     \tj@abstractblock{\zihao{3}\bfseries}{\tongjiabstractsubtitleeng}%
   }
   \vspace{0.8em}
-  \tj@abstractblock{\tjfontheading\bfseries}{ABSTRACT}
+  \tj@abstractblock{\tjfontheading\bfseries}{\tj@lang{ABSTRACT}{Abstract}}
   \vspace{1.6em}
 
   \begin{spacing}{\tjlinespread}
-    \tj@siunitxenglish
+    \tj@englishtext
     \setlength{\parindent}{2em}
     \tjfontbody #1
     \par
@@ -2322,7 +2521,7 @@
 
   \tjfontbody
   \vspace{\baselineskip}
-  {\tj@siunitxenglish\noindent\textbf{Key words: }#2}\par
+  {\tj@englishtext\noindent\textbf{\tj@lang{Key words}{Keywords}: }#2}\par
 }
 
 % ==========================================
@@ -2583,6 +2782,132 @@
     \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm directly.}%
   \fi\fi\fi
 }
+
+% ==========================================
+% Language
+% ==========================================
+% 中文综述（撰写规范（一）（二））：在国境外合作双学位项目中用外文撰写的论文，须附一份
+% 不少于 5000 字的中文综述，对全稿内容进行综合阐述。规范未规定其位置；附于正文之后，
+% 本模板将它排在附录之后、谢辞之前，使装订顺序（二）中谢辞仍在最后。
+% 用法：\begin{tjsummary}[<标题>] <综述> \end{tjsummary}，标题默认“中文综述”。综述按中文排版
+% （中文标点、黑体标题），其中的 \section 等不编号，以免接续附录的编号。
+\NewDocumentEnvironment{tjsummary}{O{中文综述}}
+  {\ctexset{
+     chapter/format         = {\centering\heiti\tjfontheading},
+     section/format+        = {\mdseries\heiti},
+     subsection/format+     = {\mdseries\heiti},
+     subsubsection/format+  = {\mdseries\heiti},
+     paragraph/format+      = {\mdseries\heiti},
+   }%
+   \chapter*{#1}%
+   \addcontentsline{toc}{chapter}{#1}%
+   \tj@chinesetext
+   \c@secnumdepth=\z@}
+  {\par}
+
+% 英文论文（language=english）：撰写规范（十四）“英文撰写毕业设计（论文）规范参考”。规范
+% 未规定的项目沿用中文论文的格式（该条：“其余均依照中文撰写规范执行”）。
+\iftongjithesis@english
+  % 名称：目录（Contents）、参考文献（Bibliography，第十四条）在上文随语言设置；
+  % 附录、插图与表格清单、图表题注用英文。
+  \ctexset{
+    listfigurename = List of Figures,
+    listtablename  = List of Tables,
+    figurename     = Figure,
+    tablename      = Table,
+    appendixname   = Appendix,
+    bibname        = Bibliography,
+    abstractname   = Abstract,
+    indexname      = Index,
+  }
+  % 正文的标点用西文字体，siunitx 用英文连接词；中文部分（封面、信息说明页、中文摘要、
+  % 中文综述）在各自的分组内改回中文。
+  \tj@englishtext
+  \let\tj@MakeCover@chinese\MakeCover
+  \renewcommand{\MakeCover}{\begingroup\tj@chinesetext\tj@MakeCover@chinese\endgroup}
+  \let\tj@MakeInfoPage@chinese\MakeInfoPage
+  \renewcommand{\MakeInfoPage}{\begingroup\tj@chinesetext\tj@MakeInfoPage@chinese\endgroup}
+  % 标题：一级标题（章、目录、参考文献等未编号标题）居中、四号、加粗；二级标题顶格、加粗；
+  % 三级及以下规范未规定，沿用中文论文的字号与缩进，加粗。
+  \ctexset{
+    chapter/format       = {\centering\bfseries\tjfontheading},
+    section/format       = {\bfseries\tjfontbody},
+    subsection/format    = {\bfseries\tjfontbody},
+    subsubsection/format = {\bfseries\tjfontbody},
+    paragraph/format     = {\bfseries\tjfontbody},
+  }
+  \renewcommand{\tj@unnumberedheadingformat}{\ctexset{chapter/format={\centering\bfseries\tjfontheading}}}
+  % 目录：标题四号居中加粗（同上）；章标题顶格、四号、加粗；节标题四号、不加粗；规范未提
+  % 小节，与节相同。
+  \renewcommand{\cftchapfont}{\bfseries\tjfontheading}
+  \renewcommand{\cftchappagefont}{\bfseries\tjfontheading}
+  \renewcommand{\cftsecfont}{\tjfontheading}
+  \renewcommand{\cftsecpagefont}{\tjfontheading}
+  \renewcommand{\cftsubsecfont}{\tjfontheading}
+  \renewcommand{\cftsubsecpagefont}{\tjfontheading}
+  % 摘要：中文摘要宋体四号、英文摘要 Times New Roman 四号，行距 1.5 倍，首行缩进 2 字符，
+  % 各占一页（\MakeAbstractEng 另起一页）。题名与“摘要”“Abstract”标题的格式同中文论文。
+  \let\tj@MakeAbstract@chinese\MakeAbstract
+  \renewcommand{\MakeAbstract}[2]{%
+    \begingroup
+      \tj@chinesetext
+      \let\tjfontbody\tjfontheading
+      \tj@MakeAbstract@chinese{#1}{#2}%
+    \endgroup}
+  \let\tj@MakeAbstract@english\MakeAbstractEng
+  \renewcommand{\MakeAbstractEng}[2]{%
+    \begingroup
+      \let\tjfontbody\tjfontheading
+      \tj@MakeAbstract@english{#1}{#2}%
+    \endgroup}
+  % 正文分项：半角括号“(1)”，后空半个字符（中文论文的全角括号自带空白）。
+  \setlist[enumerate,1]{label=(\arabic*),left=2em,nosep,labelsep=0.5em,wide=\parindent}
+  % 交叉引用
+  \renewcommand*{\chapref}[1]{Chapter~\ref{#1}}
+  \renewcommand*{\secref}[1]{Section~\ref{#1}}
+  \renewcommand*{\eqref}[1]{Equation~(\ref{#1})}
+  % \tj@crefenglish{<类型>}{<单数>}{<复数>}：\cref 的英文格式，名称首字母大写（如“Figure 1.1”
+  % “Figures 1.1 and 1.2”），名称与编号都在链接内。公式的编号加圆括号，单独定义。
+  \newcommand*{\tj@crefenglish}[3]{%
+    \crefformat{#1}{##2#2~##1##3}%
+    \crefmultiformat{#1}{##2#3~##1##3}{ and~##2##1##3}{, ##2##1##3}{, and~##2##1##3}%
+    \crefrangeformat{#1}{##3#3~##1##4 to~##5##2##6}}
+  \tj@crefenglish{chapter}{Chapter}{Chapters}
+  \tj@crefenglish{section}{Section}{Sections}
+  \tj@crefenglish{subsection}{Section}{Sections}
+  \tj@crefenglish{subsubsection}{Section}{Sections}
+  \tj@crefenglish{appendix}{Appendix}{Appendices}
+  \tj@crefenglish{subappendix}{Appendix}{Appendices}
+  \tj@crefenglish{subsubappendix}{Appendix}{Appendices}
+  \tj@crefenglish{figure}{Figure}{Figures}
+  \tj@crefenglish{table}{Table}{Tables}
+  \crefformat{equation}{#2Equation~(#1)#3}
+  \crefmultiformat{equation}{#2Equations~(#1)#3}{ and~#2(#1)#3}{, #2(#1)#3}{, and~#2(#1)#3}
+  \crefrangeformat{equation}{#3Equations~(#1)#4 to~#5(#2)#6}
+  \tj@crefenglish{algorithm}{Algorithm}{Algorithms}
+  \tj@crefenglish{algocf}{Algorithm}{Algorithms}
+  \tj@crefenglish{listing}{Listing}{Listings}
+  \tj@crefenglish{lstlisting}{Listing}{Listings}
+  \tj@crefenglish{FancyVerbLine}{Line}{Lines}
+  \tj@crefenglish{thm}{Theorem}{Theorems}
+  \tj@crefenglish{cor}{Corollary}{Corollaries}
+  \tj@crefenglish{lem}{Lemma}{Lemmas}
+  \tj@crefenglish{prop}{Proposition}{Propositions}
+  \tj@crefenglish{conj}{Conjecture}{Conjectures}
+  \tj@crefenglish{assume}{Assumption}{Assumptions}
+  \tj@crefenglish{dfn}{Definition}{Definitions}
+  \tj@crefenglish{exmp}{Example}{Examples}
+  \tj@crefenglish{rem}{Remark}{Remarks}
+  \tj@crefenglish{pf}{Proof}{Proofs}
+  \tj@crefenglish{proof}{Proof}{Proofs}
+  \renewcommand{\crefpairconjunction}{ and~}
+  \renewcommand{\crefmiddleconjunction}{, }
+  \renewcommand{\creflastconjunction}{, and~}
+  \renewcommand{\crefpairgroupconjunction}{ and~}
+  \renewcommand{\crefmiddlegroupconjunction}{, }
+  \renewcommand{\creflastgroupconjunction}{, and~}
+  \renewcommand{\crefrangeconjunction}{ to~}
+\fi
 
 % ==========================================
 % Configuration Input
