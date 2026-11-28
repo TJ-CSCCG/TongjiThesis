@@ -88,6 +88,9 @@
     language~=~english~applies~to~the~thesis;~doctype~=~#1~is~one~of~the~
     university's~Chinese~forms~and~stays~in~Chinese.
   }
+\msg_new:nnnn { tongjithesis } { pdfa-package }
+  { pdfa~=~true~needs~the~TeX~Live~package~#1,~which~is~not~installed. }
+  { Install~it~(tlmgr~install~pdfmanagement~colorprofiles),~or~set~pdfa~=~false. }
 \msg_new:nnn { tongjithesis } { english-times }
   {
     language~=~english~sets~Latin~text~in~Times~New~Roman,~as~item~(14)~of~
@@ -327,16 +330,17 @@
 % Class Loading
 % ==========================================
 % 加载 ctexbook 类
-% pdfa=true：用 LaTeX 的 PDF 管理模块（pdfmanagement）输出 PDF/A-2b：写入 XMP 元数据、
-% sRGB 输出意图（colorprofiles）与文档语言（language=chinese 为 zh-CN，english 为 en），
-% 检查 PDF/A 不允许的内容。须在载入 ctexbook 与其他宏包之前设置。不用 \DocumentMetadata：
-% 它同时载入标签（tagging）代码，而 LaTeX 团队不支持 XeLaTeX 下的标签，ctex 也被列为不兼容
-% （LaTeX News 42 给出的不含标签代码的写法即下面两行）。
+% pdfa=true：用 LaTeX 的 PDF 管理模块（pdfmanagement）声明 PDF/A-2b：写入 XMP 元数据、
+% sRGB 输出意图（colorprofiles 的 sRGB.icc）与文档语言（language=chinese 为 zh-CN，english
+% 为 en）。它不检查文档是否符合 PDF/A：模板的 CI 用 veraPDF 校验示例论文（XeLaTeX 与
+% LuaLaTeX），写作者插入的图片等须自行校验。须在载入 ctexbook 与其他宏包之前设置。不用
+% \DocumentMetadata：它同时载入标签（tagging）代码，而 LaTeX 团队不支持 XeLaTeX 下的标签，
+% ctex 也被列为不兼容（LaTeX News 42 给出的不含标签代码的写法即下面两行）。
 \iftongjithesis@pdfa
-  \IfFileExists{pdfmanagement.sty}{}
-    {\ClassError{tongjithesis}{pdfa=true needs the pdfmanagement package}
-      {Install the TeX Live packages pdfmanagement and colorprofiles\MessageBreak
-       (tlmgr install pdfmanagement colorprofiles), or set pdfa=false.}}
+  \ExplSyntaxOn
+  \clist_map_inline:nn { pdfmanagement, colorprofiles }
+    { \file_if_exist:nF { #1.sty } { \msg_error:nnn { tongjithesis } { pdfa-package } {#1} } }
+  \ExplSyntaxOff
   \RequirePackage{pdfmanagement}
   \expanded{\noexpand\SetKeys[document/metadata]
     {pdfversion=1.7, pdfstandard=a-2b, lang=\tj@lang{zh-CN}{en}}}
@@ -2625,9 +2629,10 @@
 % 是因为该字形在 windows/founder/adobe/mac/fandol/texlive 各 fontset 下的覆盖与宽度并不一致。
 % 勾号与方框分别装入等宽盒子后用 \llap 叠印，使勾号居中于方框（而非左对齐）；
 % 下沉量作用于整组而非仅方框，否则方框下沉而勾号不动，勾号尖端会越出方框上边框。
-% 勾号另按 \tj@checkmarksize（小于方框边长）限高，确保落在方框内部。勾号取 AMS 的 msam 字体
-% （amssymb 的 \checkmark），不取 newtx 的 \checkmark：后者的 TFM 宽度（774）与字体程序中的
-% 宽度（744）不一致，LuaLaTeX 按 TFM 写入的宽度因此违反 PDF/A（ISO 19005-2 6.2.11.5，pdfa 选项）。
+% 勾号另按 \tj@checkmarksize（小于方框边长）限高，确保落在方框内部。pdfa=true 时勾号改取
+% AMS 的 msam 字体（amssymb 的 \checkmark，字形相近但不同）：newtx 的 \checkmark 在 TFM 中
+% 宽 774、在字体程序中宽 744，LuaLaTeX 把 TFM 宽度写入 PDF，违反 PDF/A 的 ISO 19005-2
+% 6.2.11.5（字形宽度须一致）。不用 pdfa 时仍用 newtx 的勾号，输出不变。
 % \mbox 包裹：\llap/\rlap 若为段首第一个盒子会触发 TeX 的伪断行（勾号脱落、方框变空），
 % 故用 \mbox 强制水平模式，使复选框在段首（如中期报告审核意见框）也能正确渲染。
 \newcommand{\tj@checkboxsize}{0.95em}
@@ -2638,7 +2643,12 @@
     \llap{\makebox[\tj@checkboxsize][c]{#1}}%
   }}%
 }
-\newcommand{\tjchecked}{\tj@checkboxglyph{\resizebox{!}{\tj@checkmarksize}{\usefont{U}{msa}{m}{n}\char"58}}}
+\iftongjithesis@pdfa
+  \newcommand{\tj@checkmark}{\usefont{U}{msa}{m}{n}\char"58}
+\else
+  \newcommand{\tj@checkmark}{$\checkmark$}
+\fi
+\newcommand{\tjchecked}{\tj@checkboxglyph{\resizebox{!}{\tj@checkmarksize}{\tj@checkmark}}}
 \newcommand{\tjunchecked}{\tj@checkboxglyph{}}
 \newcommand{\tjcheckbox}[1]{%
   \ifthenelse{\equal{\tongjiinfotype}{#1}\OR
