@@ -10,6 +10,196 @@
 % 目标磅数 ÷ (字号 × 1.2)，与本科的 \tjinfoabstractspread 同一算法。
 
 % ------------------------------------------
+% 行距与字号
+% ------------------------------------------
+% 正文、摘要、附录与致谢：小四号，行距 20 磅（指南 4.4、4.6、4.7），20÷(12×1.2)≈1.3889。
+\renewcommand{\tjlinespread}{1.3889}
+\setstretch{\tjlinespread}
+% 目录：小四号，行距 18 磅（指南 4.5），18÷(12×1.2)=1.25。
+\renewcommand{\tjtoclinespread}{1.25}
+% 符号说明、参考文献、个人简历及学术成果：五号，行距 16 磅（指南 4.7）。
+\newcommand{\tj@grad@smallfont}{\fontsize{10.5bp}{16bp}\linespread{1}\selectfont}
+% 标题、题注、封面：单倍行距（撤销全文的 \setstretch）。
+\newcommand{\tj@grad@single}{\linespread{1}\selectfont}
+% 表内文字：指南没有规定，取五号、单倍行距，与题注相同（本科为五号、行距 18 磅）。
+\renewcommand{\tjfonttable}{\fontsize{10.5bp}{12.6bp}\linespread{1}\selectfont}
+
+% ------------------------------------------
+% 版心与装订线
+% ------------------------------------------
+% 指南 4.1：A4，上、下 2.54cm，左、右 3.17cm，装订线 0cm；页眉距页边 2.0cm，页脚距页边 1.5cm。
+% 页眉基线 ≈ 2.0cm + 五号宋体字身上部（0.86×10.5bp≈0.32cm）= 2.32cm，版心从 2.54cm 起，
+% 故 headsep = 0.22cm；页码基线距页面下边 ≈ 1.5cm + 字身下部（0.14×10.5bp≈0.05cm）= 1.55cm，
+% 版心末行基线距页面下边 2.54cm，故 footskip = 0.99cm。
+\geometry{top=2.54cm, bottom=2.54cm, left=3.17cm, right=3.17cm,
+  headheight=15bp, headsep=0.22cm, footskip=0.99cm}
+% 研究生论文不画本科的装订线。
+\tjbindinglinefalse
+
+% ------------------------------------------
+% 页眉与页码
+% ------------------------------------------
+% 指南 3.3、4.1：页眉从中文摘要开始，居中，宋体五号（Abstract 部分用 Times New Roman），内容为
+% 所在部分或章的标题（“摘要”“第1章 引言”“参考文献”……）；页码宋体五号居中，第 1 章之前
+% 用大写罗马数字（Ⅰ、Ⅱ……）单独编排，从第 1 章起用阿拉伯数字。页眉下画一条细线（示例）。
+% 没有标题的页（原创性声明）不画这条线。
+\newcommand{\tj@grad@headrule}{%
+  \setbox\z@\hbox{\leftmark}%
+  \ifdim\wd\z@>\z@
+    \hrule\@height\headrulewidth\@width\headwidth\vskip-\headrulewidth
+  \fi}
+\fancypagestyle{tj@grad}{%
+  \fancyhf{}%
+  \fancyhead[C]{\songti\zihao{5}\leftmark}%
+  \fancyfoot[C]{\songti\zihao{5}\thepage}%
+  \renewcommand{\headrulewidth}{0.5bp}%
+  \renewcommand{\headrule}{\tj@grad@headrule}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \renewcommand{\chaptermark}[1]{\markboth{\CTEXifname{\CTEXthechapter\hspace{1em}}{}##1}{}}%
+}
+% 原创性声明与版权使用授权书：只有页码。
+\fancypagestyle{tj@gradplain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\songti\zihao{5}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\renewcommand{\frontmatter}{%
+  \tj@origfrontmatter
+  \pagenumbering{Roman}%
+  \pagestyle{tj@grad}%
+  \fancypagestyle{plain}{\pagestyle{tj@grad}}%
+}
+\renewcommand{\mainmatter}{%
+  \tj@origmainmatter
+  \pagestyle{tj@grad}%
+  \fancypagestyle{plain}{\pagestyle{tj@grad}}%
+}
+
+% ------------------------------------------
+% 层次标题
+% ------------------------------------------
+% 指南 3.2、4.6：各层次标题一律用阿拉伯数字连续编号；章标题居中，各节标题左顶格，序号与
+% 题名之间空一个字。均为单倍行距。
+%   章：“第1章 ×××”，黑体三号加粗，段前 24 磅、段后 18 磅
+%   一级节：“1.3 ×××”，黑体小三号，段前 24 磅、段后 6 磅
+%   二级节：“1.3.1 ×××”，黑体四号，段前 12 磅、段后 6 磅
+%   三级节：“1.3.1.1 ×××”，黑体小四号，段前 12 磅、段后 6 磅
+% 摘要、目录、参考文献、附录、致谢等部分的标题与章标题相同（指南 4.4、4.5、4.7）。
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\ctexset{
+  chapter = {
+    format      = {\centering\heiti\bfseries\zihao{3}\tj@grad@single},
+    name        = {第,章},
+    number      = {\arabic{chapter}},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {24bp},
+    afterskip   = {18bp},
+    afterindent = true,
+  },
+  section = {
+    format      = {\heiti\zihao{-3}\tj@grad@single},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {24bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    afterindent = true,
+  },
+  subsection = {
+    format      = {\heiti\zihao{4}\tj@grad@single},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {12bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    afterindent = true,
+  },
+  subsubsection = {
+    format      = {\heiti\zihao{-4}\tj@grad@single},
+    number      = {\thesubsubsection},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {12bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    aftertitle  = {},
+    afterindent = true,
+  },
+  % 指南 2.9：附录用 A、B、C 编号，标题为“附录A ×××”。
+  appendix = {
+    name   = {附录},
+    number = {\Alph{chapter}},
+  },
+}
+% 未编号部分的标题与章标题同为三号（本科为四号）。
+\renewcommand{\tj@unnumberedheadingformat}{}
+
+% ------------------------------------------
+% 图表题注
+% ------------------------------------------
+% 指南 3.4、4.6：图序、图名置于图的下方，表序、表名置于表的上方，宋体五号，居中，单倍行距；
+% 图序与图名之间空一个字；图题段前 6 磅（与图之间），表题段后 6 磅（与表之间）。
+\DeclareCaptionLabelSeparator{tj@grad@space}{\hspace{1em}}
+\DeclareCaptionFont{tj@grad@single}{\tj@grad@single}
+\captionsetup{labelsep=tj@grad@space,font+=tj@grad@single}
+\captionsetup[figure]{skip=6bp}
+\captionsetup[table]{skip=6bp}
+
+% ------------------------------------------
+% 目录
+% ------------------------------------------
+% 指南 4.5：标题“目录”同章标题；各条目宋体小四号，行距 18 磅，页码右对齐，一级节缩进 2 字，
+% 二级节缩进 4 字（本科已如此，见 Table of Contents Formatting）。章条目写作“第1章 ×××”。
+\renewcommand{\contentsname}{目录}
+\setlength{\cftchapnumwidth}{4em}
+\setlength{\cftsecnumwidth}{2.5em}
+\setlength{\cftsubsecnumwidth}{3.5em}
+
+% ------------------------------------------
+% 参考文献
+% ------------------------------------------
+% 指南 4.7：宋体五号，悬挂缩进 2 字符，行距 16 磅，段前段后 0 磅。五号的 2 字符为
+% 21bp≈0.74cm，正是本科的序号宽度（见 Bibliography Configuration），故只改字号与间距。
+\iftongjithesis@biblatex
+  \renewcommand*{\bibfont}{\tj@grad@smallfont}
+  \setlength{\bibitemsep}{0pt}
+\else
+  \providecommand{\bibfont}{}
+  \renewcommand{\bibfont}{\tj@grad@smallfont}
+  \setlength{\bibsep}{0pt}
+\fi
+
+% ------------------------------------------
+% 附录
+% ------------------------------------------
+% 指南 2.9：附录序号用 A、B、C……，每个附录一章，标题为“附录A ×××”；附录中的图、表、
+% 公式编号为 A1、A2……（图A1、表A1、式(A1)）。\appendixsection 即 \chapter，
+% \appendixsubsection 即 \section（节号为 A.1），chapters/appendix.tex 因而同时适用于本科与研究生。
+\renewcommand{\appendix}{%
+  \tj@origappendix
+  \renewcommand{\thefigure}{\thechapter\arabic{figure}}%
+  \renewcommand{\thetable}{\thechapter\arabic{table}}%
+  \renewcommand{\theequation}{\thechapter\arabic{equation}}%
+  \renewcommand{\thealgorithm}{\thechapter\arabic{algorithm}}%
+  \@ifundefined{c@listing}{}{\renewcommand{\thelisting}{\thechapter\arabic{listing}}}%
+}
+\renewcommand{\appendixsection}{\chapter}
+\renewcommand{\appendixsubsection}{\section}
+
+% ------------------------------------------
+% 字体
+% ------------------------------------------
+% 英文封面题名与英文摘要标题用 Arial（指南 4.2、4.4）；系统没有时用 TeX Live 自带、度量与之
+% 相近的 TeX Gyre Heros（按文件名加载，各平台都能找到，同 times=true 的回退）。
+\IfFontExistsTF{Arial}
+  {\newfontfamily\tj@grad@sffamily{Arial}}
+  {\newfontfamily\tj@grad@sffamily{texgyreheros}[
+     Extension      = .otf,
+     UprightFont    = *-regular,
+     BoldFont       = *-bold,
+     ItalicFont     = *-italic,
+     BoldItalicFont = *-bolditalic,
+   ]}
+
+% ------------------------------------------
 % 学位与学位类型
 % ------------------------------------------
 \ExplSyntaxOn
@@ -29,4 +219,26 @@
       }
   }
 \ExplSyntaxOff
+
+% ------------------------------------------
+% 摘要
+% ------------------------------------------
+% 指南 2.3、2.4、4.4：标题“摘要”同章标题，“ABSTRACT”用 Arial 三号加粗；正文宋体（英文
+% Times New Roman）小四号，行距 20 磅；关键词 3～5 个，摘要后另起一行，“关键词”三字加粗，
+% 关键词之间用“，”分开，英文为“Key Words”。摘要不列入目录（示例）。
+\renewcommand{\MakeAbstract}[2]{%
+  \chapter*{摘要}%
+  \markboth{摘要}{摘要}%
+  #1\par
+  \vspace{\baselineskip}%
+  \textbf{关键词：}#2\par}
+\renewcommand{\MakeAbstractEng}[2]{%
+  \chapter*{\tj@grad@sffamily ABSTRACT}%
+  \markboth{Abstract}{Abstract}%
+  \begingroup
+    \tj@siunitxenglish
+    #1\par
+    \vspace{\baselineskip}%
+    \textbf{Key Words:} #2\par
+  \endgroup}
 
