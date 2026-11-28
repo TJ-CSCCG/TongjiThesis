@@ -3,8 +3,8 @@
 % 本文件改写其中与学位有关的部分，并定义研究生论文特有的部分。
 %
 % 依据：《同济大学研究生学位论文写作参考指南》（研究生院，2025 年 10 月，下称“指南”）及
-% 研究生院随指南发布的写作参考示例；示例只有版式说明的部分（封面、书脊）参照 2025 年 5 月版
-% 示例。各学位评定分委员会可根据学科专业特点自行制定格式（指南前言），学院另有规定的从其规定。
+% 研究生院随指南发布的《写作参考示例》（2025 年 10 月 31 日，下称“示例”）。各学位评定
+% 分委员会可根据学科专业特点自行制定格式（指南前言），学院另有规定的从其规定。
 % 盲审版本依据《同济大学研究生学位论文送盲审印刷格式的统一要求》。
 %
 % 字号用 ctex 的 \zihao；Word 的“磅”即 bp。固定行距写成 \setstretch 的倍数：
@@ -237,9 +237,14 @@
 % 学位与学位类型
 % ------------------------------------------
 \ExplSyntaxOn
-% \tj@grad@ifprofessional{<专业学位>}{<学术学位或同等学力>}
+% \tj@grad@ifprofessional{<专业学位>}{<学术学位>}：同等学力专业型的栏目同专业学位，同等学力
+% 学术型的同学术学位（示例的 4 种中文封面）。
 \cs_new:Npn \tj@grad@ifprofessional
-  { \str_if_eq:VnTF \tongjidegreetype { professional } }
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:Vn \tongjidegreetype { professional } }
+      { \str_if_eq_p:Vn \tongjidegreetype { equivalent-professional } }
+  }
 % 封面：“硕士学位论文”“（学术学位）”。
 \cs_new:Npn \tj@grad@degreetitle
   { \iftongjithesis@doctor 博士 \else 硕士 \fi 学位论文 }
@@ -247,9 +252,10 @@
   {
     \str_case:Vn \tongjidegreetype
       {
-        { academic }     { （学术学位） }
-        { professional } { （专业学位） }
-        { equivalent }   { （同等学力） }
+        { academic }                { （学术学位） }
+        { professional }            { （专业学位） }
+        { equivalent-academic }     { （同等学力学术型） }
+        { equivalent-professional } { （同等学力专业型） }
       }
   }
 % 密级与保密期限，如“秘密★2年”（《同济大学涉密研究生与涉密学位论文管理规定》第十五条）。
@@ -259,8 +265,8 @@
     \ensuremath { \bigstar } \tongjisecretyears 年
   }
 \ExplSyntaxOff
-% 英文封面的学位名称：学术学位与同等学力取学科门类（Master of Engineering），专业学位取专业
-% 学位类别（Master of Finance）。
+% 英文封面的学位名称：学术学位与同等学力学术型取学科门类（Master of Engineering），专业学位
+% 与同等学力专业型取专业学位类别（Master of Finance）。
 \newcommand{\tj@grad@degreeeng}{%
   \iftongjithesis@doctor Doctor\else Master\fi\space of
   \tj@grad@ifprofessional{\tongjidisciplineeng}{\tongjicategoryeng}}

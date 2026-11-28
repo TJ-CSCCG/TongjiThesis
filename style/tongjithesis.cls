@@ -2133,7 +2133,8 @@
     funding, secret-level, secret-years
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
-\clist_const:Nn \c__tongjithesis_degree_type_clist { academic, professional, equivalent }
+\clist_const:Nn \c__tongjithesis_degree_type_clist
+  { academic, professional, equivalent-academic, equivalent-professional }
 \clist_const:Nn \c__tongjithesis_secret_level_clist { none, secret, confidential }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
@@ -2331,8 +2332,9 @@
       { \tl_gclear:N \tongjimidtermdecision }
       { \tl_gset_eq:NN \tongjimidtermdecision \l_keys_choice_tl }
   }
-% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）或 equivalent
-% （同等学力），决定封面学位类型一行与学科栏目的名称。
+% 学位类型（研究生）：academic（学术学位，默认）、professional（专业学位）、
+% equivalent-academic（同等学力学术型）或 equivalent-professional（同等学力专业型），决定封面
+% 学位类型一行与学科栏目的名称。
 \__tongjithesis_setup_choice:nNn { degree-type } \c__tongjithesis_degree_type_clist
   { \tl_gset_eq:NN \tongjidegreetype \l_keys_choice_tl }
 % 密级（研究生涉密学位论文）：none（默认，不标注）、secret（秘密）或 confidential（机密），

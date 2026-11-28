@@ -1,8 +1,10 @@
 % degree-type switches the cover's degree line and the names of its fields:
-% an academic degree names its first- and second-level disciplines and the
-% co-advisor, as does an equivalent-education degree; a doctoral thesis is a
-% dissertation for the degree of Doctor of its category. A co-advisor or joint
-% unit that is not set is left out.
+% an academic degree and the academic equivalent-education degree name their
+% first- and second-level disciplines and the co-advisor; the professional
+% equivalent-education degree names its professional category, field and
+% industry mentor, and its English cover takes the degree from the category. A
+% doctoral thesis is a dissertation for the degree of Doctor. A co-advisor or
+% joint unit that is not set is left out.
 \input{tjtest}
 \documentclass[degree=doctor, fontset=fandol]{tongjithesis}
 \begin{document}
@@ -27,6 +29,13 @@
   date             = 2027-12-01,
 }
 \TYPEGRADCOVER
-\tjsetup{degree-type = equivalent, co-advisor = {}}
+\tjsetup{degree-type = equivalent-academic, co-advisor = {}}
+\TYPEGRADCOVER
+\tjsetup{
+  degree-type   = equivalent-professional,
+  discipline    = 土木水利,
+  discipline-en = Civil and Hydraulic Engineering,
+  co-advisor    = 赵工程师,
+}
 \TYPEGRADCOVER
 \END

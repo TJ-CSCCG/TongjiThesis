@@ -221,10 +221,10 @@
     \toprule
     \textbf{键} & \textbf{说明} \\
     \midrule
-    \texttt{degree-type} & 学位类型：\texttt{academic}（学术学位，默认）、\texttt{professional}（专业学位）或 \texttt{equivalent}（同等学力），决定封面上的“（学术学位）”一行与下面两个学科栏目、副导师栏目的名称 \\
+    \texttt{degree-type} & 学位类型：\texttt{academic}（学术学位，默认）、\texttt{professional}（专业学位）、\texttt{equivalent-academic}（同等学力学术型）或 \texttt{equivalent-professional}（同等学力专业型），决定封面上的“（学术学位）”一行与下面两个学科栏目、副导师栏目的名称 \\
     \texttt{category} & 学科门类，如“工学” \\
-    \texttt{discipline} & 学术学位与同等学力为一级学科，专业学位为专业学位类别 \\
-    \texttt{subdiscipline} & 学术学位与同等学力为二级学科，专业学位为专业领域 \\
+    \texttt{discipline} & 学术学位与同等学力学术型为一级学科，专业学位与同等学力专业型为专业学位类别 \\
+    \texttt{subdiscipline} & 学术学位与同等学力学术型为二级学科，专业学位与同等学力专业型为专业领域 \\
     \texttt{research-direction} & 研究方向 \\
     \texttt{co-advisor} & 经正式批准备案的副导师（学术学位）或行业导师（专业学位），限一位，后附职称；没有时不设置，封面不列出该栏目 \\
     \texttt{joint-unit} & 联合培养单位，没有时不设置 \\
@@ -236,7 +236,7 @@
   \end{tabularx}
 \end{table}
 
-同等学力人员的封面样式尚未公开，模板按学术学位的栏目排版，学位类型一行写作“（同等学力）”。
+同等学力人员按示例的两种封面排版：同等学力学术型的栏目同学术学位，同等学力专业型的栏目同专业学位（专业学位类别、专业领域、行业导师）。
 
 \subsection{符号说明、致谢与个人简历}
 
