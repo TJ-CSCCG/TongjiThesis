@@ -14,6 +14,9 @@ REM Basenames of the master's or doctoral thesis and its spine (graduate theses;
 REM graduate.tex sets degree=master or degree=doctor, spine.tex doctype=spine).
 set GRADUATE=graduate spine
 
+REM Basename of the thesis written in English (language=english), built by `make.bat english`.
+set ENGLISH=main-en
+
 REM Parse command line arguments
 set TARGET=%1
 if "%TARGET%"=="" set TARGET=all
@@ -43,7 +46,7 @@ if "%TARGET%"=="help" goto :help
 if "%TARGET%"=="view" goto :view
 if "%TARGET%"=="wordcount" goto :wordcount
 if "%TARGET%"=="fonts" goto :fonts
-for %%T in (all thesis pvc taskbook proposal midterm forms graduate spine clean cleanall) do if "%TARGET%"=="%%T" goto :buildtarget
+for %%T in (all thesis pvc taskbook proposal midterm forms graduate spine english clean cleanall) do if "%TARGET%"=="%%T" goto :buildtarget
 
 echo Unknown target: %TARGET%
 goto :help
@@ -90,6 +93,11 @@ goto :help
 :graduate
     echo Building graduate.pdf with %ENGINE%...
     latexmk %LATEXMK_OPT% graduate.tex
+    exit /b %ERRORLEVEL%
+
+:english
+    echo Building %ENGLISH%.pdf with %ENGINE%...
+    latexmk %LATEXMK_OPT% %ENGLISH%.tex
     exit /b %ERRORLEVEL%
 
 :spine
@@ -142,7 +150,7 @@ goto :help
         exit /b 1
     )
 
-    findstr "\\documentclass\[[^\[]*english" %THESIS%.tex >nul
+    findstr /r /c:"\\documentclass\[[^\[]*english" /c:"language *= *english" %THESIS%.tex >nul
     if errorlevel 1 (
         call :count -ch-only "纯中文字数 Chinese characters"
     ) else (
@@ -182,7 +190,7 @@ goto :help
 :clean
     echo Cleaning auxiliary files...
     latexmk -c -bibtex -silent %THESIS%.tex 2>nul
-    for %%f in (%FORMS% %GRADUATE%) do (
+    for %%f in (%FORMS% %GRADUATE% %ENGLISH%) do (
         latexmk -c -bibtex -silent %%f.tex 2>nul
     )
     echo Clean complete.
@@ -191,7 +199,7 @@ goto :help
 :cleanall
     echo Cleaning all generated files...
     latexmk -C -bibtex -silent %THESIS%.tex 2>nul
-    for %%f in (%FORMS% %GRADUATE%) do (
+    for %%f in (%FORMS% %GRADUATE% %ENGLISH%) do (
         latexmk -C -bibtex -silent %%f.tex 2>nul
     )
     if exist %THESIS%.pdf (
@@ -199,7 +207,7 @@ goto :help
         pause
         goto :cleanall
     )
-    for %%f in (%FORMS% %GRADUATE%) do (
+    for %%f in (%FORMS% %GRADUATE% %ENGLISH%) do (
         if exist %%f.pdf (
             echo Close the file: '%%f.pdf'!
             pause
@@ -223,6 +231,7 @@ goto :help
     echo   forms     - Build taskbook.pdf, proposal.pdf, and midterm.pdf
     echo   graduate  - Build graduate.pdf (硕士/博士学位论文, master's or doctoral thesis)
     echo   spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)
+    echo   english   - Build main-en.pdf (英文论文, the thesis written in English)
     echo   fonts     - Download the Word template's fonts into fonts\ (second parameter: windows, founder, adobe or fandol)
     echo   help      - Show this help message
     echo   thesis    - Legacy alias for 'all'

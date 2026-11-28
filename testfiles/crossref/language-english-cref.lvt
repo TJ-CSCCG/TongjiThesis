@@ -1,0 +1,23 @@
+% Under language=english, \cref and the reference commands name what they refer
+% to in English: "Figures 1.1 and 1.2", "Equation (1.1)", "Chapter 1",
+% "Section 1.1". Each reference is typeset into a box and shown; links are
+% left out.
+\input{tjtest}
+\documentclass[fontset=fandol, language=english]{tongjithesis}
+\begin{document}
+\chapter{One}\label{chap:one}
+\section{Two}\label{sec:two}
+\begin{figure}\caption{A}\label{fig:a}\end{figure}
+\begin{figure}\caption{B}\label{fig:b}\end{figure}
+\begin{equation}x\label{eq:a}\end{equation}
+% Ship the page out, so that the labels reach the .aux file the second run reads.
+\clearpage
+\showboxdepth=1
+\showboxbreadth=1000
+\newcommand\tjtestref[1]{\setbox0\hbox{\NoHyper#1\endNoHyper}\showbox0}
+\START
+\tjtestref{\cref{fig:a,fig:b}}
+\tjtestref{\cref{eq:a}}
+\tjtestref{\cref{chap:one}}
+\tjtestref{\secref{sec:two}}
+\END

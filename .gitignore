@@ -19,6 +19,8 @@ _out
 *.synctex.gz
 *.synctex(busy)
 *-SAVE-ERROR
+# Options gbt7714 passes to BibTeX (biblatex=false)
+*-BSTcontrol.bib
 
 # minted
 _minted*

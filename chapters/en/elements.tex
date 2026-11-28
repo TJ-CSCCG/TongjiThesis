@@ -1,0 +1,78 @@
+\chapter{Figures, Tables and Citations}\label{chap:en-elements}
+
+This chapter shows the elements of a thesis body. Except for the font, which is Times New Roman throughout, figures and tables follow the rules for a Chinese thesis: they are numbered by chapter, a figure caption goes below the figure and a table caption above the table, both in size 5.
+
+\section{Figures and tables}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth, alt={The TongjiThesis logo: on the left a document icon marked with TeX and code symbols and a quill pen; on the right TONGJi in dark blue and Thesis in grey, the university emblem inside the letter O, and the line LaTeX Thesis Template for Tongji University below.}]{figures/tongjithesis.pdf}
+  \caption{The logo of the template}\label{fig:en-logo}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Fonts of an English thesis}\label{tab:en-fonts}
+  \begin{tabularx}{\linewidth}{l X}
+    \toprule
+    \textbf{Part} & \textbf{Font} \\
+    \midrule
+    English abstract      & Times New Roman, size 4 (14 pt) \\
+    Chinese abstract      & Song, size 4 (14 pt) \\
+    Level-1 headings      & Times New Roman, size 4, bold, centered \\
+    Body text             & Times New Roman, small size 4 (12 pt), 1.5 line spacing \\
+    Captions and tables   & Times New Roman, size 5 (10.5 pt) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Equations and algorithms}
+
+Equations are numbered by chapter, as in \cref{eq:en-mean}:
+\begin{equation}\label{eq:en-mean}
+  \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i .
+\end{equation}
+
+\iftjalgorithmtwoe
+  \begin{algorithm}[H]
+    \caption{The largest element of a list}\label{alg:en-max}
+    \KwIn{a list $a_1, \dots, a_n$ with $n \geq 1$}
+    \KwOut{the largest element $m$}
+    $m \gets a_1$\;
+    \For{$i \gets 2$ \KwTo $n$}{\If{$a_i > m$}{$m \gets a_i$\;}}
+    \Return $m$\;
+  \end{algorithm}
+\else
+  \begin{algorithm}
+    \caption{The largest element of a list}\label{alg:en-max}
+    \begin{algorithmic}[1]
+      \Require a list $a_1, \dots, a_n$ with $n \geq 1$
+      \Ensure the largest element $m$
+      \State $m \gets a_1$
+      \For{$i \gets 2$ to $n$}
+        \If{$a_i > m$} \State $m \gets a_i$ \EndIf
+      \EndFor
+      \State \Return $m$
+    \end{algorithmic}
+  \end{algorithm}
+\fi
+
+\begin{thm}\label{thm:en-mean}
+  The mean $\bar{x}$ of \cref{eq:en-mean} lies between the smallest and the largest of the $x_i$.
+\end{thm}
+
+\section{Citations}\label{sec:en-citations}
+
+An English thesis cites by author and year, and its bibliography lists the works alphabetically by the surname of the first author, Chinese and English works together, with no numbers. \cs{cite} and \cs{parencite} put the citation in parentheses, as in \cite{dowty1986} and \cite{lai2012}, and a page goes inside after a colon: \cite[37]{dowty1986}. \cs{textcite} makes the author part of the sentence: \textcite{perkins1998} studied conversations in dementia. A work by three or more authors is cited by the first author and ``et al.'', as \cite{hecht1993}. Several works go in one citation, separated by semicolons \cite{eggins1997,davis2005}.
+
+Write the authors of a Chinese work in pinyin in the \verb|.bib| file and keep its title in Chinese, untranslated: the work is then cited as \cite{wang1980} or \cite{shen1995} and sorted with the English works. Works by the same author appear in order of year, and the later entries replace the author with a dash, as the two books by Abrams \cite{abrams1953,abrams1971} show in the bibliography. Item (14) also shows its own form for an edited collection \cite{davis2005}, a chapter in one \cite{labov1967}, a dissertation \cite{chomsky1955}, a conference talk \cite{grice1967}, a newspaper article \cite{lohr1998} and a web page \cite{knuth-abcde}; the bibliography sets each of them that way. The other entries of the sample bibliography are cited here so that it lists them: \cite{zhu1982,lacan1977}.
+
+\section{Block quotations}\label{sec:en-quote}
+
+A quotation longer than four lines is set as a paragraph of its own, without quotation marks, with a blank line above and below. It is indented by four characters on the left and aligned with the text on the right, and its source follows on the next line, aligned to the right:
+
+\begin{tjquote}[{\cite[490]{darwin1859}}]
+  Thus, from the war of nature, from famine and death, the most exalted object which we are capable of conceiving, namely, the production of the higher animals, directly follows. There is grandeur in this view of life, with its several powers, having been originally breathed into a few forms or into one; and that, whilst this planet has gone cycling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.
+\end{tjquote}
+
+The text after the quotation starts a new paragraph, as here, or continues the paragraph that introduced the quotation.

@@ -3,7 +3,7 @@
 ## 仓库结构 | Repository Structure
 
 - **源文件**（`style/`）：`tongjithesis.cls`、`tongjithesis.cfg`、`tongji-circled.def`、`tongji-graduate.def`（硕士、博士学位论文的版式，`degree=master|doctor` 时读入）、`style/font/*.def` 等定义模板本身的文件。
-- **文档文件**（`chapters/`、`main.tex`、`taskbook.tex`/`proposal.tex`/`midterm.tex`、`graduate.tex`/`spine.tex`）：展示模板用法的 `.tex` 文件。`graduate.tex` 是硕士、博士学位论文的示例（`degree=master`），`spine.tex` 是其书脊（`doctype=spine`），两者的信息与研究生论文特有的部分在 `chapters/graduate/` 中。`taskbook.tex`/`proposal.tex`/`midterm.tex` 分别是任务书、开题报告、中期报告的独立入口（`doctype=taskbook`/`proposal`/`midterm`），正文由 `chapters/taskbook_body.tex`/`proposal_body.tex`/`midterm_body.tex` 提供。`chapters/01_guide.tex`（模板使用指南）编译进最终 PDF，是权威的使用文档，`README` 不重复其内容。
+- **文档文件**（`chapters/`、`main.tex`、`main-en.tex`、`taskbook.tex`/`proposal.tex`/`midterm.tex`、`graduate.tex`/`spine.tex`）：展示模板用法的 `.tex` 文件。`main-en.tex` 是英文论文（`language=english`）的示例，正文在 `chapters/en/` 中。`graduate.tex` 是硕士、博士学位论文的示例（`degree=master`），`spine.tex` 是其书脊（`doctype=spine`），两者的信息与研究生论文特有的部分在 `chapters/graduate/` 中。`taskbook.tex`/`proposal.tex`/`midterm.tex` 分别是任务书、开题报告、中期报告的独立入口（`doctype=taskbook`/`proposal`/`midterm`），正文由 `chapters/taskbook_body.tex`/`proposal_body.tex`/`midterm_body.tex` 提供。`chapters/01_guide.tex`（模板使用指南）编译进最终 PDF，是权威的使用文档，`README` 不重复其内容。
 - **参考文献与图片**（`bib/`、`figures/`）：示例文献库与封面/页眉等图片资源。
 - **回归测试**（`build.lua`、`testfiles/`）：[l3build](https://ctan.org/pkg/l3build) 测试，每个 `testfiles/*.lvt` 固定类文件接口的一项约定（选项取值写错时报错、自定义字体集、旧的 `fullwidthstop=true|false`、`\tjsetup` 的键、17 个旧命令、PDF 文档属性、盲审版本、`fontset=auto` 与版本信息的日志行，以及研究生学位论文的封面、学位类型、密级、信息说明页与盲审版本），在 XeLaTeX 与 LuaLaTeX 下编译，并把日志与同名的 `.tlg` 比对；由 `ci.yml` 的 `l3build` 任务运行。
 - **构建脚本**（`scripts/`）：`build-ctan.sh`（组装并校验 CTAN 包，`publish.yml` 与 `ci.yml` 都调用它）、`ci-proven-tree.sh`（`ci.yml` 的 `scope` 任务：若此前已有测试运行在只差 release-please 版本行的提交上通过，则跳过构建任务）、`fetch-fonts.sh`（从 TJ-CSCCG/cjk-fonts-for-ctex 的最新发行版把一套字体下载到 `fonts/`，供 `make fonts` 与 CI 使用）、`test-make.sh`（测试 `Makefile` 与 `make.bat`：未安装 TeX 时的帮助与缺少工具的报错，以及字数统计与 TeXcount 自身结果一致，由 `ci.yml` 的 `entry-points` 任务在三个系统上运行）、`update-preview.sh`（生成预览图并推送至 `TJ-CSCCG/TJCS-Images`）；版本号升级已由 release-please 自动化，见下方“版本发布”。
@@ -34,8 +34,8 @@
 
 修改类文件的选项、`\tjsetup` 的键或提示信息时，同时增加或更新对应的测试：
 
-- `l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`；
-- 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`）。
+- `l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个；`testfiles/crossref/` 中要编译两遍的测试用 `l3build check -c config-crossref <测试名>`），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`（`testfiles/crossref/` 的在 `build/test-config-crossref/`）；
+- 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`；`testfiles/crossref/` 中的测试用 `l3build save -c config-crossref <测试名>`）。
 
 测试使用 TeX Live 2026 与 `.github/tl-packages.txt` 中的宏包（含 `l3build`）；本机没有完整的 TeX Live 时，可在 Pull Request 的 CI 中查看结果。
 
@@ -49,7 +49,7 @@
 | 2023.04 | [RizhongLin](https://github.com/RizhongLin)       | 开始贡献，负责项目维护和更新                                                                                                                                                                             |
 | 2025.04 | —                                                 | 实现基于键值对的类选项，支持更灵活的配置                                                                                                                                                                 |
 | 2026    | —                                                 | 迁移至 `ctexbook` 基类，全面对齐 2026 版撰写规范；新增 `biblatex`/`bibtex` 双后端、理工/文科双编号体系（`field`）、信息说明页（`\MakeInfoPage`）、跨页代码环境（`longlisting`）；参考文献样式升级至 GB/T 7714-2025（新增 `@preprint` 预印本类型示例）；CI 升级至 TeX Live 2026；新增 `doctype` 选项与任务书/开题报告/中期报告 3 个独立文档（`taskbook.tex`/`proposal.tex`/`midterm.tex`），任务书起讫周数自动换算 |
-| 2026.11 | —                                                 | 新增硕士、博士学位论文（`degree=master\|doctor`），依据研究生院《同济大学研究生学位论文写作参考指南》（2025 年 10 月）：中英文封面（学术学位、专业学位、同等学力）、版式、符号说明、致谢、个人简历及学术成果、原创性声明与版权使用授权书、书脊（`spine.tex`）与盲审版本 |
+| 2026.11 | —                                                 | 新增硕士、博士学位论文（`degree=master\|doctor`），依据研究生院《同济大学研究生学位论文写作参考指南》（2025 年 10 月）：中英文封面（学术学位、专业学位、同等学力）、版式、符号说明、致谢、个人简历及学术成果、原创性声明与版权使用授权书、书脊（`spine.tex`）与盲审版本；新增英文论文（`language=english`，依据本科撰写规范（十四））与著者-出版年制参考文献（`bibstyle`） |
 
 我们非常感谢以上贡献者的付出。如果本项目对你的毕业设计（论文）有所帮助，希望你能在致谢中提及。
 

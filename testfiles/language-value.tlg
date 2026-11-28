@@ -1,0 +1,15 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(tongjithesis.cls
+Document Class: tongjithesis v... Tongji University Thesis Class
+! Class tongjithesis Error: Unknown value 'englsh' for class option 'language'. Valid values: chinese, english.
+For immediate help type H <return>.
+ ...                                              
+l. ...\ProcessKeyOptions [ tongjithesis / option ]
+Change 'language = englsh' in \documentclass[...]{tongjithesis} to one of the values above.
+! Class tongjithesis Error: Unknown value 'harvard' for class option 'bibstyle'. Valid values: auto, numeric, authoryear.
+For immediate help type H <return>.
+ ...                                              
+l. ...\ProcessKeyOptions [ tongjithesis / option ]
+Change 'bibstyle = harvard' in \documentclass[...]{tongjithesis} to one of the values above.
+)

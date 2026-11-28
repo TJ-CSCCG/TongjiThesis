@@ -1,0 +1,13 @@
+% An English thesis sets Latin text in Times New Roman, so an explicit
+% times=false is a warning and is overridden.
+\input{tjtest}
+% The messages of fontspec setting up TeX Gyre Termes are not part of the contract.
+\ExplSyntaxOn
+\msg_redirect_module:nnn { fontspec } { info } { none }
+\ExplSyntaxOff
+\START
+\documentclass[fontset=fandol, language=english, times=false, biblatex=false]{tongjithesis}
+\makeatletter
+\TYPE{times=\iftongjithesis@times true\else false\fi}
+\makeatother
+\END

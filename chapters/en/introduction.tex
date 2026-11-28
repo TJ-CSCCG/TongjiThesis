@@ -1,0 +1,31 @@
+\chapter{Introduction}\label{chap:en-introduction}
+
+This chapter is the opening chapter of the English sample thesis. It shows the heading levels, lists and cross-references of a thesis written with \verb|language=english|. Chapter~1 of the Chinese sample thesis (\verb|main.tex|) describes every class option and command of the template; its section on English theses lists what the option changes.
+
+\section{Who writes in English}\label{sec:en-who}
+
+Section~1 of the writing specification sets the language of the thesis. International students in programs taught in Chinese write in Chinese, and students in programs taught in another language normally write in that language. Chinese students who complete their thesis abroad in a dual-degree program may write in a foreign language, and attach a Chinese summary of at least 5000 characters that covers the whole thesis; this sample places it after the appendix (\cref{sec:en-structure}).
+
+\section{Structure of the sample}\label{sec:en-structure}
+
+The sample keeps the binding order of the specification: the cover, the inner cover, the information page, the Chinese and English abstracts, the table of contents, the body, the bibliography, the appendix and the acknowledgements. The Chinese summary of a dual-degree thesis comes after the appendix, so that the acknowledgements stay last.
+
+\subsection{Heading levels}
+
+A level-1 heading (\cs{chapter}) is centered, in bold size 4 (14 pt). A level-2 heading (\cs{section}) starts at the left margin in bold. Headings below level 2 keep the sizes and indents of a Chinese thesis and are set in bold, as this subsection shows. Chapters, sections and subsections are numbered 1, 1.1 and 1.1.1 in every field.
+
+\subsection{Lists}
+
+Numbered items use Arabic numerals in parentheses, and the items of a second level use circled numerals:
+\begin{enumerate}
+  \item the first item, with two sub-items:
+  \begin{enumerate*}
+    \item the first sub-item;
+    \item the second sub-item;
+  \end{enumerate*}
+  \item the second item.
+\end{enumerate}
+
+\subsection{Cross-references}
+
+\cs{cref} writes the name of the element it refers to: \cref{chap:en-elements} shows \cref{fig:en-logo}, \cref{tab:en-fonts}, \cref{eq:en-mean} and \cref{alg:en-max}, and \cref{sec:en-quote} the block quotation. \cs{chapref}, \cs{secref}, \cs{figref}, \cs{tabref} and \cs{eqref} give the same names: \chapref{chap:en-elements}, \secref{sec:en-who}, \figref{fig:en-logo}, \tabref{tab:en-fonts} and \eqref{eq:en-mean}.

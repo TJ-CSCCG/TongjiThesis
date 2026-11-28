@@ -98,7 +98,7 @@ if [[ $stage == no-tex ]]; then
 
   run_make "$root" help
   expect_ok "help runs without TeX" "Available targets"
-  for target in all forms graduate clean; do
+  for target in all forms graduate english clean; do
     run_make "$root" "$target"
     expect_error "$target names the missing latexmk" "latexmk not found in PATH"
   done
@@ -170,6 +170,16 @@ Hello world
   run_make "$dir" wordcount
   expect_count "one-file English" "Latin characters" 10
   expect_count "one-file English" "Total characters" 2
+
+  # An English thesis sets language=english, on a line of its own in the option list.
+  dir=$(fixture language-english '\documentclass[
+  language=english,
+]{tongjithesis}
+\begin{document}
+Hello world
+\end{document}')
+  run_make "$dir" wordcount
+  expect_count "language=english" "Latin characters" 10
 
   dir=$(fixture empty '\documentclass{article}
 \begin{document}

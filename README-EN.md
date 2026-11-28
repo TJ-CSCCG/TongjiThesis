@@ -155,6 +155,8 @@ Configure in `main.tex` via `\documentclass`:
   oneside,              % One-sided printing (default); use twoside for double-sided printing
   degree=bachelor,      % Degree: bachelor (default) / master / doctor; see "Master's and Doctoral Theses" below
   field=science,        % Major category: science = engineering/sciences (default) / humanities
+  language=chinese,     % Writing language: chinese (default) / english; see "Theses in English" below
+  bibstyle=auto,        % Bibliography: auto (default; numeric in Chinese, author-year in English) / numeric / authoryear
   algo=algpseudocode,   % algpseudocode (default): algorithm+algorithmicx; algorithm2e: standalone algorithm2e package
   minted=false,         % true: minted highlighting (needs Python+Pygments); false: listings (default)
   biblatex=true,        % true: biblatex+biber (default); false: bibtex+gbt7714
@@ -210,6 +212,12 @@ Build all 3 at once: `make forms` / `.\make.bat forms`. The task book's duration
 - Build with `make graduate` / `.\make.bat graduate`, and the spine with `make spine` / `.\make.bat spine`. In Overleaf, choose `graduate.tex` as the main document in the menu.
 
 See the compiled template guide (chapter 1, "研究生学位论文") for details.
+
+### Theses in English
+
+A thesis may be written in English when the program is taught in English, and Chinese students who complete their thesis abroad in a dual-degree program may write it in a foreign language; international students in programs taught in Chinese write in Chinese (section 1 of the writing specification). With `language=english`, the template follows item (14) of section 4 of the specification, its reference for theses written in English: Latin text in Times New Roman, English formats for the table of contents, headings, abstracts, captions and cross-references, and a bibliography headed "Bibliography" that lists Chinese and English works together by author and year. The cover, the information page and the Chinese abstract stay in Chinese.
+
+`main-en.tex` is a complete English sample (chapters in `chapters/en/`, bibliography in `bib/note-en.bib`); build it with `make english` / `.\make.bat english`; on Overleaf, choose `main-en.tex` as the main document in the menu. The sample also shows the `tjquote` environment for block quotations and the `tjsummary` environment for the Chinese summary a dual-degree thesis attaches. For a numeric bibliography, set `bibstyle=numeric`. The three forms and the spine stay in Chinese; with `degree=master|doctor` the graduate format stays and only the names turn English. See the section on English theses in chapter 1 of the compiled guide.
 
 ### Font Selection
 

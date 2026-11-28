@@ -16,6 +16,9 @@ FORMS = taskbook proposal midterm
 # graduate.tex sets degree=master or degree=doctor, spine.tex doctype=spine).
 GRADUATE = graduate spine
 
+# Basename of the thesis written in English (language=english), built by `make english`.
+ENGLISH = main-en
+
 # LaTeX engines options
 ENGINES = -xelatex -lualatex
 ENGINE ?= -xelatex  # Default engine to XeLaTeX
@@ -23,7 +26,7 @@ ENGINE ?= -xelatex  # Default engine to XeLaTeX
 # Check if engine is valid
 # $(MAKECMDGOALS) is empty for a bare `make`, which still builds the default `all`
 # goal — treat that as a build invocation so ENGINE is validated there too.
-ifneq ($(filter all pvc thesis taskbook proposal midterm forms graduate spine, $(or $(MAKECMDGOALS),all)), )
+ifneq ($(filter all pvc thesis taskbook proposal midterm forms graduate spine english, $(or $(MAKECMDGOALS),all)), )
     ifeq ($(filter $(ENGINES), $(ENGINE)), )
         $(info Error: Expected $$ENGINE in {$(ENGINES)}, Got "$(ENGINE)")
         $(info Setting default $$ENGINE to "-xelatex")
@@ -75,7 +78,7 @@ endif
 # Targets
 ###################
 
-.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm graduate spine fonts check-latexmk check-texcount
+.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm graduate spine english fonts check-latexmk check-texcount
 
 # Legacy alias
 thesis: all
@@ -98,6 +101,9 @@ forms: $(addsuffix .pdf,$(FORMS))
 graduate: graduate.pdf
 spine: spine.pdf
 
+# Thesis written in English
+english: $(ENGLISH).pdf
+
 # Preview continuous mode
 pvc: $(THESIS).tex | check-latexmk
 	@echo "Starting preview continuous mode..."
@@ -115,7 +121,7 @@ count-text = texcount "$<" -inc -total $(1) | awk -v label='$(2)' '\
 
 wordcount: $(THESIS).tex | check-texcount
 	@echo "Counting words in $(THESIS).tex..."
-	@if grep -v ^% $< | grep -q '\\documentclass\[[^\[]*english'; then \
+	@if grep -v ^% $< | grep -q -e '\\documentclass\[[^\[]*english' -e 'language *= *english'; then \
 		$(call count-text,-char-only,英文字符数 (Latin characters)); \
 	else \
 		$(call count-text,-ch-only,纯中文字数 (Chinese characters)); \
@@ -131,14 +137,14 @@ fonts:
 clean: | check-latexmk
 	@echo "Cleaning auxiliary files..."
 	-@latexmk -c -bibtex -silent $(THESIS).tex 2> /dev/null
-	-@for f in $(FORMS) $(GRADUATE); do latexmk -c -bibtex -silent $$f.tex 2> /dev/null; done
+	-@for f in $(FORMS) $(GRADUATE) $(ENGLISH); do latexmk -c -bibtex -silent $$f.tex 2> /dev/null; done
 	@echo "Clean complete."
 
 # Clean all generated files
 cleanall: | check-latexmk
 	@echo "Cleaning all generated files..."
 	-@latexmk -C -bibtex -silent $(THESIS).tex 2> /dev/null
-	-@for f in $(FORMS) $(GRADUATE); do latexmk -C -bibtex -silent $$f.tex 2> /dev/null; done
+	-@for f in $(FORMS) $(GRADUATE) $(ENGLISH); do latexmk -C -bibtex -silent $$f.tex 2> /dev/null; done
 	@echo "Clean complete."
 
 # Help target
@@ -156,6 +162,7 @@ help:
 	@echo "  forms     - Build taskbook.pdf, proposal.pdf, and midterm.pdf"
 	@echo "  graduate  - Build graduate.pdf (硕士/博士学位论文, master's or doctoral thesis)"
 	@echo "  spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)"
+	@echo "  english   - Build main-en.pdf (英文论文, the thesis written in English)"
 	@echo "  fonts     - Download the Word template's fonts into fonts/ (FONTSET=windows|founder|adobe|fandol)"
 	@echo "  thesis    - Legacy alias for 'all'"
 	@echo "  help      - Show this help message"
