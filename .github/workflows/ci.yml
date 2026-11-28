@@ -533,6 +533,10 @@ jobs:
           # Extended regular expressions: pdftotext puts a space between a Chinese
           # character and a digit or letter under one engine and not the other.
           expect+=(摘要 ABSTRACT 'Key Words' 目录 符号说明 '第 ?1 ?章' '附录 ?A' 致谢 个人简历、在读期间发表的学术成果 同济大学学位论文原创性声明 同济大学学位论文版权使用授权书)
+          # The English cover repeats the funded project (funding-en), except in the blind version.
+          if [ "${{ matrix.variant }}" != "degree-master-blind" ]; then
+            expect+=('Supported by the National Natural Science Foundation of China')
+          fi
           for s in "${expect[@]}"; do
             grep -qE "$s" graduate.txt || { echo "ERROR: the graduate thesis lacks '$s'"; exit 1; }
           done
