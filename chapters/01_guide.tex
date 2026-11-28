@@ -243,9 +243,9 @@
 
 \subsection{符号说明、致谢与个人简历}
 
-\texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢，可选参数为文末右对齐的日期，如 \verb|\begin{acknowledgements}[2027年6月]|。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
+\texttt{notation} 环境排版符号说明，每项写作 \verb|\item[符号] 说明|，可选参数为符号栏的宽度（默认 6em）；论文中符号不多时可不设此部分，在正文中首次出现时加以说明。\texttt{acknowledgements} 环境排版致谢，可选参数为文末右对齐的日期，紧跟在 \verb|\begin{acknowledgements}| 之后，如 \verb|\begin{acknowledgements}[2027年6月]|。\texttt{resume} 环境排版“个人简历、在读期间发表的学术成果”：\cs{resumeitem}\verb|{个人简历}| 写出加粗的小标题，\texttt{publications} 环境按参考文献的格式列出一组成果，每组从 [1] 编号。学术论文按发表时间排列，书写格式同参考文献。
 
-本人的成果已收在参考文献数据库（\verb|.bib|）中时，可在 \texttt{resume} 环境中用 \cs{tjpublications}\verb|{键 = 盲审版的作者, ...}| 列出（需 \texttt{biblatex=true}）：成果按参考文献的格式排版（指南 4.7），单独从 [1] 编号，不进入正文的参考文献表；盲审版本不印作者、编者与译者，改印“=”后的文字。例如 \verb|\tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}| 在正式版中列出两条文献的全部作者，在盲审版本中写作“第一作者. 题名[J]. ……”。不需要盲审版的写法时只写键。使用 \texttt{biblatex=false} 时，用 \texttt{publications} 环境逐条书写。
+本人的成果已收在参考文献数据库（\verb|.bib|）中时，可在 \texttt{resume} 环境中用 \cs{tjpublications}\verb|{键 = 盲审版的作者, ...}| 列出（需 \texttt{biblatex=true}）：成果按参考文献的格式排版（指南 4.7），单独从 [1] 编号，不进入正文的参考文献表；盲审版本不印作者、编者与译者，改印“=”后的文字（引用键仍留在 PDF 的跳转目标名中）。例如 \verb|\tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}| 在正式版中列出两条文献的全部作者，在盲审版本中写作“第一作者. 题名[J]. ……”。不需要盲审版的写法时只写键。使用 \texttt{biblatex=false} 时，用 \texttt{publications} 环境逐条书写。
 
 \subsection{研究生学位论文的盲审版本}\label{sec:graduate-blind}
 

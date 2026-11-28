@@ -173,6 +173,7 @@
 \setlength{\cftsecnumwidth}{2.5em}
 \setlength{\cftsubsecnumwidth}{3.5em}
 \ctexset{chapter/tocline = {\CTEXnumberline{#1}#2}}
+% 照 tocloft（v3.0d）的 \numberline 改写，只把定宽盒子换成自然宽度加空格。
 \renewcommand{\numberline}[1]{%
   \@cftinitnumwidth{#1}%
   \UseHookWithArguments{contentsline/number/before}{1}{#1}%
@@ -251,24 +252,54 @@
 % \tj@grad@heilatin 把西文字体换成本字体集的黑体（宋体、黑体模拟加粗的字体集同样模拟加粗）。
 % 字体集的黑体：用 \tj@cjkfonts 定义的字体集（windows、founder、adobe、texlive 与按其写法自定义
 % 的字体集）取 \tj@hei，fandol 与 mac 各有写法；无从得知时（其他自定义字体集）西文保持原样。
-% 英文论文（language=english）的标题仍用西文字体。
+% 英文论文（language=english）的标题仍用西文字体。黑体没有小型大写，标题中的 \scshape（如
+% \BibLaTeX、\TongjiThesis）改用直立体，不再警告。
 \newcommand{\tj@grad@heilatin}{}
-\iftongjithesis@english\else
-  \ifdefstring{\tongjithesis@fontset}{fandol}{%
-    \ifdefined\tj@fandolhei
-      \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{FandolHei}{\tj@fandolhei}%
-    \fi}{%
-  \ifdefstring{\tongjithesis@fontset}{mac}{%
-    \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{Heiti SC}
-      {UprightFont=* Medium,AutoFakeBold=\tj@fakebold}}{%
-  \ifdefined\tj@hei
-    \tj@cjkload{\newfontfamily\tj@grad@heilatinfamily}{\tj@hei}
-      {\tj@cjkpath AutoFakeBold=\tj@fakebold}%
-  \fi}}%
-  \ifdefined\tj@grad@heilatinfamily
-    \renewcommand{\tj@grad@heilatin}{\tj@grad@heilatinfamily}%
-  \fi
+\ExplSyntaxOn
+\tl_new:N \l__tongjithesis_heilatin_tl
+% \__tongjithesis_heilatin:nn {<字体>} {<选项>}：两者先展开（字体名、Path=、描边宽度），再建立
+% 西文字体族，族名存入 \l__tongjithesis_heilatin_tl。
+\cs_new_protected:Npn \__tongjithesis_heilatin:nn #1#2
+  {
+    \use:e
+      {
+        \exp_not:N \fontspec_set_family:Nnn \exp_not:N \l__tongjithesis_heilatin_tl
+          {#2} {#1}
+      }
+    \clist_map_inline:nn { m, b, bx }
+      {
+        \DeclareFontShape { TU } { \l__tongjithesis_heilatin_tl } {##1} { sc }
+          { <-> ssub * \l__tongjithesis_heilatin_tl / ##1 / n } { }
+      }
+    \cs_set_protected:Npe \tj@grad@heilatin
+      { \exp_not:N \fontfamily { \l__tongjithesis_heilatin_tl } \exp_not:N \selectfont }
+  }
+\iftongjithesis@english \else
+  \str_case:Vn \tongjithesis@fontset
+    {
+      { fandol }
+        {
+          \cs_if_exist:NT \tj@fandolhei
+            { \__tongjithesis_heilatin:nn { FandolHei } { \tj@fandolhei } }
+        }
+      { mac }
+        {
+          \__tongjithesis_heilatin:nn { Heiti~SC }
+            { UprightFont = *~Medium, AutoFakeBold = \tj@fakebold }
+        }
+    }
+  \bool_lazy_or:nnF
+    { \str_if_eq_p:Vn \tongjithesis@fontset { fandol } }
+    { \str_if_eq_p:Vn \tongjithesis@fontset { mac } }
+    {
+      \cs_if_exist:NT \tj@hei
+        {
+          \__tongjithesis_heilatin:nn { \tj@hei }
+            { \tj@cjkpath AutoFakeBold = \tj@fakebold }
+        }
+    }
 \fi
+\ExplSyntaxOff
 % 英文封面题名与英文摘要标题用 Arial（指南 4.2、4.4）；系统没有时用 TeX Live 自带、度量与之
 % 相近的 TeX Gyre Heros（按文件名加载，各平台都能找到，同 times=true 的回退）。
 \IfFontExistsTF{Arial}
@@ -538,8 +569,9 @@
 % ------------------------------------------
 % 指南 2.10、4.7：标题同章标题，正文仿宋小四号，行距 20 磅；列入目录。盲审版本只保留标题
 % （送盲审印刷格式：致谢页不能出现个人信息）。
-% 可选参数为文末右对齐的日期（示例：“2025年5月”），如 \begin{acknowledgements}[2027年6月]。
-\NewDocumentEnvironment{acknowledgements}{O{} +b}
+% 可选参数为文末右对齐的日期（示例：“2025年5月”），紧跟在 \begin{acknowledgements} 之后，如
+% \begin{acknowledgements}[2027年6月]；致谢正文以“[”开头时不会被当作日期。
+\NewDocumentEnvironment{acknowledgements}{!O{} +b}
   {%
     \chapter*{\tj@lang{致谢}{Acknowledgements}}%
     \addcontentsline{toc}{chapter}{\tj@lang{致谢}{Acknowledgements}}%
@@ -580,7 +612,7 @@
 % \tjpublications{<条目>, ...}（biblatex=true）：从参考文献数据库列出本人的成果，格式同参考文献
 % （指南 4.7），单独编号，不进入正文的参考文献表。条目写作 <键> 或 <键> = <盲审版的作者>，如
 % \tjpublications{zhang2025 = 第一作者, zhang2026 = 第二作者}。盲审版本（blind=true）不印作者、
-% 编者与译者，代之以“= ”后的文字（如“第一作者”）。
+% 编者与译者，代之以“= ”后的文字（如“第一作者”）；引用键仍留在 PDF 的跳转目标名中。
 \ExplSyntaxOn
 \msg_new:nnnn { tongjithesis } { publications-bibtex }
   { \iow_char:N \\tjpublications~needs~biblatex~=~true. }
@@ -605,6 +637,11 @@
       \prop_clear:N \l__tongjithesis_pub_prop
       \seq_clear:N \l__tongjithesis_pub_seq
       \keyval_parse:NNn \__tongjithesis_pub_key:n \__tongjithesis_pub_keyval:nn {#1}
+      \seq_if_empty:NF \l__tongjithesis_pub_seq
+        { \__tongjithesis_publications: }
+    }
+  \cs_new_protected:Npn \__tongjithesis_publications:
+    {
       \begin{refsection}
         \exp_args:Ne \nocite { \seq_use:Nn \l__tongjithesis_pub_seq { , } }
         \group_begin:
@@ -612,6 +649,7 @@
             \cs_set_protected:Npn \__tongjithesis_pub_item:
               {
                 \clearname { author }
+                \clearname { bookauthor }
                 \clearname { editor }
                 \clearname { translator }
                 \prop_get:NeNT \l__tongjithesis_pub_prop { \thefield { entrykey } }
@@ -660,8 +698,10 @@
   \vspace{12bp}}
 \newcommand{\tj@grad@cutline}{%
   \par\noindent\hbox to\linewidth{\leaders\hbox to 6pt{\hss\rule[0.5ex]{3pt}{0.4pt}\hss}\hfill}\par}
+% \tj@grad@clearpart：各部分另起一页（twoside 时从奇数页，openany 时从下一页），同章的 break。
+\newcommand{\tj@grad@clearpart}{\if@openright\cleardoublepage\else\clearpage\fi}
 \newcommand{\tj@grad@declarationspage}{%
-  \if@openright\cleardoublepage\else\clearpage\fi
+  \tj@grad@clearpart
   \thispagestyle{tj@gradplain}%
   \markboth{}{}%
   \begingroup
@@ -710,7 +750,8 @@
   { declarations-file~'#1'~was~not~found~or~has~no~pages. }
   { Give~the~path~of~the~signed~PDF~from~the~folder~of~the~main~.tex~file. }
 \int_new:N \l__tongjithesis_pdfpages_int
-% \tj@grad@insertpdf{<文件>}：把 PDF 文件的每一页缩放到整页，各占一页，无页眉页码。
+% \tj@grad@insertpdf{<文件>}：把 PDF 文件的每一页缩放到整页，各占一页，无页眉页码。l3build 测试
+% 改写这个命令来记录插入了哪个文件（testfiles/graduate-declarations*.lvt）。
 \cs_new_protected:Npn \tj@grad@insertpdf #1 { \__tongjithesis_insert_pdf:n {#1} }
 \cs_new_protected:Npn \__tongjithesis_insert_pdf:n #1
   {
@@ -752,7 +793,7 @@
       \tl_if_blank:VTF \tongjideclarationsfile
         { \tj@grad@declarationspage }
         {
-          \cleardoublepage
+          \tj@grad@clearpart
           \exp_args:NV \tj@grad@insertpdf \tongjideclarationsfile
         }
     \fi
