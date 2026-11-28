@@ -1,11 +1,11 @@
 name: Thesis
 
 # Compiles your thesis (main.tex), the three forms (taskbook.tex,
-# proposal.tex, midterm.tex) and the master's or doctoral thesis with its spine
-# (graduate.tex, spine.tex), each one whose file is in your copy, and keeps each
-# PDF as an artifact of the run: open the run, then Summary → Artifacts. Each
-# artifact is named after its document: thesis, taskbook, proposal, midterm,
-# graduate, spine.
+# proposal.tex, midterm.tex), the master's or doctoral thesis with its spine
+# (graduate.tex, spine.tex) and the thesis written in English (main-en.tex),
+# each one whose file is in your copy, and keeps each PDF as an artifact of the
+# run: open the run, then Summary → Artifacts. Each artifact is named after its
+# document: thesis, taskbook, proposal, midterm, graduate, spine, thesis-en.
 #
 # This is the workflow for your own copy of the template (made with "Use this
 # template" or by forking). It runs on every push that changes your sources,
@@ -78,12 +78,17 @@ jobs:
           docs=$(for f in graduate spine; do if [ -f "$f.tex" ]; then echo "$f"; fi; done)
           make -k $docs
 
+      - name: Compile the thesis written in English
+        id: english
+        if: ${{ !cancelled() && hashFiles('main-en.tex') != '' }}
+        run: make english
+
       # latexmk runs with -file-line-error, so each error line starts with
       # "<file>:<line>:". Print those first; the full logs follow.
       - name: Show the errors
         if: failure()
         run: |
-          for log in main taskbook proposal midterm graduate spine; do
+          for log in main taskbook proposal midterm graduate spine main-en; do
             [ -f "$log.log" ] || continue
             if grep -q -E '^(\./)?[^ :]+:[0-9]+: |^! ' "$log.log"; then
               echo "::group::Errors in $log.tex"
@@ -91,7 +96,7 @@ jobs:
               echo "::endgroup::"
             fi
           done
-          for log in main taskbook proposal midterm graduate spine; do
+          for log in main taskbook proposal midterm graduate spine main-en; do
             [ -f "$log.log" ] || continue
             echo "::group::Full log of $log.tex"
             cat "$log.log"
@@ -144,4 +149,12 @@ jobs:
         with:
           name: spine
           path: spine.pdf
+          retention-days: 30
+
+      - name: Upload the thesis written in English
+        if: ${{ !cancelled() && hashFiles('main-en.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: thesis-en
+          path: main-en.pdf
           retention-days: 30
