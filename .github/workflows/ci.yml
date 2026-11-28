@@ -213,10 +213,22 @@ jobs:
           - variant: fonts-windows
             pygments: false
             engine: -lualatex
+          # The English sample (main-en.tex, language=english), with each
+          # bibliography backend and under LuaLaTeX, whose punctuation classes
+          # come from luatexja rather than xeCJK.
+          - variant: english
+            pygments: false
+          - variant: english
+            pygments: false
+            engine: -lualatex
+          - variant: english-bibtex
+            pygments: false
     runs-on: ubuntu-latest
     env:
       ENGINE: ${{ matrix.engine || '-xelatex' }}
       ENGINE_NAME: ${{ matrix.engine == '-lualatex' && 'lualatex' || 'xelatex' }}
+      # The document a variant compiles: main.tex, or main-en.tex for the English legs.
+      THESIS: ${{ startsWith(matrix.variant, 'english') && 'main-en' || 'main' }}
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -284,6 +296,11 @@ jobs:
         run: |
           sed -i 's/fontset=auto/fontset=texlive/' main.tex
 
+      - name: Configure english-bibtex variant
+        if: matrix.variant == 'english-bibtex'
+        run: |
+          sed -i 's/biblatex=true/biblatex=false/' main-en.tex
+
       # fontset=auto must choose the windows set from the files `make fonts` puts in fonts/.
       - name: Configure fonts-windows variant
         if: matrix.variant == 'fonts-windows'
@@ -291,7 +308,7 @@ jobs:
 
       - name: Verify variant configuration
         run: |
-          git diff main.tex
+          git diff main.tex main-en.tex
           if [ "${{ matrix.variant }}" = "minted-true" ]; then
             grep -q 'minted=true' main.tex || { echo "ERROR: minted=true not set"; exit 1; }
           fi
@@ -322,10 +339,13 @@ jobs:
           if [ "${{ matrix.variant }}" = "fonts-windows" ]; then
             test -s fonts/simsun.ttc || { echo "ERROR: make fonts did not download fonts/simsun.ttc"; exit 1; }
           fi
+          if [ "${{ matrix.variant }}" = "english-bibtex" ]; then
+            grep -q 'biblatex=false' main-en.tex || { echo "ERROR: biblatex=false not set in main-en.tex"; exit 1; }
+          fi
 
       - name: Compile LaTeX document
         run: |
-          make ENGINE="$ENGINE" all
+          make ENGINE="$ENGINE" THESIS="$THESIS" all
 
       # The blind version must not reveal the sample student: no name, student ID,
       # advisor or acknowledgements in the text, and no author in the PDF properties.
@@ -343,6 +363,28 @@ jobs:
           if [ -n "$author" ]; then echo "ERROR: the blind PDF names an author: $author"; exit 1; fi
           echo "The blind PDF names no student, advisor or author."
 
+      # language=english: the headings, captions, references and citations are
+      # English; the cover, the information page, the Chinese abstract and the
+      # Chinese summary stay Chinese, and no Chinese heading is left elsewhere.
+      - name: Check the English thesis
+        if: startsWith(matrix.variant, 'english')
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          pdftotext main-en.pdf main-en.txt
+          # One line, so a phrase the PDF breaks across lines still matches.
+          tr -s '[:space:]' ' ' < main-en.txt > main-en.flat.txt
+          grep -q 'language=english' main-en.log || { echo "ERROR: the log does not record language=english"; exit 1; }
+          for s in 毕业设计（论文） 课题名称 学生姓名 信息说明页 关键词： 中文综述 \
+                   Contents Bibliography Appendix Acknowledgements Abstract Keywords: \
+                   'Figure 2.1' 'Table 2.1' 'Algorithm 2.1' 'Theorem 2.1' 'Chapter 2' \
+                   'Section 1.1' 'Equation (2.1)' '(Dowty, 1986: 37)' '(Darwin, 1859: 490)'; do
+            grep -qF "$s" main-en.flat.txt || { echo "ERROR: the English thesis does not contain '$s'"; exit 1; }
+          done
+          if grep -nxE '[[:space:]]*(目[[:space:]]*录|参考文献|附[[:space:]]*录|谢[[:space:]]*辞)[[:space:]]*' main-en.txt; then
+            echo "ERROR: the English thesis has a Chinese heading"; exit 1
+          fi
+          echo "The English thesis has English headings and a Chinese cover."
+
       - name: Check the chosen fontset
         if: matrix.variant == 'fonts-windows'
         run: |
@@ -350,11 +392,11 @@ jobs:
 
       - name: Show log on failure
         if: failure()
-        run: cat main.log
+        run: cat "$THESIS.log"
 
       - name: Rename PDF
         if: success()
-        run: mv main.pdf tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}.pdf
+        run: mv "$THESIS.pdf" tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}.pdf
 
       - name: Upload PDF
         if: success()

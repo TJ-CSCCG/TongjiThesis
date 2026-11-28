@@ -107,7 +107,7 @@ count-text = texcount "$<" -inc -total $(1) | awk -v label='$(2)' '\
 
 wordcount: $(THESIS).tex | check-texcount
 	@echo "Counting words in $(THESIS).tex..."
-	@if grep -v ^% $< | grep -q '\\documentclass\[[^\[]*english'; then \
+	@if grep -v ^% $< | grep -q -e '\\documentclass\[[^\[]*english' -e 'language *= *english'; then \
 		$(call count-text,-char-only,英文字符数 (Latin characters)); \
 	else \
 		$(call count-text,-ch-only,纯中文字数 (Chinese characters)); \

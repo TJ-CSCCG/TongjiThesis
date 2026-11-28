@@ -171,6 +171,16 @@ Hello world
   expect_count "one-file English" "Latin characters" 10
   expect_count "one-file English" "Total characters" 2
 
+  # An English thesis sets language=english, on a line of its own in the option list.
+  dir=$(fixture language-english '\documentclass[
+  language=english,
+]{tongjithesis}
+\begin{document}
+Hello world
+\end{document}')
+  run_make "$dir" wordcount
+  expect_count "language=english" "Latin characters" 10
+
   dir=$(fixture empty '\documentclass{article}
 \begin{document}
 \end{document}')
