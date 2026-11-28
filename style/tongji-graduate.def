@@ -164,10 +164,19 @@
 % ------------------------------------------
 % 指南 4.5：标题“目录”同章标题；各条目宋体小四号，行距 18 磅，页码右对齐，一级节缩进 2 字，
 % 二级节缩进 4 字（本科已如此，见 Table of Contents Formatting）。章条目写作“第1章 ×××”。
+% 编号与题名之间空一格（示例：“3.5 有关图、表、表达式”），不按固定宽度对齐：\numberline
+% 取编号的自然宽度，后接半个字的空格；插图、表格清单相同。条目折行时续行仍按下列宽度缩进。
 \renewcommand{\contentsname}{\tj@lang{目录}{Contents}}
 \setlength{\cftchapnumwidth}{4em}
 \setlength{\cftsecnumwidth}{2.5em}
 \setlength{\cftsubsecnumwidth}{3.5em}
+\ctexset{chapter/tocline = {\CTEXnumberline{#1}#2}}
+\renewcommand{\numberline}[1]{%
+  \@cftinitnumwidth{#1}%
+  \UseHookWithArguments{contentsline/number/before}{1}{#1}%
+  \@cftbsnum #1\@cftasnum
+  \UseHookWithArguments{contentsline/number/after}{1}{#1}%
+  \hspace{0.5em}\@cftasnumb}
 
 % ------------------------------------------
 % 参考文献
