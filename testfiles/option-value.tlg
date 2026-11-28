@@ -7,7 +7,7 @@ For immediate help type H <return>.
  ...                                              
 l. ...\ProcessKeyOptions [ tongjithesis / option ]
 Change 'field = sciense' in \documentclass[...]{tongjithesis} to one of the values above.
-! Class tongjithesis Error: Unknown value 'thesys' for class option 'doctype'. Valid values: thesis, taskbook, proposal, midterm.
+! Class tongjithesis Error: Unknown value 'thesys' for class option 'doctype'. Valid values: thesis, taskbook, proposal, midterm, spine.
 For immediate help type H <return>.
  ...                                              
 l. ...\ProcessKeyOptions [ tongjithesis / option ]

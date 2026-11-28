@@ -91,7 +91,7 @@
 \clist_const:Nn \c__tongjithesis_field_clist { science, humanities }
 \clist_const:Nn \c__tongjithesis_algo_clist { algpseudocode, algorithm2e }
 \clist_const:Nn \c__tongjithesis_doctype_clist
-  { thesis, taskbook, proposal, midterm }
+  { thesis, taskbook, proposal, midterm, spine }
 
 % \__tongjithesis_option_choice:nNn {<选项>} {<可选值>} {<默认值>}：选中的值存入
 % \tongjithesis@<选项>；其他值报错并列出可选值。只写选项名时取默认值（同 kvoptions）。
@@ -178,7 +178,7 @@
 \__tongjithesis_option_choice:nNn { algo } \c__tongjithesis_algo_clist { algpseudocode }
 % doctype：\MakeDocument 排版的文档。thesis（默认）为论文正文，照常调用
 % \MakeCover/\MakeInfoPage；taskbook 为毕业设计（论文）任务书，proposal 为开题报告，
-% midterm 为中期报告。
+% midterm 为中期报告；spine 为研究生学位论文印刷本的书脊。
 \__tongjithesis_option_choice:nNn { doctype } \c__tongjithesis_doctype_clist { thesis }
 % 其他选项交给 ctexbook。
 \keys_define:nn { tongjithesis / option }
@@ -218,6 +218,7 @@
 \newif\iftongjithesis@doctype@taskbook
 \newif\iftongjithesis@doctype@proposal
 \newif\iftongjithesis@doctype@midterm
+\newif\iftongjithesis@doctype@spine
 % \iftongjithesis@form：doctype 为 3 份行政表格之一（taskbook、proposal、midterm）。三者共享页边距、
 % 封面版式等行为，凡“是否为行政表格”的判断都用本开关，避免同一条件写成三重嵌套。
 \newif\iftongjithesis@form
@@ -226,6 +227,7 @@
     { taskbook } { \tongjithesis@doctype@taskbooktrue \tongjithesis@formtrue }
     { proposal } { \tongjithesis@doctype@proposaltrue \tongjithesis@formtrue }
     { midterm }  { \tongjithesis@doctype@midtermtrue  \tongjithesis@formtrue }
+    { spine }    { \tongjithesis@doctype@spinetrue }
   }
 % 3 份表格是本科的表格，研究生学位不改变它们。
 \iftongjithesis@form
@@ -2637,7 +2639,31 @@
   \clearpage
 }
 
-% \MakeDocument：按 doctype 分派封面渲染；正文由 chapters/{taskbook,proposal,midterm}_body.tex 提供。
+% 书脊（doctype=spine，入口文件 spine.tex）：研究生学位论文印刷本的书脊，提交电子版时不需要。
+% 《同济大学研究生学位论文写作参考指南》（2025 年 10 月）4.3：仿宋四号，行距 16 磅，段前段后 0 磅；
+% 上方写论文题目，中间写研究生姓名，下方写“同济大学”，距上下边界均为 5cm 左右。
+% 文字竖排，每个汉字占一行，排在页面的竖直中线上：题目上端与“同济大学”下端各距页边 5cm，
+% 姓名居于两者之间。题目过长或含西文时，在 spine.tex 中用 \tjsetup{title = ...} 另写书脊上的题目。
+% 不画装订线。
+\newcommand{\tj@spinecolumn}[1]{%
+  \parbox[t]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #1}}
+\newcommand{\MakeSpine}{%
+  \global\tjbindinglinefalse
+  \thispagestyle{empty}%
+  \AddToShipoutPictureFG*{%
+    \AtPageUpperLeft{\put(\LenToUnit{.5\paperwidth},\LenToUnit{-5cm}){%
+      \makebox(0,0)[t]{\vbox to\dimexpr\paperheight-10cm\relax{%
+        \hbox{\tj@spinecolumn{\tjtitlecninline{\tongjithesistitle}}}%
+        \vfill
+        \hbox{\tj@spinecolumn{\tongjiauthor}}%
+        \vfill
+        \hbox{\tj@spinecolumn{\tongjiuniversity}}}}}}%
+  }%
+  \null\clearpage
+}
+
+% \MakeDocument：按 doctype 分派封面渲染；正文由 chapters/{taskbook,proposal,midterm}_body.tex 提供；
+% doctype=spine 只排书脊。
 % doctype=thesis（默认）不使用本命令——论文封面/信息页仍由 \MakeCover/\MakeInfoPage 显式调用（main.tex 不变）。
 \newcommand{\MakeDocument}{%
   \iftongjithesis@doctype@taskbook
@@ -2646,9 +2672,11 @@
     \MakeProposal
   \else\iftongjithesis@doctype@midterm
     \MakeMidterm
+  \else\iftongjithesis@doctype@spine
+    \MakeSpine
   \else
-    \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm directly.}%
-  \fi\fi\fi
+    \ClassError{tongjithesis}{\string\MakeDocument\space requires doctype=taskbook|proposal|midterm|spine}{Set doctype in \string\documentclass[doctype=taskbook]{tongjithesis}, or call \string\MakeTaskBook/\string\MakeProposal/\string\MakeMidterm/\string\MakeSpine directly.}%
+  \fi\fi\fi\fi
 }
 
 % ==========================================
@@ -2657,12 +2685,12 @@
 % 硕士、博士学位论文（degree=master|doctor）的版式在 tongji-graduate.def 中：它在上面的本科
 % 版式之上改写版心、页眉页脚、标题、图表题注、目录、摘要、附录与封面，并定义研究生论文
 % 特有的部分（符号说明、致谢、个人简历及学术成果、原创性声明与版权使用授权书）。
-% 3 份表格（本科）不读入它。
-\iftongjithesis@bachelor\else\iftongjithesis@form\else
+% 3 份表格（本科）与书脊不读入它。
+\iftongjithesis@bachelor\else\iftongjithesis@form\else\iftongjithesis@doctype@spine\else
   \InputIfFileExists{tongji-graduate.def}{}
     {\ClassError{tongjithesis}{Missing tongji-graduate.def}
       {Copy tongji-graduate.def into the folder that holds tongjithesis.cls.}}
-\fi\fi
+\fi\fi\fi
 
 % ==========================================
 % Configuration Input
