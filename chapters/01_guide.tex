@@ -29,6 +29,7 @@
     \texttt{times} & \texttt{false} & 西文字体。\texttt{true}：系统的 Times New Roman，没有时（如 Linux、Overleaf）用 TeX Gyre Termes；\texttt{false}：\pkg{newtx} 的 Times 风格字体，两者相近。 \\
     \texttt{fullwidthstop} & \texttt{circle} & 句号样式：\texttt{circle}（默认，保留“。”）或 \texttt{dot}（替换为“．”全角句点）。 \\
     \texttt{blind} & \texttt{false} & \texttt{true} 时编译盲审版本，见\cref{sec:blind}。 \\
+    \texttt{pdfa} & \texttt{false} & \texttt{true} 时输出 PDF/A-2b，见\cref{sec:pdfa}。 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -40,6 +41,17 @@
 \subsection{盲审版本}\label{sec:blind}
 
 \texttt{blind=true} 时编译盲审版本：封面上的学生姓名、学号、指导教师与 3 份表格上的学生姓名、学号留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容用 \cs{tjblind}\verb|{正式版内容}{盲审版内容}| 标记，例如本句此处输出“\tjblind{正式版}{盲审版}”。本科毕业设计（论文）的查重上传与抽检须提交正式版；研究生学位论文的盲审版本见\cref{sec:graduate-blind}。
+
+\subsection{PDF/A}\label{sec:pdfa}
+
+\texttt{pdfa=true} 时声明 PDF/A-2b（ISO 19005-2，长期存档用的 PDF），写入 XMP 元数据（题名、作者、文档语言）与 sRGB 输出意图；字体本来就全部嵌入。文档语言随 \texttt{language} 取 \texttt{zh-CN} 或 \texttt{en}。撰写规范未要求提交 PDF/A，需要长期存档或学院要求时再打开。
+
+\begin{itemize}
+  \item 需要 \TeX{} Live 的 \pkg{pdfmanagement} 与 \pkg{colorprofiles} 宏包（\verb|tlmgr install pdfmanagement colorprofiles|），缺少时编译报错并给出这条命令。TongjiThesis-env 的 Docker 镜像按 \verb|master| 分支上的宏包列表构建，下一次发布之后才包含这两个宏包。
+  \item 模板只声明 PDF/A，不检查论文是否符合：本模板的 CI 用 veraPDF 校验 XeLaTeX 与 LuaLaTeX 编译的示例论文与 XeLaTeX 编译的英文示例。插入的 PDF、PNG 等图片须本身符合 PDF/A，例如 CMYK 图片须先转为 RGB；交稿前可用 veraPDF（\url{https://verapdf.org}）校验自己的论文。
+  \item 复选框的勾号改用 AMS 字体中的勾号（字形略有不同）：\pkg{newtx} 的勾号在 LuaLaTeX 下写入的宽度与字体不一致，不符合 PDF/A。
+  \item 不生成带标签的无障碍 PDF（PDF/UA、PDF/A-2a）：\LaTeX{} 团队不支持 XeLaTeX 下的标签，\pkg{ctex} 也列为不兼容。
+\end{itemize}
 
 \section{填写论文信息}\label{sec:metadata}
 

@@ -246,6 +246,16 @@ jobs:
           - variant: english-master
             pygments: false
             doc: main-en
+          # PDF/A-2b (pdfa=true) under both engines, and for the English sample,
+          # validated with veraPDF.
+          - variant: pdfa
+            pygments: false
+          - variant: pdfa
+            pygments: false
+            engine: -lualatex
+          - variant: pdfa-english
+            pygments: false
+            doc: main-en
     runs-on: ubuntu-latest
     env:
       ENGINE: ${{ matrix.engine || '-xelatex' }}
@@ -320,6 +330,16 @@ jobs:
         run: |
           sed -i 's/fontset=auto/fontset=texlive/' main.tex
 
+      - name: Configure pdfa variant
+        if: matrix.variant == 'pdfa'
+        run: |
+          sed -i 's/pdfa=false/pdfa=true/' main.tex
+
+      - name: Configure pdfa-english variant
+        if: matrix.variant == 'pdfa-english'
+        run: |
+          sed -i 's/pdfa=false/pdfa=true/' main-en.tex
+
       - name: Configure english-bibtex variant
         if: matrix.variant == 'english-bibtex'
         run: |
@@ -379,6 +399,12 @@ jobs:
           fi
           if [ "${{ matrix.variant }}" = "fonts-windows" ]; then
             test -s fonts/simsun.ttc || { echo "ERROR: make fonts did not download fonts/simsun.ttc"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "pdfa" ]; then
+            grep -q 'pdfa=true' main.tex || { echo "ERROR: pdfa=true not set"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "pdfa-english" ]; then
+            grep -q 'pdfa=true' main-en.tex || { echo "ERROR: pdfa=true not set in main-en.tex"; exit 1; }
           fi
           if [ "${{ matrix.variant }}" = "english-bibtex" ]; then
             grep -q 'biblatex=false' main-en.tex || { echo "ERROR: biblatex=false not set in main-en.tex"; exit 1; }
@@ -474,6 +500,15 @@ jobs:
             echo "ERROR: the English master's thesis has a Chinese chapter or appendix name"; exit 1
           fi
           echo "The English master's thesis has the graduate format with English names."
+
+      # veraPDF, the PDF/A reference validator, exits non-zero and lists the
+      # failed rules (clause and test number of ISO 19005-2) when the PDF is not
+      # PDF/A-2b.
+      - name: Validate PDF/A-2b with veraPDF
+        if: startsWith(matrix.variant, 'pdfa')
+        run: |
+          docker run --rm -v "$PWD:/data" verapdf/cli:v1.30.4 --flavour 2b --format text --verbose "/data/$DOC.pdf" | tee verapdf.txt
+          grep -q "^PASS /data/$DOC.pdf 2b" verapdf.txt || { echo "ERROR: $DOC.pdf is not PDF/A-2b"; exit 1; }
 
       - name: Check the chosen fontset
         if: matrix.variant == 'fonts-windows'

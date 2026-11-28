@@ -7,5 +7,5 @@ Class tongjithesis Info: TongjiThesis v...: fontset=fandol,
 (tongjithesis)           language=chinese, bibstyle=numeric (auto),
 (tongjithesis)           blind=false, biblatex=false, minted=false,
 (tongjithesis)           algo=algpseudocode, times=false,
-(tongjithesis)           fullwidthstop=circle
+(tongjithesis)           fullwidthstop=circle, pdfa=false
 )

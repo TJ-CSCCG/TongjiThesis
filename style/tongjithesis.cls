@@ -88,6 +88,9 @@
     language~=~english~applies~to~the~thesis;~doctype~=~#1~is~one~of~the~
     university's~Chinese~forms~and~stays~in~Chinese.
   }
+\msg_new:nnnn { tongjithesis } { pdfa-package }
+  { pdfa~=~true~needs~the~TeX~Live~package~#1,~which~is~not~installed. }
+  { Install~it~(tlmgr~install~pdfmanagement~colorprofiles),~or~set~pdfa~=~false. }
 \msg_new:nnn { tongjithesis } { english-times }
   {
     language~=~english~sets~Latin~text~in~Times~New~Roman,~as~item~(14)~of~
@@ -215,6 +218,8 @@
 % （numeric，撰写规范（九）），english 为著者-出版年制（authoryear，撰写规范（十四）要求
 % 按作者姓氏字母顺序排列、不加序号）；也可直接指定 numeric 或 authoryear。
 \__tongjithesis_option_choice:nNn { bibstyle } \c__tongjithesis_bibstyle_clist { auto }
+% pdfa（默认 false）：true 输出符合 PDF/A-2b（ISO 19005-2，长期存档）的 PDF，不生成标签结构。
+\__tongjithesis_option_bool:nn { pdfa } { false }
 % 其他选项交给 ctexbook。
 \keys_define:nn { tongjithesis / option }
   { unknown .code:n = \PassOptionsToClass { \CurrentOption } { ctexbook } }
@@ -325,6 +330,21 @@
 % Class Loading
 % ==========================================
 % 加载 ctexbook 类
+% pdfa=true：用 LaTeX 的 PDF 管理模块（pdfmanagement）声明 PDF/A-2b：写入 XMP 元数据、
+% sRGB 输出意图（colorprofiles 的 sRGB.icc）与文档语言（language=chinese 为 zh-CN，english
+% 为 en）。它不检查文档是否符合 PDF/A：模板的 CI 用 veraPDF 校验示例论文（XeLaTeX 与
+% LuaLaTeX），写作者插入的图片等须自行校验。须在载入 ctexbook 与其他宏包之前设置。不用
+% \DocumentMetadata：它同时载入标签（tagging）代码，而 LaTeX 团队不支持 XeLaTeX 下的标签，
+% ctex 也被列为不兼容（LaTeX News 42 给出的不含标签代码的写法即下面两行）。
+\iftongjithesis@pdfa
+  \ExplSyntaxOn
+  \clist_map_inline:nn { pdfmanagement, colorprofiles }
+    { \file_if_exist:nF { #1.sty } { \msg_error:nnn { tongjithesis } { pdfa-package } {#1} } }
+  \ExplSyntaxOff
+  \RequirePackage{pdfmanagement}
+  \expanded{\noexpand\SetKeys[document/metadata]
+    {pdfversion=1.7, pdfstandard=a-2b, lang=\tj@lang{zh-CN}{en}}}
+\fi
 \LoadClass[UTF8,a4paper,zihao=-4,fontset=none]{ctexbook}  % zihao=-4 must match \tjfontbody (小四号)
 
 % ------------------------------------------
@@ -430,7 +450,8 @@
     minted=\legacy_if:nTF { tongjithesis@minted } { true } { false } ,
     \\ algo=\tongjithesis@algo ,~
     times=\legacy_if:nTF { tongjithesis@times } { true } { false } ,
-    \\ fullwidthstop=\tongjithesis@fullwidthstop
+    \\ fullwidthstop=\tongjithesis@fullwidthstop ,~
+    pdfa=\legacy_if:nTF { tongjithesis@pdfa } { true } { false }
   }
 \msg_info:nn { tongjithesis } { summary }
 \ExplSyntaxOff
@@ -1924,6 +1945,17 @@
     T{\scshape ongji}\kern.08em T{\scshape hesis}%
   }{TongjiThesis}%
 }
+% PDF/A（pdfa=true）的 XMP 元数据由 \text_purify:n 从题名等生成，其中的标志命令须写成纯文本，
+% 否则被删去（PDF 文档属性由 hyperref 的 \texorpdfstring 处理）。
+\ExplSyntaxOn
+\text_declare_purify_equivalent:Nn \TongjiThesis { TongjiThesis }
+\text_declare_purify_equivalent:Nn \TeX { TeX }
+\text_declare_purify_equivalent:Nn \LaTeX { LaTeX }
+\text_declare_purify_equivalent:Nn \XeTeX { XeTeX }
+\text_declare_purify_equivalent:Nn \LuaTeX { LuaTeX }
+\text_declare_purify_equivalent:Nn \BibTeX { BibTeX }
+\text_declare_purify_equivalent:Nn \BibLaTeX { BibLaTeX }
+\ExplSyntaxOff
 
 % ==========================================
 % Cover and User Information Commands
@@ -2597,7 +2629,10 @@
 % 是因为该字形在 windows/founder/adobe/mac/fandol/texlive 各 fontset 下的覆盖与宽度并不一致。
 % 勾号与方框分别装入等宽盒子后用 \llap 叠印，使勾号居中于方框（而非左对齐）；
 % 下沉量作用于整组而非仅方框，否则方框下沉而勾号不动，勾号尖端会越出方框上边框。
-% 勾号另按 \tj@checkmarksize（小于方框边长）限高，确保落在方框内部。
+% 勾号另按 \tj@checkmarksize（小于方框边长）限高，确保落在方框内部。pdfa=true 时勾号改取
+% AMS 的 msam 字体（amssymb 的 \checkmark，字形相近但不同）：newtx 的 \checkmark 在 TFM 中
+% 宽 774、在字体程序中宽 744，LuaLaTeX 把 TFM 宽度写入 PDF，违反 PDF/A 的 ISO 19005-2
+% 6.2.11.5（字形宽度须一致）。不用 pdfa 时仍用 newtx 的勾号，输出不变。
 % \mbox 包裹：\llap/\rlap 若为段首第一个盒子会触发 TeX 的伪断行（勾号脱落、方框变空），
 % 故用 \mbox 强制水平模式，使复选框在段首（如中期报告审核意见框）也能正确渲染。
 \newcommand{\tj@checkboxsize}{0.95em}
@@ -2608,7 +2643,12 @@
     \llap{\makebox[\tj@checkboxsize][c]{#1}}%
   }}%
 }
-\newcommand{\tjchecked}{\tj@checkboxglyph{\resizebox{!}{\tj@checkmarksize}{$\checkmark$}}}
+\iftongjithesis@pdfa
+  \newcommand{\tj@checkmark}{\usefont{U}{msa}{m}{n}\char"58}
+\else
+  \newcommand{\tj@checkmark}{$\checkmark$}
+\fi
+\newcommand{\tjchecked}{\tj@checkboxglyph{\resizebox{!}{\tj@checkmarksize}{\tj@checkmark}}}
 \newcommand{\tjunchecked}{\tj@checkboxglyph{}}
 \newcommand{\tjcheckbox}[1]{%
   \ifthenelse{\equal{\tongjiinfotype}{#1}\OR

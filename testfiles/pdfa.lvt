@@ -1,0 +1,12 @@
+% pdfa=true writes PDF/A-2b through the PDF management, in PDF 1.7, with the
+% document language taken from language (en here, zh-CN for a Chinese thesis).
+\input{tjtest}
+\documentclass[fontset=fandol, pdfa, language=english]{tongjithesis}
+\begin{document}
+\START
+\ExplSyntaxOn
+\TYPE{PDF~standard:~\pdfmeta_standard_item:n { name }}
+\TYPE{PDF~version:~\pdf_version:}
+\TYPE{language:~\GetDocumentProperties { document/lang }}
+\ExplSyntaxOff
+\END

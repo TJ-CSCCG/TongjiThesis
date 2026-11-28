@@ -164,6 +164,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
   times=false,          % true：使用系统 Times New Roman；false：使用 newtx（默认）
   fullwidthstop=circle, % 句号样式：circle 保留“。”（默认）/ dot 替换为“．”
   blind=false,          % true：盲审版本，见下方“盲审版本”
+  pdfa=false,           % true：输出 PDF/A-2b（长期存档），需 pdfmanagement 与 colorprofiles 宏包
 ]{tongjithesis}
 
 \tjbibresource{bib/note.bib}  % 参考文献数据库（支持多文件，逗号分隔）；样式遵循 GB/T 7714-2025

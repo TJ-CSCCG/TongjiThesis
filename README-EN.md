@@ -164,6 +164,7 @@ Configure in `main.tex` via `\documentclass`:
   times=false,          % true: system Times New Roman; false: newtx (default)
   fullwidthstop=circle, % Period style: circle keeps "。" (default) / dot replaces with "．"
   blind=false,          % true: the version for blind review; see "Blind Review" below
+  pdfa=false,           % true: PDF/A-2b output (long-term archiving); needs the pdfmanagement and colorprofiles packages
 ]{tongjithesis}
 
 \tjbibresource{bib/note.bib}  % Bib database (supports multiple, comma-separated); styled per GB/T 7714-2025

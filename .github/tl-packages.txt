@@ -23,6 +23,7 @@ chngcntr
 circledsteps
 cleveref
 collectbox
+colorprofiles  # the sRGB output intent of pdfa=true
 ctex
 dvips
 emptypage
@@ -58,6 +59,7 @@ needspace
 newtx
 nth
 oberdiek
+pdfmanagement  # pdfa=true: PDF/A-2b output and its XMP metadata
 pdftexcmds
 pgf
 pict2e
