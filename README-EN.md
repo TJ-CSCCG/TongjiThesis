@@ -212,7 +212,7 @@ Mark other identifying text with `\tjblind{<official text>}{<blind text>}`, for 
 #### Code Highlighting
 
 1. **`listings`** (default): Pure LaTeX, no external dependencies. Suitable for most use cases.
-2. **`minted`**: Python-based (Pygments) with richer syntax highlighting. Set `minted=true` in `main.tex` to enable. Requires Python 3.11–3.13 with `pygments` installed (`pip install pygments`). If you have multiple Python versions installed, use `\renewcommand{\MintedPython}{/path/to/python}` to specify the Python interpreter for minted.
+2. **`minted`**: Python-based (Pygments) with richer syntax highlighting. Set `minted=true` in `main.tex` to enable. Requires Python 3.11–3.13 with `pygments` installed (`pip install pygments`). With several Python versions installed, minted uses the first `python` on PATH, so put the one with Pygments first; see the [FAQ](docs/faq.md).
 
 #### Algorithm Typesetting
 
@@ -228,5 +228,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Architecture notes and development conve
 This project uses the [LPPL-1.3c license](https://www.latex-project.org/lppl/lppl-1-3c/). See [LICENSE](https://github.com/TJ-CSCCG/TongjiThesis/blob/master/LICENSE).
 
 ## Contact
+
+For build and usage problems, see the [FAQ](docs/faq.md#english) first.
 
 For questions, please use [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions).

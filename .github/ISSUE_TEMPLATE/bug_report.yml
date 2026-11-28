@@ -1,0 +1,96 @@
+name: Bug 反馈 | Bug Report
+description: 反馈使用模板时遇到的 Bug | Report a bug
+labels: ["type/bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先阅读[常见问题](https://github.com/TJ-CSCCG/TongjiThesis/blob/master/docs/faq.md)：旧版 TeX Live、ctex 与 cleveref、Windows、字体、Overleaf 编译超时、VS Code 等问题都有解决办法。使用问题请在 [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions/categories/q-a) 中提出。
+
+        Before filing, read the [FAQ](https://github.com/TJ-CSCCG/TongjiThesis/blob/master/docs/faq.md#english): it has fixes for old TeX Live, ctex and cleveref, Windows, fonts, Overleaf compile timeouts, VS Code and more. Ask usage questions in [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions/categories/q-a).
+  - type: checkboxes
+    id: faq
+    attributes:
+      label: 确认 | Confirmation
+      options:
+        - label: 我已阅读上方链接的常见问题（docs/faq.md），其中的办法没有解决我的问题 | I have read the FAQ linked above (docs/faq.md) and it does not solve my problem
+          required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统 | Operating system
+      description: 在 Overleaf 上编译时选择 Overleaf。| Choose Overleaf when you compile on Overleaf.
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Overleaf
+        - 其他（请在问题描述中说明）| Other (describe it below)
+    validations:
+      required: true
+  - type: input
+    id: tex
+    attributes:
+      label: TeX 发行版与年份 | TeX distribution and year
+      description: "运行 `tex --version`，粘贴第一行；Overleaf 上填写 Menu → Settings 中的 TeX Live version。| Run `tex --version` and paste its first line; on Overleaf, give the TeX Live version under Menu → Settings."
+      placeholder: TeX 3.141592653 (TeX Live 2026)
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: 编译引擎 | Engine
+      description: "`make` 与 `.\\make.bat` 默认使用 XeLaTeX。本模板不支持 pdfLaTeX。| `make` and `.\\make.bat` use XeLaTeX by default. The template does not support pdfLaTeX."
+      options:
+        - XeLaTeX
+        - LuaLaTeX
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: 编译方式 | How you compile
+      options:
+        - Overleaf
+        - make（Makefile）
+        - .\make.bat（Windows）
+        - VS Code（LaTeX Workshop）
+        - GitHub Actions
+        - 其他（请在问题描述中说明）| Other (describe it below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 模板版本 | Template version
+      description: "`main.log` 中以 `Document Class: tongjithesis` 开头的一行，或 `package.json` 中的 `version`。| The line starting `Document Class: tongjithesis` in `main.log`, or `version` in `package.json`."
+      placeholder: "Document Class: tongjithesis v1.6.0 Tongji University Thesis Class"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 | Description
+      description: 描述你遇到的问题与复现步骤，并说明未修改的模板能否复现。| Describe the problem and how to reproduce it, and say whether the unmodified template reproduces it.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 编译日志 | Compilation log
+      description: "粘贴 `main.log` 中第一条错误及其前后几行（错误以 `!` 开头，或形如 `./chapters/02_intro.tex:12:`）；没有报错时，粘贴相关的警告。完整的 `main.log` 可在下方作为附件上传。| Paste the first error in `main.log` with a few lines around it (an error starts with `!` or looks like `./chapters/02_intro.tex:12:`); with no error, paste the related warnings. Attach the full `main.log` below."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 其他信息 | Additional context
+      description: 如修改过项目文件结构，或有截图、完整的 `main.log` 等其他相关信息，请在此补充。| Anything else relevant, such as a changed file structure, screenshots or the full `main.log` as an attachment.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: 是否计划自行修复？| Do you plan to fix this yourself?
+      description: "如勾选，请在提交 PR 时在描述中写明 `Closes #<issue-number>` 以关联本 Issue，方便维护者追踪。| If checked, please include `Closes #<issue-number>` in your PR description to link it to this issue."
+      options:
+        - label: 是，我计划提交 PR 修复此问题 | Yes, I plan to submit a PR to fix this

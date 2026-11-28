@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 常见问题 | FAQ
+    url: https://github.com/TJ-CSCCG/TongjiThesis/blob/master/docs/faq.md
+    about: "提交 Issue 前请先查看：旧版 TeX Live、ctex 与 cleveref、Windows、字体、Overleaf 编译超时、VS Code 等问题的解决办法。| Read this before filing: fixes for old TeX Live, ctex and cleveref, Windows, fonts, Overleaf compile timeouts, VS Code and more."
   - name: 提问与讨论 | Questions & Discussions
-    url: https://github.com/TJ-CSCCG/TongjiThesis/discussions
+    url: https://github.com/TJ-CSCCG/TongjiThesis/discussions/categories/q-a
     about: 使用问题请在 Discussions 中提出，请勿通过 Issue 提问。| For usage questions, please use Discussions instead of Issues.

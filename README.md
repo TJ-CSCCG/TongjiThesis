@@ -212,7 +212,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 #### 代码高亮
 
 1. **`listings`**（默认）：纯 LaTeX 实现，无外部依赖。适合大多数场景。
-2. **`minted`**：基于 Python Pygments，语法高亮更丰富。在 `main.tex` 中设置 `minted=true` 即可启用。需要安装 Python 3.11–3.13 并确保 `pygments` 可用（`pip install pygments`）。若系统安装了多个 Python 版本，可通过 `\renewcommand{\MintedPython}{/path/to/python}` 指定 minted 使用的 Python 解释器。
+2. **`minted`**：基于 Python Pygments，语法高亮更丰富。在 `main.tex` 中设置 `minted=true` 即可启用。需要安装 Python 3.11–3.13 并确保 `pygments` 可用（`pip install pygments`）。若系统安装了多个 Python 版本，minted 使用 PATH 中排在最前的 `python`，请把装有 Pygments 的那一个放在最前，见[常见问题](docs/faq.md)。
 
 #### 算法排版
 
@@ -228,5 +228,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 该项目使用 [LPPL-1.3c 许可证](https://www.latex-project.org/lppl/lppl-1-3c/)。详见 [LICENSE](https://github.com/TJ-CSCCG/TongjiThesis/blob/master/LICENSE)。
 
 ## 联系方式
+
+编译或使用中遇到问题，请先查看[常见问题](docs/faq.md)。
 
 如有问题，请通过 [Discussions](https://github.com/TJ-CSCCG/TongjiThesis/discussions) 提问。
