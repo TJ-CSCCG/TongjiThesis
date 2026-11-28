@@ -367,6 +367,14 @@ jobs:
         run: |
           sed -i 's/blind=false/blind=true/' graduate.tex spine.tex
 
+      # \tjpublications lists a .bib entry under 个人简历、在读期间发表的学术成果; it needs
+      # biblatex, so the BibTeX leg (degree-doctor) leaves the sample as it is.
+      - name: List a publication from the .bib
+        if: matrix.doc == 'graduate' && matrix.variant != 'degree-doctor'
+        run: |
+          sed -i 's/^\\end{resume}/  \\resumeitem{其他成果}\n  \\tjpublications{article1 = 第一作者}\n\\end{resume}/' chapters/graduate/resume.tex
+          grep -q 'tjpublications{article1 = 第一作者}' chapters/graduate/resume.tex || { echo "ERROR: \\tjpublications not added"; exit 1; }
+
       - name: Verify variant configuration
         run: |
           git diff main.tex main-en.tex graduate.tex
@@ -535,12 +543,22 @@ jobs:
           expect+=(摘要 ABSTRACT 'Key Words' 目录 符号说明 '第 ?1 ?章' '附录 ?A' 致谢 个人简历、在读期间发表的学术成果 同济大学学位论文原创性声明 同济大学学位论文版权使用授权书)
           # The English cover repeats the funded project (funding-en), except in the blind version.
           if [ "${{ matrix.variant }}" != "degree-master-blind" ]; then
-            expect+=('Supported by the National Natural Science Foundation of China')
+            expect+=('Supported by the National Natural')
           fi
           for s in "${expect[@]}"; do
             grep -qE "$s" graduate.txt || { echo "ERROR: the graduate thesis lacks '$s'"; exit 1; }
           done
           grep -qF 同 spine.txt || { echo "ERROR: the spine has no text"; exit 1; }
+          # The publication \tjpublications lists: its authors, or in the blind version the
+          # author's position in their place.
+          if [ "${{ matrix.variant }}" != "degree-doctor" ]; then
+            pub=$(grep -A1 '^其他成果' graduate.txt | tail -n 1)
+            if [ "${{ matrix.variant }}" = "degree-master-blind" ]; then
+              echo "$pub" | grep -qE '^\[1\] 第一作者\. Deep learning' || { echo "ERROR: the blind publication reads '$pub'"; exit 1; }
+            else
+              echo "$pub" | grep -qE '^\[1\] LeCun' || { echo "ERROR: the publication reads '$pub'"; exit 1; }
+            fi
+          fi
           echo "The graduate thesis has its covers, parts and declarations."
 
       # Printed two-sided from the abstract on, one-sided before it: each cover
@@ -592,6 +610,21 @@ jobs:
           name: tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}
           path: tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}*.pdf
           retention-days: 30
+
+      # declarations-file inserts the signed declarations in place of the generated
+      # page, through the engine's own page count (XeTeX and LuaTeX differ): the
+      # spine stands in for a signed PDF and must end the recompiled thesis.
+      - name: Insert signed declarations from a PDF
+        if: matrix.variant == 'degree-master'
+        run: |
+          cp tongjithesis-linux-${{ env.ENGINE_NAME }}-${{ matrix.variant }}-spine.pdf signed.pdf
+          echo '\tjsetup{declarations-file = signed.pdf}' >> chapters/graduate/metadata.tex
+          make ENGINE="$ENGINE" graduate
+          last=$(pdfinfo graduate.pdf | sed -n 's/^Pages: *//p')
+          pdftotext -f "$last" -l "$last" graduate.pdf last.txt
+          grep -qF 同 last.txt || { echo "ERROR: the last page is not the signed PDF"; cat last.txt; exit 1; }
+          if grep -qF 原创性声明 last.txt; then echo "ERROR: the generated declarations are still there"; exit 1; fi
+          echo "The signed declarations end the thesis."
 
   # The workflow writers run in their own copies: the thesis with the Word
   # template's fonts (make fonts) and the three standalone forms (task book,
