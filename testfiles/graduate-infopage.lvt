@@ -1,0 +1,9 @@
+% A graduate thesis has no undergraduate information page: \MakeInfoPage
+% warns and typesets nothing.
+\input{tjtest}
+\documentclass[degree=doctor, fontset=fandol]{tongjithesis}
+\begin{document}
+\START
+\setbox0\vbox{\MakeInfoPage}
+\TYPE{width: \the\wd0, height: \the\ht0}
+\END

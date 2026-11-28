@@ -15,7 +15,7 @@
   English | <a href="README.md">中文</a>
 </p>
 
-LaTeX template for Tongji University undergraduate thesis (design).
+LaTeX template for Tongji University undergraduate theses (designs) and master's and doctoral theses.
 
 > [!NOTE]
 > Full sample PDFs: [Release page](https://github.com/TJ-CSCCG/TongjiThesis/releases), or run `texdoc tongjithesis` on a computer with TeX Live. Detailed option documentation is in the compiled template guide (Chapter 1).
@@ -72,6 +72,8 @@ You can compile the thesis on GitHub without installing TeX:
 | Task book | `taskbook` |
 | Proposal | `proposal` |
 | Midterm report | `midterm` |
+| Master's or doctoral thesis (`graduate.tex`) | `graduate` |
+| Spine of the thesis (`spine.tex`) | `spine` |
 
 The `Thesis` workflow uses the Zhongyi fonts of the Word template (`make fonts`) and runs on one Linux machine, so a run takes a few minutes. In a private repository the runs count against your account's [free GitHub Actions minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions), which are ample for a thesis. When a build fails, open the **Show the errors** step of the `thesis` job and read the first error it lists.
 
@@ -101,6 +103,8 @@ make taskbook           # compile taskbook.pdf (task book)
 make proposal           # compile proposal.pdf (opening report)
 make midterm            # compile midterm.pdf (mid-term report)
 make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
+make graduate           # compile graduate.pdf (master's or doctoral thesis)
+make spine              # compile spine.pdf (the thesis's spine)
 ```
 
 ###### Batchfile (Windows)
@@ -116,6 +120,8 @@ make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 .\make.bat proposal       # compile proposal.pdf (opening report)
 .\make.bat midterm        # compile midterm.pdf (mid-term report)
 .\make.bat forms          # compile taskbook.pdf, proposal.pdf, and midterm.pdf
+.\make.bat graduate       # compile graduate.pdf (master's or doctoral thesis)
+.\make.bat spine          # compile spine.pdf (the thesis's spine)
 .\make.bat help           # read the manual
 ```
 
@@ -147,7 +153,7 @@ Configure in `main.tex` via `\documentclass`:
 \documentclass[
   doctype=thesis,       % Document type: thesis body (default); taskbook/proposal/midterm — see "Task Book / Opening Report / Mid-term Report" below
   oneside,              % One-sided printing (default); use twoside for double-sided printing
-  degree=bachelor,      % Degree type: bachelor (default); master/doctor reserved
+  degree=bachelor,      % Degree: bachelor (default) / master / doctor; see "Master's and Doctoral Theses" below
   field=science,        % Major category: science = engineering/sciences (default) / humanities
   algo=algpseudocode,   % algpseudocode (default): algorithm+algorithmicx; algorithm2e: standalone algorithm2e package
   minted=false,         % true: minted highlighting (needs Python+Pygments); false: listings (default)
@@ -193,6 +199,18 @@ Beyond the thesis body (`main.tex`), the template also provides 3 standalone, in
 
 Build all 3 at once: `make forms` / `.\make.bat forms`. The task book's duration (in weeks) is computed automatically from the `start-date` and `end-date` keys of `\tjsetup` (such as `start-date = 2026-09-01`), so it needs no manual entry. See the compiled template guide for details.
 
+### Master's and Doctoral Theses
+
+`graduate.tex` typesets a master's thesis (`degree=master`); change it to `degree=doctor` for a doctoral thesis. The format follows the graduate school's [writing guide for graduate theses](https://gs.tongji.edu.cn/info/1063/1754.htm) (《同济大学研究生学位论文写作参考指南》, October 2025) and its sample document. Each degree evaluation subcommittee may set its own format, and where your college has its own rules, they take precedence.
+
+- The thesis information goes in `chapters/graduate/metadata.tex`: besides the title, name and advisor, the degree type `degree-type` (`academic`, `professional` or `equivalent` for equivalent-education applicants), the discipline category, the first-level discipline or professional degree category, the second-level discipline or professional field, the research direction, a co-advisor or industry mentor, a joint training institution, a funding project, a secrecy level, and the English cover's fields.
+- The thesis consists of the Chinese cover, the English cover, 摘要, Abstract, the table of contents, an optional list of symbols, the chapters, the references, the appendices, the acknowledgements, the curriculum vitae and publications, and the originality declaration with the copyright authorization; `chapters/graduate/` holds samples of the list of symbols, the acknowledgements and the curriculum vitae.
+- Printed two-sided from 摘要 on: with `twoside`, each of the two covers is followed by a blank page.
+- `spine.tex` (`doctype=spine`) makes the spine of the printed copy.
+- Build with `make graduate` / `.\make.bat graduate`, and the spine with `make spine` / `.\make.bat spine`. In Overleaf, choose `graduate.tex` as the main document in the menu.
+
+See the compiled template guide (chapter 1, "研究生学位论文") for details.
+
 ### Font Selection
 
 The default `fontset=auto` picks the installed font set whose glyphs are closest to the Zhongyi fonts the Word template uses (SimSun, SimHei, KaiTi, FangSong), and names the set it chose in the compilation log:
@@ -222,7 +240,9 @@ When an anonymized thesis is required (for example, a blind review organized by 
 - the acknowledgements are left out (`\tjblind{\input{chapters/ack}}{}` in `main.tex`);
 - the PDF's document properties name no author.
 
-Mark other identifying text with `\tjblind{<official text>}{<blind text>}`, for example `\tjblind{National Natural Science Foundation of China (12345678)}{a funded project}`; list your own publications by author position only. The plagiarism-check upload and the undergraduate thesis spot checks require the official version (同济本〔2021〕33号; Shanghai's spot checks take the archived original), so do not use the blind version for them.
+Mark other identifying text with `\tjblind{<official text>}{<blind text>}`, for example `\tjblind{National Natural Science Foundation of China (12345678)}{a funded project}`; list your own publications by author position only. The plagiarism-check upload and the spot checks of an undergraduate thesis require the official version (同济本〔2021〕33号; Shanghai's spot checks take the archived original), so do not use the blind version for them.
+
+The blind version of a master's or doctoral thesis follows the graduate school's rules for blind-review copies (《同济大学研究生学位论文送盲审印刷格式的统一要求》): the covers leave the name, student ID, advisors and joint training institution blank and omit the funding project, the acknowledgements keep only their heading, and the declarations stay unsigned. The spine is a document of its own: set `blind=true` in `spine.tex` as well, and it names no author. Write the blind version of the curriculum vitae and publications with `\tjblind` (see `chapters/graduate/resume.tex`). A graduate thesis's plagiarism-check copy is the same as its blind-review copy, that is, the blind version.
 
 ### Code Highlighting & Algorithm Typesetting
 

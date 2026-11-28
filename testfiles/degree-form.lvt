@@ -1,0 +1,6 @@
+% The task book, opening report and mid-term report are the undergraduate
+% forms: a graduate degree given with one of them warns and changes nothing.
+\input{tjtest}
+\START
+\documentclass[degree=master, doctype=proposal, fontset=fandol]{tongjithesis}
+\END

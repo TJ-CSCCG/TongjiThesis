@@ -1,0 +1,38 @@
+% The Chinese and English covers of a master's thesis read the graduate
+% \tjsetup keys; a professional degree names its category and field, and its
+% co-advisor is the industry mentor. A secrecy level marks the cover.
+\input{tjtest}
+\documentclass[degree=master, fontset=fandol]{tongjithesis}
+\begin{document}
+\START
+\tjsetup{
+  degree-type           = professional,
+  title                 = {封面题名},
+  subtitle              = {副题名},
+  title-en              = {Cover title},
+  author                = 王小明,
+  author-en             = Wang Xiaoming,
+  student-id            = 2630001,
+  school                = 经济与管理学院,
+  school-en             = School of Economics and Management,
+  category              = 经济学,
+  category-en           = Economics,
+  discipline            = 金融,
+  discipline-en         = Finance,
+  subdiscipline         = 金融,
+  subdiscipline-en      = Finance,
+  research-direction    = 金融工程,
+  research-direction-en = Financial Engineering,
+  advisor               = 陈老师,
+  advisor-en            = Prof. Chen,
+  co-advisor            = 赵老师,
+  co-advisor-en         = Mr. Zhao,
+  joint-unit            = 某研究院,
+  joint-unit-en         = An Institute,
+  funding               = 某基金资助项目,
+  secret-level          = secret,
+  secret-years          = 2,
+  date                  = 2027-06-01,
+}
+\TYPEGRADCOVER
+\END

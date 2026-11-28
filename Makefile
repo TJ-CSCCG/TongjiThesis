@@ -12,6 +12,10 @@ THESIS = main
 # chapters/metadata.tex but selected via the doctype= class option.
 FORMS = taskbook proposal midterm
 
+# Basenames of the master's or doctoral thesis and its spine (graduate theses;
+# graduate.tex sets degree=master or degree=doctor, spine.tex doctype=spine).
+GRADUATE = graduate spine
+
 # LaTeX engines options
 ENGINES = -xelatex -lualatex
 ENGINE ?= -xelatex  # Default engine to XeLaTeX
@@ -19,7 +23,7 @@ ENGINE ?= -xelatex  # Default engine to XeLaTeX
 # Check if engine is valid
 # $(MAKECMDGOALS) is empty for a bare `make`, which still builds the default `all`
 # goal — treat that as a build invocation so ENGINE is validated there too.
-ifneq ($(filter all pvc thesis taskbook proposal midterm forms, $(or $(MAKECMDGOALS),all)), )
+ifneq ($(filter all pvc thesis taskbook proposal midterm forms graduate spine, $(or $(MAKECMDGOALS),all)), )
     ifeq ($(filter $(ENGINES), $(ENGINE)), )
         $(info Error: Expected $$ENGINE in {$(ENGINES)}, Got "$(ENGINE)")
         $(info Setting default $$ENGINE to "-xelatex")
@@ -71,7 +75,7 @@ endif
 # Targets
 ###################
 
-.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm fonts check-latexmk check-texcount
+.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm graduate spine fonts check-latexmk check-texcount
 
 # Legacy alias
 thesis: all
@@ -79,7 +83,7 @@ thesis: all
 # Default target
 all: $(THESIS).pdf
 
-# Force remake (pattern rule: also matches taskbook.pdf/proposal.pdf/midterm.pdf below)
+# Force remake (pattern rule: also matches the forms, graduate.pdf and spine.pdf below)
 %.pdf: %.tex FORCE_MAKE | check-latexmk
 	@echo "Building $@ with $(ENGINE)..."
 	@latexmk $(LATEXMK_OPT) $<
@@ -89,6 +93,10 @@ taskbook: taskbook.pdf
 proposal: proposal.pdf
 midterm: midterm.pdf
 forms: $(addsuffix .pdf,$(FORMS))
+
+# Master's or doctoral thesis and its spine
+graduate: graduate.pdf
+spine: spine.pdf
 
 # Preview continuous mode
 pvc: $(THESIS).tex | check-latexmk
@@ -123,14 +131,14 @@ fonts:
 clean: | check-latexmk
 	@echo "Cleaning auxiliary files..."
 	-@latexmk -c -bibtex -silent $(THESIS).tex 2> /dev/null
-	-@for f in $(FORMS); do latexmk -c -bibtex -silent $$f.tex 2> /dev/null; done
+	-@for f in $(FORMS) $(GRADUATE); do latexmk -c -bibtex -silent $$f.tex 2> /dev/null; done
 	@echo "Clean complete."
 
 # Clean all generated files
 cleanall: | check-latexmk
 	@echo "Cleaning all generated files..."
 	-@latexmk -C -bibtex -silent $(THESIS).tex 2> /dev/null
-	-@for f in $(FORMS); do latexmk -C -bibtex -silent $$f.tex 2> /dev/null; done
+	-@for f in $(FORMS) $(GRADUATE); do latexmk -C -bibtex -silent $$f.tex 2> /dev/null; done
 	@echo "Clean complete."
 
 # Help target
@@ -146,6 +154,8 @@ help:
 	@echo "  proposal  - Build proposal.pdf (毕业设计（论文）开题报告)"
 	@echo "  midterm   - Build midterm.pdf (毕业设计（论文）中期报告)"
 	@echo "  forms     - Build taskbook.pdf, proposal.pdf, and midterm.pdf"
+	@echo "  graduate  - Build graduate.pdf (硕士/博士学位论文, master's or doctoral thesis)"
+	@echo "  spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)"
 	@echo "  fonts     - Download the Word template's fonts into fonts/ (FONTSET=windows|founder|adobe|fandol)"
 	@echo "  thesis    - Legacy alias for 'all'"
 	@echo "  help      - Show this help message"

@@ -1,0 +1,32 @@
+% blind leaves the graduate cover's name, student ID, advisors and joint unit
+% blank and omits the funding line, keeps the school, disciplines and title,
+% and keeps the author out of the PDF properties.
+\input{tjtest}
+\documentclass[blind, degree=master, fontset=fandol]{tongjithesis}
+\begin{document}
+\START
+\tjsetup{
+  title         = {封面题名},
+  title-en      = {Cover title},
+  author        = 王小明,
+  author-en     = Wang Xiaoming,
+  student-id    = 2630001,
+  school        = 土木工程学院,
+  school-en     = College of Civil Engineering,
+  category      = 工学,
+  category-en   = Engineering,
+  discipline    = 土木工程,
+  discipline-en = Civil Engineering,
+  advisor       = 陈老师,
+  advisor-en    = Prof. Chen,
+  co-advisor    = 赵老师,
+  co-advisor-en = Prof. Zhao,
+  joint-unit    = 某研究院,
+  funding       = 某基金资助项目,
+  date          = 2027-06-01,
+}
+\TYPEGRADCOVER
+\makeatletter
+\TYPE{PDF author: [\@pdfauthor]}
+\makeatother
+\END

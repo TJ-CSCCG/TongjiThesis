@@ -1,0 +1,574 @@
+\ProvidesFile{tongji-graduate.def}[v1.6.0 Graduate thesis format (TongjiThesis)] %x-release-please-version
+% 硕士、博士学位论文（degree=master|doctor）的版式。tongjithesis.cls 在本科版式之后读入本文件，
+% 本文件改写其中与学位有关的部分，并定义研究生论文特有的部分。
+%
+% 依据：《同济大学研究生学位论文写作参考指南》（研究生院，2025 年 10 月，下称“指南”）及
+% 研究生院随指南发布的写作参考示例；示例只有版式说明的部分（封面、书脊）参照 2025 年 5 月版
+% 示例。各学位评定分委员会可根据学科专业特点自行制定格式（指南前言），学院另有规定的从其规定。
+% 盲审版本依据《同济大学研究生学位论文送盲审印刷格式的统一要求》。
+%
+% 字号用 ctex 的 \zihao；Word 的“磅”即 bp。固定行距写成 \setstretch 的倍数：
+% 目标磅数 ÷ (字号 × 1.2)，与本科的 \tjinfoabstractspread 同一算法。
+
+% ------------------------------------------
+% 行距与字号
+% ------------------------------------------
+% 正文、摘要、附录与致谢：小四号，行距 20 磅（指南 4.4、4.6、4.7），20÷(12×1.2)≈1.3889。
+\renewcommand{\tjlinespread}{1.3889}
+\setstretch{\tjlinespread}
+% 目录：小四号，行距 18 磅（指南 4.5），18÷(12×1.2)=1.25。
+\renewcommand{\tjtoclinespread}{1.25}
+% 符号说明、参考文献、个人简历及学术成果：五号，行距 16 磅（指南 4.7）。
+\newcommand{\tj@grad@smallfont}{\fontsize{10.5bp}{16bp}\linespread{1}\selectfont}
+% 标题、题注、封面：单倍行距（撤销全文的 \setstretch）。
+\newcommand{\tj@grad@single}{\linespread{1}\selectfont}
+% 表内文字：指南没有规定，取五号、单倍行距，与题注相同（本科为五号、行距 18 磅）。
+\renewcommand{\tjfonttable}{\fontsize{10.5bp}{12.6bp}\linespread{1}\selectfont}
+
+% ------------------------------------------
+% 版心与装订线
+% ------------------------------------------
+% 指南 4.1：A4，上、下 2.54cm，左、右 3.17cm，装订线 0cm；页眉距页边 2.0cm，页脚距页边 1.5cm。
+% 页眉基线 ≈ 2.0cm + 五号宋体字身上部（0.86×10.5bp≈0.32cm）= 2.32cm，版心从 2.54cm 起，
+% 故 headsep = 0.22cm；页码基线距页面下边 ≈ 1.5cm + 字身下部（0.14×10.5bp≈0.05cm）= 1.55cm，
+% 版心末行基线距页面下边 2.54cm，故 footskip = 0.99cm。
+\geometry{top=2.54cm, bottom=2.54cm, left=3.17cm, right=3.17cm,
+  headheight=15bp, headsep=0.22cm, footskip=0.99cm}
+% 研究生论文不画本科的装订线。
+\tjbindinglinefalse
+
+% ------------------------------------------
+% 页眉与页码
+% ------------------------------------------
+% 指南 3.3、4.1：页眉从中文摘要开始，居中，宋体五号（Abstract 部分用 Times New Roman），内容为
+% 所在部分或章的标题（“摘要”“第1章 引言”“参考文献”……）；页码宋体五号居中，第 1 章之前
+% 用大写罗马数字（Ⅰ、Ⅱ……）单独编排，从第 1 章起用阿拉伯数字。页眉下画一条细线（示例）。
+% 没有标题的页（原创性声明）不画这条线。
+\newcommand{\tj@grad@headrule}{%
+  \setbox\z@\hbox{\leftmark}%
+  \ifdim\wd\z@>\z@
+    \hrule\@height\headrulewidth\@width\headwidth\vskip-\headrulewidth
+  \fi}
+\fancypagestyle{tj@grad}{%
+  \fancyhf{}%
+  \fancyhead[C]{\songti\zihao{5}\leftmark}%
+  \fancyfoot[C]{\songti\zihao{5}\thepage}%
+  \renewcommand{\headrulewidth}{0.5bp}%
+  \renewcommand{\headrule}{\tj@grad@headrule}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \renewcommand{\chaptermark}[1]{\markboth{\CTEXifname{\CTEXthechapter\hspace{1em}}{}##1}{}}%
+}
+% 原创性声明与版权使用授权书：只有页码。
+\fancypagestyle{tj@gradplain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\songti\zihao{5}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\renewcommand{\frontmatter}{%
+  \tj@origfrontmatter
+  \pagenumbering{Roman}%
+  \pagestyle{tj@grad}%
+  \fancypagestyle{plain}{\pagestyle{tj@grad}}%
+}
+\renewcommand{\mainmatter}{%
+  \tj@origmainmatter
+  \pagestyle{tj@grad}%
+  \fancypagestyle{plain}{\pagestyle{tj@grad}}%
+}
+
+% ------------------------------------------
+% 层次标题
+% ------------------------------------------
+% 指南 3.2、4.6：各层次标题一律用阿拉伯数字连续编号；章标题居中，各节标题左顶格，序号与
+% 题名之间空一个字。均为单倍行距。
+%   章：“第1章 ×××”，黑体三号加粗，段前 24 磅、段后 18 磅
+%   一级节：“1.3 ×××”，黑体小三号，段前 24 磅、段后 6 磅
+%   二级节：“1.3.1 ×××”，黑体四号，段前 12 磅、段后 6 磅
+%   三级节：“1.3.1.1 ×××”，黑体小四号，段前 12 磅、段后 6 磅
+% 摘要、目录、参考文献、附录、致谢等部分的标题与章标题相同（指南 4.4、4.5、4.7）。
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\ctexset{
+  chapter = {
+    format      = {\centering\heiti\bfseries\zihao{3}\tj@grad@single},
+    name        = {第,章},
+    number      = {\arabic{chapter}},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {24bp},
+    afterskip   = {18bp},
+    afterindent = true,
+  },
+  section = {
+    format      = {\heiti\zihao{-3}\tj@grad@single},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {24bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    afterindent = true,
+  },
+  subsection = {
+    format      = {\heiti\zihao{4}\tj@grad@single},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {12bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    afterindent = true,
+  },
+  subsubsection = {
+    format      = {\heiti\zihao{-4}\tj@grad@single},
+    number      = {\thesubsubsection},
+    aftername   = {\hspace{1em}},
+    beforeskip  = {12bp},
+    afterskip   = {6bp},
+    indent      = {0pt},
+    aftertitle  = {},
+    afterindent = true,
+  },
+  % 指南 2.9：附录用 A、B、C 编号，标题为“附录A ×××”。
+  appendix = {
+    name   = {附录},
+    number = {\Alph{chapter}},
+  },
+}
+% 未编号部分的标题与章标题同为三号（本科为四号）。
+\renewcommand{\tj@unnumberedheadingformat}{}
+
+% ------------------------------------------
+% 图表题注
+% ------------------------------------------
+% 指南 3.4、4.6：图序、图名置于图的下方，表序、表名置于表的上方，宋体五号，居中，单倍行距；
+% 图序与图名之间空一个字；图题段前 6 磅（与图之间），表题段后 6 磅（与表之间）。
+\DeclareCaptionLabelSeparator{tj@grad@space}{\hspace{1em}}
+\DeclareCaptionFont{tj@grad@single}{\tj@grad@single}
+\captionsetup{labelsep=tj@grad@space,font+=tj@grad@single}
+\captionsetup[figure]{skip=6bp}
+\captionsetup[table]{skip=6bp}
+
+% ------------------------------------------
+% 目录
+% ------------------------------------------
+% 指南 4.5：标题“目录”同章标题；各条目宋体小四号，行距 18 磅，页码右对齐，一级节缩进 2 字，
+% 二级节缩进 4 字（本科已如此，见 Table of Contents Formatting）。章条目写作“第1章 ×××”。
+\renewcommand{\contentsname}{目录}
+\setlength{\cftchapnumwidth}{4em}
+\setlength{\cftsecnumwidth}{2.5em}
+\setlength{\cftsubsecnumwidth}{3.5em}
+
+% ------------------------------------------
+% 参考文献
+% ------------------------------------------
+% 指南 4.7：宋体五号，悬挂缩进 2 字符，行距 16 磅，段前段后 0 磅。五号的 2 字符为
+% 21bp≈0.74cm，正是本科的序号宽度（见 Bibliography Configuration），故只改字号与间距。
+\iftongjithesis@biblatex
+  \renewcommand*{\bibfont}{\tj@grad@smallfont}
+  \setlength{\bibitemsep}{0pt}
+\else
+  \providecommand{\bibfont}{}
+  \renewcommand{\bibfont}{\tj@grad@smallfont}
+  \setlength{\bibsep}{0pt}
+\fi
+
+% ------------------------------------------
+% 附录
+% ------------------------------------------
+% 指南 2.9：附录序号用 A、B、C……，每个附录一章，标题为“附录A ×××”；附录中的图、表、
+% 公式编号为 A1、A2……（图A1、表A1、式(A1)）。\appendixsection 即 \chapter，
+% \appendixsubsection 即 \section（节号为 A.1），chapters/appendix.tex 因而同时适用于本科与研究生。
+\renewcommand{\appendix}{%
+  \tj@origappendix
+  \renewcommand{\thefigure}{\thechapter\arabic{figure}}%
+  \renewcommand{\thetable}{\thechapter\arabic{table}}%
+  \renewcommand{\theequation}{\thechapter\arabic{equation}}%
+  \renewcommand{\thealgorithm}{\thechapter\arabic{algorithm}}%
+  \@ifundefined{c@listing}{}{\renewcommand{\thelisting}{\thechapter\arabic{listing}}}%
+}
+\renewcommand{\appendixsection}{\chapter}
+\renewcommand{\appendixsubsection}{\section}
+
+% ------------------------------------------
+% 字体
+% ------------------------------------------
+\ExplSyntaxOn
+\msg_new:nnn { tongjithesis } { graduate-lishu }
+  {
+    The~LiSu~font~(simli.ttf)~was~not~found~for~fontset~=~\tongjithesis@fontset,~
+    so~the~degree~lines~of~the~graduate~cover~use~Kai,~not~bold,~instead.
+  }
+% 封面的“硕士学位论文”与“（学术学位）”用隶书加粗（示例）；windows 与 founder 字体集的隶书
+% 模拟加粗。字体集没有隶书（fandol、texlive、adobe、mac，或 Windows 未装补充字体）时改用
+% 楷体，楷体没有粗体，故不加粗，并警告一次。\tj@grad@lishu 选字体与粗细。
+% 族是否存在：XeTeX 由 xeCJK、LuaTeX 由 ctex 的 luatexja 接口判断（后者不是公开接口，
+% 不存在时视为没有隶书）。
+\bool_new:N \g__tongjithesis_lishu_bool
+\cs_if_exist:NT \lishu
+  {
+    \group_begin:
+      \sys_if_engine_xetex:TF
+        { \xeCJK_family_if_exist:nT { zhli } { \bool_gset_true:N \g__tongjithesis_lishu_bool } }
+        {
+          \cs_if_exist:NT \ctex_ltj_family_if_exist:nNT
+            {
+              \ctex_ltj_family_if_exist:nNT { zhli } \l_tmpa_tl
+                { \bool_gset_true:N \g__tongjithesis_lishu_bool }
+            }
+        }
+    \group_end:
+  }
+\bool_if:NTF \g__tongjithesis_lishu_bool
+  { \cs_new_protected:Npn \tj@grad@lishu { \lishu \bfseries } }
+  {
+    \cs_new_protected:Npn \tj@grad@lishu { \kaishu }
+    \msg_warning:nn { tongjithesis } { graduate-lishu }
+  }
+\ExplSyntaxOff
+% 英文封面题名与英文摘要标题用 Arial（指南 4.2、4.4）；系统没有时用 TeX Live 自带、度量与之
+% 相近的 TeX Gyre Heros（按文件名加载，各平台都能找到，同 times=true 的回退）。
+\IfFontExistsTF{Arial}
+  {\newfontfamily\tj@grad@sffamily{Arial}}
+  {\newfontfamily\tj@grad@sffamily{texgyreheros}[
+     Extension      = .otf,
+     UprightFont    = *-regular,
+     BoldFont       = *-bold,
+     ItalicFont     = *-italic,
+     BoldItalicFont = *-bolditalic,
+   ]}
+
+% ------------------------------------------
+% 学位与学位类型
+% ------------------------------------------
+\ExplSyntaxOn
+% \tj@grad@ifprofessional{<专业学位>}{<学术学位或同等学力>}
+\cs_new:Npn \tj@grad@ifprofessional
+  { \str_if_eq:VnTF \tongjidegreetype { professional } }
+% 封面：“硕士学位论文”“（学术学位）”。
+\cs_new:Npn \tj@grad@degreetitle
+  { \iftongjithesis@doctor 博士 \else 硕士 \fi 学位论文 }
+\cs_new:Npn \tj@grad@degreetype
+  {
+    \str_case:Vn \tongjidegreetype
+      {
+        { academic }     { （学术学位） }
+        { professional } { （专业学位） }
+        { equivalent }   { （同等学力） }
+      }
+  }
+% 密级与保密期限，如“秘密★2年”（《同济大学涉密研究生与涉密学位论文管理规定》第十五条）。
+\cs_new:Npn \tj@grad@secrettext
+  {
+    \str_if_eq:VnTF \tongjisecretlevel { confidential } { 机密 } { 秘密 }
+    \ensuremath { \bigstar } \tongjisecretyears 年
+  }
+\ExplSyntaxOff
+% 英文封面的学位名称：学术学位与同等学力取学科门类（Master of Engineering），专业学位取专业
+% 学位类别（Master of Finance）。
+\newcommand{\tj@grad@degreeeng}{%
+  \iftongjithesis@doctor Doctor\else Master\fi\space of
+  \tj@grad@ifprofessional{\tongjidisciplineeng}{\tongjicategoryeng}}
+\newcommand{\tj@grad@monthname}[1]{%
+  \ifcase\numexpr#1\relax\or January\or February\or March\or April\or May\or June\or July%
+  \or August\or September\or October\or November\or December\fi}
+% 封面日期：中文为“二〇二六年五月”（指南 4.2：汉字，不用阿拉伯数字），英文为“May 2026”。
+\newcommand{\tj@grad@datecn}{%
+  \ifx\tongjithesisyear\empty\else
+    \zhdigits{\tongjithesisyear}年\ifx\tongjithesismonth\empty\else\zhnumber{\tongjithesismonth}月\fi
+  \fi}
+\newcommand{\tj@grad@dateen}{%
+  \ifx\tongjithesismonth\empty\else\tj@grad@monthname{\tongjithesismonth}\space\fi
+  \tongjithesisyear}
+
+% ------------------------------------------
+% 中英文封面
+% ------------------------------------------
+% 指南 2.1、2.2、4.2 与示例的封面版式：
+%   中文封面：（涉密论文左上角标密级）校标高 2.6cm；“硕士学位论文”隶书二号加粗；
+%     “（学术学位）”隶书三号加粗；论文题目黑体二号加粗，可分两行，有资助项目时在下一行用
+%     宋体三号注明；各栏目仿宋三号，缩进 4.5 字；日期宋体三号，用汉字；均单倍行距、居中。
+%   英文封面：校标；“A thesis submitted to …”三行 Times New Roman 四号；题目 Arial 小二号加粗；
+%     各栏目 Times New Roman 三号，缩进 4.5 字；日期 Times New Roman 三号。
+% 副导师（学术学位）或行业导师（专业学位）与联合培养单位非必填，未设置时不列出。
+% 盲审版本（blind=true）的姓名、学号、导师与联合培养单位留空，资助项目不列出。
+%
+% \tj@grad@coverline{<格式>}{<文字>}：封面上居中的一行；\tj@grad@field{<栏目>}{<内容>}：封面上
+% 的一个栏目。l3build 测试改写这两个命令来记录封面内容（testfiles/support/tjtest.tex）。
+\newcommand{\tj@grad@coverline}[2]{{#1#2\par}}
+\newlength{\tj@grad@labelwidth}
+\newcommand{\tj@grad@field}[2]{%
+  \raggedright\hyphenpenalty\@M\exhyphenpenalty\@M
+  \settowidth{\tj@grad@labelwidth}{#1}%
+  \hangindent=\dimexpr4.5em+\tj@grad@labelwidth\relax
+  \hangafter=\@ne
+  \noindent\hspace*{4.5em}#1#2\par}
+% 校标：校名“同济大学”与“TONGJI UNIVERSITY”，高 2.6cm。示例的校标含校徽，为 2.6cm×10cm；
+% 模板不附带校徽，宽度相应较窄。
+\newcommand{\tj@grad@logo}{%
+  \resizebox*{!}{2.6cm}{%
+    \begin{tabular}{@{}c@{}}
+      \includegraphics[width=10cm]{figures/tongji.pdf}\\[2mm]
+      \resizebox{10cm}{!}{\rmfamily\MakeUppercase{\tongjiuniversityeng}}
+    \end{tabular}}}
+% \tj@grad@ifset<中文><英文>{<栏目>}：副导师或行业导师、联合培养单位，中文或英文设置了任何
+% 一个时列出该栏目。
+\newcommand{\tj@grad@ifset}[3]{%
+  \ifboolexpr{test {\ifdefempty{#1}} and test {\ifdefempty{#2}}}{}{#3}}
+
+\newcommand{\tj@grad@cncover}{%
+  \begin{titlepage}
+    \tj@grad@single
+    \ifx\tongjisecretlevel\empty\else
+      \vbox to\z@{\tj@grad@coverline{\noindent\heiti\zihao{3}}{\tj@grad@secrettext}\vss}%
+    \fi
+    \begin{center}
+      \tj@grad@logo\par
+      \vspace{0.5\baselineskip}%
+      \tj@grad@coverline{\tj@grad@lishu\zihao{2}}{\tj@grad@degreetitle}%
+      \tj@grad@coverline{\tj@grad@lishu\zihao{3}}{\tj@grad@degreetype}%
+      \vspace{1.5cm}%
+      \tj@grad@coverline{\heiti\bfseries\zihao{2}}{\tongjithesistitle}%
+      \ifx\tongjithesissubtitle\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\heiti\bfseries\zihao{3}}{——\tongjithesissubtitle}%
+      \fi
+      \iftongjithesis@blind\else\ifx\tongjifunding\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\songti\zihao{3}}{\tongjifunding}%
+      \fi\fi
+    \end{center}
+    \vfill
+    {\fangsong\zihao{3}\tj@grad@single
+      \tj@grad@field{姓\hspace{2em}名：}{\tjblind{\tongjiauthor}{}}%
+      \tj@grad@field{学\hspace{2em}号：}{\tjblind{\tongjiauthornumber}{}}%
+      \tj@grad@field{学\hspace{2em}院：}{\tongjischool}%
+      \tj@grad@field{学科门类：}{\tongjicategory}%
+      \tj@grad@ifprofessional
+        {\tj@grad@field{专业学位类别：}{\tongjidiscipline}%
+         \tj@grad@field{专业领域：}{\tongjisubdiscipline}}%
+        {\tj@grad@field{一级学科：}{\tongjidiscipline}%
+         \tj@grad@field{二级学科：}{\tongjisubdiscipline}}%
+      \tj@grad@field{研究方向：}{\tongjiresearchdirection}%
+      \tj@grad@field{指导教师：}{\tjblind{\tongjithesisadvisor}{}}%
+      \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
+        {\tj@grad@ifprofessional
+          {\tj@grad@field{行业导师：}{\tjblind{\tongjicoadvisor}{}}}%
+          {\tj@grad@field{副\hspace{0.5em}导\hspace{0.5em}师：}{\tjblind{\tongjicoadvisor}{}}}}%
+      \tj@grad@ifset\tongjijointunit\tongjijointuniteng
+        {\tj@grad@field{联合培养单位：}{\tjblind{\tongjijointunit}{}}}%
+    \par}
+    \vspace{1.5cm}%
+    \begin{center}
+      \tj@grad@coverline{\songti\zihao{3}}{\tj@grad@datecn}%
+    \end{center}
+    \vspace*{\fill}
+  \end{titlepage}}
+
+\newcommand{\tj@grad@encover}{%
+  \begin{titlepage}
+    \tj@grad@single
+    \begin{center}
+      \tj@grad@logo\par
+      \vspace{0.5\baselineskip}%
+      {\zihao{4}\linespread{1.5}\selectfont
+        \tj@grad@coverline{}{A \iftongjithesis@doctor dissertation\else thesis\fi\space submitted to}%
+        \tj@grad@coverline{}{\tongjiuniversityeng\space in partial fulfillment of the requirements for}%
+        \tj@grad@coverline{}{the degree of \tj@grad@degreeeng}%
+      \par}
+      \vspace{1.5cm}%
+      \tj@grad@coverline{\tj@grad@sffamily\bfseries\zihao{-2}}{\tongjithesistitleeng}%
+      \ifx\tongjithesissubtitleeng\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\tj@grad@sffamily\bfseries\zihao{3}}{---\tongjithesissubtitleeng}%
+      \fi
+    \end{center}
+    \vfill
+    {\zihao{3}\tj@grad@single
+      \tj@grad@field{Candidate: }{\tjblind{\tongjiauthoreng}{}}%
+      \tj@grad@field{Student Number: }{\tjblind{\tongjiauthornumber}{}}%
+      \tj@grad@field{School: }{\tongjischooleng}%
+      \tj@grad@field{Categories: }{\tongjicategoryeng}%
+      \tj@grad@ifprofessional
+        {\tj@grad@field{Degree: }{\tongjidisciplineeng}%
+         \tj@grad@field{Degree's Field: }{\tongjisubdisciplineeng}}%
+        {\tj@grad@field{First-level Discipline: }{\tongjidisciplineeng}%
+         \tj@grad@field{Second-level Discipline: }{\tongjisubdisciplineeng}}%
+      \tj@grad@field{Research Fields: }{\tongjiresearchdirectioneng}%
+      \tj@grad@field{Supervisor: }{\tjblind{\tongjithesisadvisoreng}{}}%
+      \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
+        {\tj@grad@field{Associate Supervisor: }{\tjblind{\tongjicoadvisoreng}{}}}%
+      \tj@grad@ifset\tongjijointunit\tongjijointuniteng
+        {\tj@grad@field{Joint Training Institution: }{\tjblind{\tongjijointuniteng}{}}}%
+    \par}
+    \vspace{1.5cm}%
+    \begin{center}
+      \tj@grad@coverline{\zihao{3}}{\tj@grad@dateen}%
+    \end{center}
+    \vspace*{\fill}
+  \end{titlepage}}
+
+% \MakeCover：中文封面与英文封面。指南 4.8：论文自中文摘要起双面印刷，之前部分单面印刷，
+% 故 twoside 时每张封面后留一个空白页，中文摘要从新的一张纸开始。
+\renewcommand{\MakeCover}{%
+  \ifx\tongjisecretlevel\empty\else\ifx\tongjisecretyears\empty
+    \ClassWarning{tongjithesis}{secret-level is set but secret-years is empty;\MessageBreak
+      the cover names the secrecy level without its period}%
+  \fi\fi
+  \tj@grad@cncover
+  \cleardoublepage
+  \tj@grad@encover
+  \cleardoublepage}
+
+% 研究生论文没有本科的信息说明页。
+\renewcommand{\MakeInfoPage}{%
+  \ClassWarning{tongjithesis}{\string\MakeInfoPage\space is the undergraduate information\MessageBreak
+    page; a degree=\tongjithesis@degree\space thesis has none, so it is skipped}}
+
+% ------------------------------------------
+% 摘要
+% ------------------------------------------
+% 指南 2.3、2.4、4.4：标题“摘要”同章标题，“ABSTRACT”用 Arial 三号加粗；正文宋体（英文
+% Times New Roman）小四号，行距 20 磅；关键词 3～5 个，摘要后另起一行，“关键词”三字加粗，
+% 关键词之间用“，”分开，英文为“Key Words”。摘要不列入目录（示例）。
+\renewcommand{\MakeAbstract}[2]{%
+  \chapter*{摘要}%
+  \markboth{摘要}{摘要}%
+  #1\par
+  \vspace{\baselineskip}%
+  \textbf{关键词：}#2\par}
+\renewcommand{\MakeAbstractEng}[2]{%
+  \chapter*{\tj@grad@sffamily ABSTRACT}%
+  \markboth{Abstract}{Abstract}%
+  \begingroup
+    \tj@siunitxenglish
+    #1\par
+    \vspace{\baselineskip}%
+    \textbf{Key Words:} #2\par
+  \endgroup}
+
+% ------------------------------------------
+% 符号说明
+% ------------------------------------------
+% 指南 2.6、4.7：论文中使用了大量符号、缩略词、单位、术语时编写，标题同章标题，正文宋体五号，
+% 行距 16 磅；放在目录之后、正文之前，不列入目录。
+%   \begin{notation}[<符号栏宽度，默认 6em>]
+%     \item[$E$] 弹性模量
+%   \end{notation}
+\NewDocumentEnvironment{notation}{O{6em}}
+  {%
+    \chapter*{符号说明}%
+    \markboth{符号说明}{符号说明}%
+    \tj@grad@smallfont
+    \begin{list}{}{%
+      \setlength{\labelwidth}{#1}%
+      \setlength{\labelsep}{1em}%
+      \setlength{\leftmargin}{\dimexpr#1+1em\relax}%
+      \setlength{\itemindent}{\z@}%
+      \setlength{\topsep}{\z@}%
+      \setlength{\itemsep}{\z@}%
+      \setlength{\parsep}{\z@}%
+      \renewcommand{\makelabel}[1]{##1\hfil}}%
+  }
+  {\end{list}}
+
+% ------------------------------------------
+% 致谢
+% ------------------------------------------
+% 指南 2.10、4.7：标题同章标题，正文仿宋小四号，行距 20 磅；列入目录。盲审版本只保留标题
+% （送盲审印刷格式：致谢页不能出现个人信息）。
+\NewDocumentEnvironment{acknowledgements}{+b}
+  {%
+    \chapter*{致谢}%
+    \addcontentsline{toc}{chapter}{致谢}%
+    \markboth{致谢}{致谢}%
+    \tjblind{{\fangsong #1\par}}{}%
+  }
+  {}
+
+% ------------------------------------------
+% 个人简历、在读期间发表的学术成果
+% ------------------------------------------
+% 指南 2.11、4.7：标题同章标题，正文宋体五号，行距 16 磅，学术论文的书写格式同参考文献；
+% “个人简历”“已发表论文”等字加粗（示例）；列入目录。每组成果各自从 [1] 编号。
+%   \begin{resume}
+%     \resumeitem{个人简历}
+%     ……
+%     \resumeitem{已发表论文}
+%     \begin{publications}
+%       \item \tjblind{张三，李四. 论文题目[J]. 期刊名称，2026，…}{第一作者. 论文题目[J]. 期刊名称，2026，…}
+%     \end{publications}
+%   \end{resume}
+% 盲审版本的个人简历与成果中不能出现作者姓名等个人信息，用 \tjblind 给出盲审版的写法。
+\newcommand{\tj@grad@resumename}{个人简历、在读期间发表的学术成果}
+\NewDocumentEnvironment{resume}{}
+  {%
+    \chapter*{\tj@grad@resumename}%
+    \addcontentsline{toc}{chapter}{\tj@grad@resumename}%
+    \markboth{\tj@grad@resumename}{\tj@grad@resumename}%
+    \tj@grad@smallfont
+    \setlength{\parindent}{\z@}%
+  }
+  {\par}
+\newcommand{\resumeitem}[1]{\par\addvspace{\baselineskip}\textbf{#1：}\par}
+\newcounter{tj@publication}
+\newenvironment{publications}
+  {\list{[\arabic{tj@publication}]}{%
+     \usecounter{tj@publication}%
+     \setlength{\labelwidth}{2em}%
+     \setlength{\labelsep}{\z@}%
+     \setlength{\leftmargin}{\labelwidth}%
+     \setlength{\itemindent}{\z@}%
+     \setlength{\topsep}{\z@}%
+     \setlength{\itemsep}{\z@}%
+     \setlength{\parsep}{\z@}%
+     \renewcommand{\makelabel}[1]{##1\hfil}}}
+  {\endlist}
+
+% ------------------------------------------
+% 原创性声明与版权使用授权书
+% ------------------------------------------
+% 指南 2.12、2.13 的原文；按示例排在同一页，中间以虚线隔开。签名与日期留作横线，打印后亲笔
+% 签名；盲审版本同样不签名（送盲审印刷格式第 3、4 条）。版权使用授权书的“保密/不保密”方框：
+% 设置了 secret-level 时勾选“保密”，否则两格留空，由作者打印后勾选。
+\newcommand{\tj@grad@declarationtitle}[1]{%
+  {\centering\heiti\bfseries\zihao{3}\tj@grad@single #1\par}%
+  \vspace{18bp}}
+\newcommand{\tj@grad@cutline}{%
+  \par\noindent\hbox to\linewidth{\leaders\hbox to 6pt{\hss\rule[0.5ex]{3pt}{0.4pt}\hss}\hfill}\par}
+\newcommand{\MakeDeclarations}{%
+  \cleardoublepage
+  \thispagestyle{tj@gradplain}%
+  \markboth{}{}%
+  \begingroup
+  \tj@grad@declarationtitle{同济大学学位论文原创性声明}%
+  本人郑重声明：所呈交的学位论文《\tjtitlecninline{\tongjithesistitle}%
+  \ifx\tongjithesissubtitle\empty\else——\tjtitlecninline{\tongjithesissubtitle}\fi》，
+  是本人在导师指导下，独立进行研究工作所取得的成果。除文中已经注明引用的内容外，本学位论文的
+  研究成果不包含任何他人创作的、已公开发表或者没有公开发表的作品的内容。对本论文所涉及的
+  研究工作做出贡献的其他个人和集体，均已在文中以明确方式标明。本学位论文原创性声明的法律
+  责任由本人承担。\par
+  \vspace{\baselineskip}%
+  {\raggedleft
+    学位论文作者签名：\ulinebox{8em}\par
+    日期：\tjdateblank\par}%
+  \vspace{\baselineskip}%
+  \tj@grad@cutline
+  \vspace{\baselineskip}%
+  \tj@grad@declarationtitle{同济大学学位论文版权使用授权书}%
+  本人完全了解同济大学关于收集、保存、使用学位论文的规定，同意如下各项内容：按照学校要求
+  提交学位论文的印刷本和电子版；学校有权保存论文的印刷本和电子版，并采用影印、缩印、扫描、
+  数字化或其它手段保存论文；学校有权提供目录检索以及提供本论文全文或部分的阅览服务；学校
+  有权按有关规定向国家有关部门或机构送交论文的复印件和电子版；允许论文被查阅和借阅。学校
+  有权将本论文的全部或部分内容授权编入有关数据库出版传播。\par
+  本学位论文属于（在以下方框内打“√”）：\par
+  \ifx\tongjisecretlevel\empty\tjunchecked\else\tjchecked\fi
+  \enspace 保密，在\ulinebox{3em}年解密后适用本授权书。\par
+  \tjunchecked\enspace 不保密。\par
+  \vspace{\baselineskip}%
+  \noindent
+  \begin{minipage}[t]{0.5\linewidth}
+    学位论文作者签名：\ulinebox{6em}\par
+    日期：\tjdateblank
+  \end{minipage}%
+  \begin{minipage}[t]{0.5\linewidth}
+    \raggedleft
+    指导教师签名：\ulinebox{6em}\par
+    日期：\tjdateblank
+  \end{minipage}\par
+  \endgroup}

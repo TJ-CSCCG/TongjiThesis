@@ -11,7 +11,8 @@
   {FZHei-B01}{FZHTK.TTF}
   {FZKai-Z03}{FZKTK.TTF}
   {FZFangSong-Z02}{FZFSK.TTF}
-\tj@cjkfamily{zhli}{FZLiShu-S01}{FZLSK.TTF}
+% 隶书没有粗体，与宋体、黑体一样模拟加粗（研究生学位论文封面的“硕士学位论文”为隶书加粗）。
+\tj@cjkfamily{zhli}{FZLiShu-S01}{FZLSK.TTF}[AutoFakeBold=\tj@fakebold][AutoFakeBold=\tj@fakebold]
 \tj@cjkfamily{zhyou}{FZXiYuan-M01}{FZY1K.TTF}
 
 % 以下定义体内不要加空格：本文件按普通 catcode 读入，空格会排进正文（标题、目录会因此缩进）。

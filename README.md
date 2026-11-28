@@ -15,7 +15,7 @@
   中文 | <a href="README-EN.md">English</a>
 </p>
 
-同济大学本科毕业设计（论文）LaTeX 模板。
+同济大学本科毕业设计（论文）与硕士、博士学位论文 LaTeX 模板。
 
 > [!NOTE]
 > 完整样例 PDF 可在 [Release 页](https://github.com/TJ-CSCCG/TongjiThesis/releases) 下载，或在安装了 TeX Live 的电脑上运行 `texdoc tongjithesis` 打开。各选项的详细用法见编译后的模板使用指南（第 1 章）。
@@ -72,6 +72,8 @@ Overleaf [模板库](https://www.overleaf.com/latex/templates/tongjithesis-tongj
 | 毕业设计任务书 | `taskbook` |
 | 开题报告 | `proposal` |
 | 中期报告 | `midterm` |
+| 硕士、博士学位论文（`graduate.tex`） | `graduate` |
+| 学位论文书脊（`spine.tex`） | `spine` |
 
 `Thesis` 工作流使用与 Word 模板相同的中易字体（`make fonts`），一次运行只用一台 Linux 机器，几分钟即可完成。私有仓库的运行时间计入账户的 [GitHub Actions 免费额度](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，写论文绰绰有余。编译失败时，打开 `thesis` 任务的 **Show the errors** 步骤，先看列出的第一条错误。
 
@@ -101,6 +103,8 @@ make taskbook           # compile taskbook.pdf (任务书)
 make proposal           # compile proposal.pdf (开题报告)
 make midterm            # compile midterm.pdf (中期报告)
 make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
+make graduate           # compile graduate.pdf (硕士、博士学位论文)
+make spine              # compile spine.pdf (学位论文书脊)
 ```
 
 ###### Batchfile (Windows)
@@ -116,6 +120,8 @@ make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 .\make.bat proposal       # compile proposal.pdf (开题报告)
 .\make.bat midterm        # compile midterm.pdf (中期报告)
 .\make.bat forms          # compile taskbook.pdf, proposal.pdf, and midterm.pdf
+.\make.bat graduate       # compile graduate.pdf (硕士、博士学位论文)
+.\make.bat spine          # compile spine.pdf (学位论文书脊)
 .\make.bat help           # read the manual
 ```
 
@@ -147,7 +153,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 \documentclass[
   doctype=thesis,       % 文档类型：thesis 论文正文（默认）；taskbook/proposal/midterm 见下方“任务书/开题报告/中期报告”
   oneside,              % 单面打印（默认），使用 twoside 可启用双面打印
-  degree=bachelor,      % 学位类型：bachelor（默认），master/doctor 留作扩展
+  degree=bachelor,      % 学位：bachelor 本科（默认）/ master 硕士 / doctor 博士，见下方“研究生学位论文”
   field=science,        % 专业类别：science 理工科（默认）/ humanities 文科
   algo=algpseudocode,   % algpseudocode（默认）：algorithm+algorithmicx；algorithm2e：独立 algorithm2e 宏包
   minted=false,         % true：minted 代码高亮（需 Python+Pygments）；false：listings（默认）
@@ -193,6 +199,18 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\tjsetup` 的 `start-date`、`end-date`（如 `start-date = 2026-09-01`）自动换算，无需手动填写。详见编译后的模板使用指南。
 
+### 研究生学位论文
+
+`graduate.tex` 排版硕士学位论文（`degree=master`），改为 `degree=doctor` 即为博士学位论文。格式依据研究生院[《同济大学研究生学位论文写作参考指南》](https://gs.tongji.edu.cn/info/1063/1754.htm)（2025 年 10 月）及其写作参考示例；各学位评定分委员会可自行制定格式，学院另有规定时以学院的规定为准。
+
+- 论文信息写在 `chapters/graduate/metadata.tex` 中：除题目、姓名、导师等外，还有学位类型 `degree-type`（`academic` 学术学位、`professional` 专业学位、`equivalent` 同等学力）、学科门类、一级学科或专业学位类别、二级学科或专业领域、研究方向、副导师或行业导师、联合培养单位、资助项目、密级，以及英文封面的各项。
+- 论文依次为中文封面、英文封面、摘要、Abstract、目录、符号说明（可选）、正文、参考文献、附录、致谢、个人简历及在读期间发表的学术成果、原创性声明与版权使用授权书；符号说明、致谢与个人简历的示例在 `chapters/graduate/` 中。
+- 自中文摘要起双面印刷：使用 `twoside` 时，两张封面之后各留一个空白页。
+- 印刷本的书脊由 `spine.tex`（`doctype=spine`）生成。
+- 构建：`make graduate` / `.\make.bat graduate`，书脊为 `make spine` / `.\make.bat spine`。在 Overleaf 中，在菜单的“主文档”中选择 `graduate.tex`。
+
+详见编译后的模板使用指南（第 1 章“研究生学位论文”）。
+
 ### 字体选择
 
 默认的 `fontset=auto` 依次选择已安装的、字形最接近 Word 模板所用中易字体（宋体 SimSun、黑体 SimHei、楷体 KaiTi、仿宋 FangSong）的字体集，并在编译日志中写明所选的字体集：
@@ -222,7 +240,9 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 - 不输出谢辞（`main.tex` 中的 `\tjblind{\input{chapters/ack}}{}`）；
 - PDF 文档属性中不写作者。
 
-正文中其他能识别身份的内容用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记，例如 `\tjblind{国家自然科学基金（12345678）}{某项目}`，本人已发表成果可写作“第一作者”等。查重上传与本科毕业论文抽检要求提交正式版（同济本〔2021〕33号；上海市抽检要求提交归档原文），不要使用盲审版本。
+正文中其他能识别身份的内容用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记，例如 `\tjblind{国家自然科学基金（12345678）}{某项目}`，本人已发表成果可写作“第一作者”等。本科毕业设计（论文）的查重上传与抽检要求提交正式版（同济本〔2021〕33号；上海市抽检要求提交归档原文），不要使用盲审版本。
+
+研究生学位论文的盲审版本按《同济大学研究生学位论文送盲审印刷格式的统一要求》：中英文封面的姓名、学号、导师、副导师或行业导师与联合培养单位留空，不显示资助项目；致谢只保留标题；原创性声明与版权使用授权书不签名。书脊是单独的文档：在 `spine.tex` 中同样设置 `blind=true`，书脊即不写姓名。个人简历与学术成果用 `\tjblind` 写出盲审版（见 `chapters/graduate/resume.tex`）。研究生送查重的版本与送盲审的版本相同，即盲审版本。
 
 ### 代码高亮与算法排版
 
