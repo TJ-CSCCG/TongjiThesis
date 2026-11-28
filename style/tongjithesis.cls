@@ -25,81 +25,128 @@
 % ==========================================
 % Option Declaration
 % ==========================================
-\RequirePackage{kvoptions}
-\SetupKeyvalOptions{
-  family=tongjithesis,
-  prefix=tongjithesis@,
-  setkeys=\kvsetkeys
-}
+% 文档类选项用 LaTeX 内核的 l3keys 声明，由 \ProcessKeyOptions 处理。取值有限的
+% 选项是选择键：写错的值直接报错并列出全部可用值，不再静默回退；布尔选项可写作
+% blind、blind=true 或 blind=false。未声明的选项（oneside、twoside 等）原样传给
+% ctexbook。解析结果存入 \tongjithesis@<选项> 与 \iftongjithesis@* 开关，供类文件
+% 其余部分使用。
+\ExplSyntaxOn
+\prop_gput:Nnn \g_msg_module_type_prop { tongjithesis } { Class }
+\msg_new:nnnn { tongjithesis } { option-value }
+  {
+    Unknown~value~'#2'~for~class~option~'#1'.~Valid~values:~#3.
+  }
+  {
+    Change~'#1~=~#2'~in~\iow_char:N \\documentclass[...]{tongjithesis}~
+    to~one~of~the~values~above.
+  }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnnne }
+\msg_new:nnn { tongjithesis } { degree-reserved }
+  { degree~=~#1~is~reserved~for~future~use.~Falling~back~to~bachelor~format. }
 
-% Define fontset option: auto (default) chooses the installed set closest in
-% shape to the Zhongyi fonts of the official Word template: windows, founder,
-% fandol, then texlive (free fonts shipped with TeX Live). Or name a set:
-% windows, founder, adobe, mac, fandol, texlive.
-\DeclareStringOption[auto]{fontset}
-% Define fontdir option: a directory, ending in /, holding font files (default
-% fonts/). A set whose files are there is loaded from it (Overleaf uploads,
-% `make fonts`); otherwise its fonts are looked up by name on the system.
-\DeclareStringOption[fonts/]{fontdir}
-% Define fullwidthstop option: circle（默认，保留 。）或 dot（替换为 ．）
-\DeclareStringOption[circle]{fullwidthstop}
-% Define times option (default is false)
-\DeclareBoolOption[false]{times}
-% Define blind option (default is false): true typesets the version for blind
-% review. The cover keeps its labels but leaves the student's name, student ID
-% and advisor blank, \tjblind{<real>}{<anonymized>} prints its second argument,
-% and the PDF names no author.
-\DeclareBoolOption[false]{blind}
-% Define minted option (default is false)
-\DeclareBoolOption[false]{minted}
-% Define biblatex option (default is true)
-\DeclareBoolOption[true]{biblatex}
-% Define degree option: bachelor (default), master, doctor
-\DeclareStringOption[bachelor]{degree}
-% Define field option: science (default, 理工科), humanities (文科 — 人文/法学/外语/艺术)
+\clist_const:Nn \c__tongjithesis_fontset_clist
+  { auto, windows, founder, adobe, mac, fandol, texlive }
+\clist_const:Nn \c__tongjithesis_fullwidthstop_clist { circle, dot }
+\clist_const:Nn \c__tongjithesis_degree_clist { bachelor, master, doctor }
+\clist_const:Nn \c__tongjithesis_field_clist { science, humanities }
+\clist_const:Nn \c__tongjithesis_algo_clist { algpseudocode, algorithm2e }
+\clist_const:Nn \c__tongjithesis_doctype_clist
+  { thesis, taskbook, proposal, midterm }
+
+% \__tongjithesis_option_choice:nNn {<选项>} {<可选值>} {<默认值>}：选中的值存入
+% \tongjithesis@<选项>；其他值报错并列出可选值。
+\cs_new_protected:Npn \__tongjithesis_option_choice:nNn #1#2#3
+  {
+    \keys_define:nn { tongjithesis / option }
+      {
+        #1 .choices:Vn = #2
+          { \tl_set_eq:cN { tongjithesis@#1 } \l_keys_choice_tl } ,
+        #1 .value_required:n = true ,
+        #1 .usage:n = load ,
+        #1 .initial:n = #3 ,
+        #1 / unknown .code:n =
+          \msg_error:nnnne { tongjithesis } { option-value } {#1} {##1}
+            { \clist_use:Nn #2 { ,~ } } ,
+      }
+  }
+% \__tongjithesis_option_bool:nn {<选项>} {<默认值>}：设置 \iftongjithesis@<选项>。
+\cs_new_protected:Npn \__tongjithesis_option_bool:nn #1#2
+  {
+    \keys_define:nn { tongjithesis / option }
+      {
+        #1 .legacy_if_set:n = tongjithesis@#1 ,
+        #1 .default:n = true ,
+        #1 .usage:n = load ,
+        #1 .initial:n = #2 ,
+      }
+  }
+
+% fontset：auto（默认）依次选择已安装的、形状最接近官方 Word 模板中易字体的
+% 字体集：windows、founder、fandol，最后是 texlive（TeX Live 自带的免费字体）；
+% 也可直接指定 windows、founder、adobe、mac、fandol、texlive。
+\__tongjithesis_option_choice:nNn { fontset } \c__tongjithesis_fontset_clist { auto }
+% fontdir：字体文件所在的文件夹，以 / 结尾（默认 fonts/）。字体集的文件在其中时
+% 从这里加载（Overleaf 上传的字体、`make fonts`），否则按字体名从系统查找。
+\keys_define:nn { tongjithesis / option }
+  {
+    fontdir .tl_set:N = \tongjithesis@fontdir ,
+    fontdir .value_required:n = true ,
+    fontdir .usage:n = load ,
+    fontdir .initial:n = fonts/ ,
+  }
+% fullwidthstop：circle（默认，保留 。）或 dot（替换为 ．）。
+% 兼容 v1.3.1 及之前的布尔写法：true 同 dot，false 同 circle。
+\__tongjithesis_option_choice:nNn { fullwidthstop }
+  \c__tongjithesis_fullwidthstop_clist { circle }
+\keys_define:nn { tongjithesis / option }
+  {
+    fullwidthstop / true  .code:n = \tl_set:Nn \tongjithesis@fullwidthstop { dot } ,
+    fullwidthstop / false .code:n = \tl_set:Nn \tongjithesis@fullwidthstop { circle } ,
+  }
+% times：true 用系统的 Times New Roman（系统没有时用 TeX Gyre Termes），
+% false（默认）用 newtx。
+\__tongjithesis_option_bool:nn { times } { false }
+% blind（默认 false）：true 排版盲审版本。封面保留各栏目，但学生姓名、学号与
+% 指导教师留空，\tjblind{<正式版>}{<盲审版>} 输出第二个参数，PDF 不写作者。
+\__tongjithesis_option_bool:nn { blind } { false }
+% minted（默认 false）：true 用 minted 高亮代码（需 Python 与 Pygments）。
+\__tongjithesis_option_bool:nn { minted } { false }
+% biblatex（默认 true）：true 用 biblatex + biber，false 用 BibTeX + gbt7714。
+\__tongjithesis_option_bool:nn { biblatex } { true }
+% degree：bachelor（默认）；master、doctor 留作扩展，暂按 bachelor 排版并给出警告。
+\__tongjithesis_option_choice:nNn { degree } \c__tongjithesis_degree_clist { bachelor }
+% field：science（默认，理工科）、humanities（文科：人文、法学、外语、艺术）。
 % 经管类属社科：编号要求依理工，撰写依理工模板。26 届为过渡期，可选 science 或
 % humanities；自 27 届起统一使用 science。
-\DeclareStringOption[science]{field}
-% Define algo option: algpseudocode (default, algorithm + algorithmicx + algpseudocode),
-% algorithm2e (standalone algorithm2e package)
-\DeclareStringOption[algpseudocode]{algo}
-% Define doctype option: which document \MakeDocument renders.
-% thesis (default) — full thesis flow, unaffected (call \MakeCover/\MakeInfoPage as before)
-% taskbook  — 毕业设计（论文）任务书；proposal — 开题报告；midterm — 中期报告
-\DeclareStringOption[thesis]{doctype}
+\__tongjithesis_option_choice:nNn { field } \c__tongjithesis_field_clist { science }
+% algo：algpseudocode（默认，algorithm + algorithmicx + algpseudocode）或
+% algorithm2e（独立的 algorithm2e 宏包）。
+\__tongjithesis_option_choice:nNn { algo } \c__tongjithesis_algo_clist { algpseudocode }
+% doctype：\MakeDocument 排版的文档。thesis（默认）为论文正文，照常调用
+% \MakeCover/\MakeInfoPage；taskbook 为毕业设计（论文）任务书，proposal 为开题报告，
+% midterm 为中期报告。
+\__tongjithesis_option_choice:nNn { doctype } \c__tongjithesis_doctype_clist { thesis }
+% 其他选项交给 ctexbook。
+\keys_define:nn { tongjithesis / option }
+  { unknown .code:n = \PassOptionsToClass { \CurrentOption } { ctexbook } }
+\ProcessKeyOptions [ tongjithesis / option ]
 
-\DeclareDefaultOption{\PassOptionsToClass{\CurrentOption}{ctexbook}}
-\ProcessKeyvalOptions*
 % fontdir 须以 / 结尾，便于直接拼接文件名；省略时补上。
-\ExplSyntaxOn
 \tl_if_empty:NF \tongjithesis@fontdir
   {
     \str_if_eq:eeF { \str_item:Nn \tongjithesis@fontdir { -1 } } { / }
       { \tl_put_right:Nn \tongjithesis@fontdir { / } }
   }
-\ExplSyntaxOff
 
-% Validate type option and set boolean flags
-\RequirePackage{etoolbox}
+% 由选项派生的开关
 \newif\iftongjithesis@bachelor
-\expandafter\ifstrequal\expandafter{\tongjithesis@degree}{bachelor}{%
-  \tongjithesis@bachelortrue
-}{%
-  \ClassWarning{tongjithesis}{type=\tongjithesis@degree\space is reserved for future use. Falling back to bachelor format}%
-  \tongjithesis@bachelortrue
-}
+\tongjithesis@bachelortrue
+\str_if_eq:VnF \tongjithesis@degree { bachelor }
+  { \msg_warning:nnV { tongjithesis } { degree-reserved } \tongjithesis@degree }
 \newif\iftongjithesis@humanities
-\expandafter\ifstrequal\expandafter{\tongjithesis@field}{humanities}{%
-  \tongjithesis@humanitiestrue
-}{%
-  \expandafter\ifstrequal\expandafter{\tongjithesis@field}{science}{}{%
-    \ClassWarning{tongjithesis}{field=\tongjithesis@field\space is unknown. Falling back to science format}%
-  }%
-}
+\str_if_eq:VnT \tongjithesis@field { humanities } { \tongjithesis@humanitiestrue }
 \newif\iftongjithesis@algorithmtwoe
-\expandafter\ifstrequal\expandafter{\tongjithesis@algo}{algorithm2e}{%
-  \tongjithesis@algorithmtwoetrue
-}{}{}
+\str_if_eq:VnT \tongjithesis@algo { algorithm2e } { \tongjithesis@algorithmtwoetrue }
 \let\iftjalgorithmtwoe\iftongjithesis@algorithmtwoe
 \newif\iftongjithesis@doctype@taskbook
 \newif\iftongjithesis@doctype@proposal
@@ -107,21 +154,14 @@
 % \iftongjithesis@form：doctype 为 3 份行政表格之一（即非 thesis）。三者共享页边距、
 % 封面版式等行为，凡“是否为行政表格”的判断都用本开关，避免同一条件写成三重嵌套。
 \newif\iftongjithesis@form
-\expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{taskbook}{%
-  \tongjithesis@doctype@taskbooktrue\tongjithesis@formtrue
-}{%
-  \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{proposal}{%
-    \tongjithesis@doctype@proposaltrue\tongjithesis@formtrue
-  }{%
-    \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{midterm}{%
-      \tongjithesis@doctype@midtermtrue\tongjithesis@formtrue
-    }{%
-      \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{thesis}{}{%
-        \ClassWarning{tongjithesis}{doctype=\tongjithesis@doctype\space is unknown. Falling back to thesis}%
-      }%
-    }%
-  }%
-}
+\str_case:Vn \tongjithesis@doctype
+  {
+    { taskbook } { \tongjithesis@doctype@taskbooktrue \tongjithesis@formtrue }
+    { proposal } { \tongjithesis@doctype@proposaltrue \tongjithesis@formtrue }
+    { midterm }  { \tongjithesis@doctype@midtermtrue  \tongjithesis@formtrue }
+  }
+\ExplSyntaxOff
+\RequirePackage{etoolbox}
 
 % ==========================================
 % Class Loading
@@ -212,7 +252,8 @@
 }{}
 \IfFileExists{tongji-cjk-font-\tongjithesis@fontset.def}
   {\input{tongji-cjk-font-\tongjithesis@fontset.def}}
-  {\ClassError{tongjithesis}{Unknown fontset: \tongjithesis@fontset}{}}
+  {\ClassError{tongjithesis}{Missing tongji-cjk-font-\tongjithesis@fontset.def}
+    {Copy every tongji-cjk-font-*.def file into the folder that holds tongjithesis.cls.}}
 
 % ==========================================
 % Formatting Constants (官方规范)
@@ -2017,13 +2058,10 @@
 % 设置全角句号替换为全角点号
 % fullwidthstop=dot：将句号（。U+3002）替换为全角句点（．U+FF0E）
 % ctex/xeCJK 的 PunctStyle 仅控制标点间距，不做字符映射，故需 \catcode 方案
-% 兼容旧版 boolean 写法（v1.3.1 及之前），true 同 dot
+% （旧版布尔写法 fullwidthstop=true 在选项处理时已归为 dot）
+% 先设开关再判断：\catcode 须在读入后面的 。 之前生效，故不能写在宏参数中。
 \newif\iftongjithesis@fullwidth@active
-\tongjithesis@fullwidth@activefalse
-\expandafter\ifstrequal\expandafter{\tongjithesis@fullwidthstop}{dot}
-  {\tongjithesis@fullwidth@activetrue}{}
-\expandafter\ifstrequal\expandafter{\tongjithesis@fullwidthstop}{true}
-  {\tongjithesis@fullwidth@activetrue}{}
+\ifdefstring{\tongjithesis@fullwidthstop}{dot}{\tongjithesis@fullwidth@activetrue}{}
 \iftongjithesis@fullwidth@active
   \catcode`\。=\active
   \newcommand{。}{\ifmmode\text{．}\else ．\fi}%

@@ -164,6 +164,8 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 > [!NOTE]
 > 经管类属社科类。26 届为过渡期，可选 `field=science`（推荐）或 `field=humanities`；自 27 届起统一使用 `field=science`。
 
+选项的值写错时，编译报错并列出全部可用的值。
+
 ### 任务书 / 开题报告 / 中期报告
 
 除正文 `main.tex` 外，模板还提供 3 份可独立编译的官方表格，与正文共用 `chapters/metadata.tex` 中的学院/专业/学生/课题信息（指导教师在 3 份表格中均为手写签字位，不预填）：

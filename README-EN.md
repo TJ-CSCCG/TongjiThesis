@@ -164,6 +164,8 @@ Configure in `main.tex` via `\documentclass`:
 > [!NOTE]
 > Economics & Management: class of 2026 may choose `field=science` (recommended) or `field=humanities`; from class of 2027 onward, use `field=science` uniformly.
 
+An option given a value it does not have stops the compilation with an error that lists the valid values.
+
 ### Task Book / Opening Report / Mid-term Report
 
 Beyond the thesis body (`main.tex`), the template also provides 3 standalone, independently compilable official administrative documents, sharing the school/major/student/topic information in `chapters/metadata.tex` (the advisor is a handwritten signature slot on all 3 forms and is not prefilled):
