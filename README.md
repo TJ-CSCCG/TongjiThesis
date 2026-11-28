@@ -146,6 +146,7 @@ make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
   fontset=auto,         % 字体集：auto（默认）选择已安装的、最接近 Word 模板字体的字体集，见下方“字体选择”
   times=false,          % true：使用系统 Times New Roman；false：使用 newtx（默认）
   fullwidthstop=circle, % 句号样式：circle 保留“。”（默认）/ dot 替换为“．”
+  blind=false,          % true：盲审版本，见下方“盲审版本”
 ]{tongjithesis}
 
 \tjbibresource{bib/note.bib}  % 参考文献数据库（支持多文件，逗号分隔）；样式遵循 GB/T 7714-2025
@@ -186,6 +187,16 @@ make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 
 > [!NOTE]
 > 字体版权归其所有者，请按其许可使用。把字体安装到 Linux 系统后，请运行 `fc-cache -fv` 刷新字体缓存。
+
+### 盲审版本
+
+需要提交匿名论文（如学院组织的盲审）时，把 `blind=false` 改为 `blind=true` 重新编译，不必手工删改内容：
+
+- 封面保留各栏目，但学生姓名、学号、指导教师留空；
+- 不输出谢辞（`main.tex` 中的 `\tjblind{\input{chapters/ack}}{}`）；
+- PDF 文档属性中不写作者。
+
+正文中其他能识别身份的内容用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记，例如 `\tjblind{国家自然科学基金（12345678）}{某项目}`，本人已发表成果可写作“第一作者”等。查重上传与本科毕业论文抽检要求提交正式版（同济本〔2021〕33号；上海市抽检要求提交归档原文），不要使用盲审版本。
 
 ### 代码高亮与算法排版
 
