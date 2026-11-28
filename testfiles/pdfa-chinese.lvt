@@ -1,0 +1,10 @@
+% A Chinese thesis with pdfa=true declares zh-CN as its language.
+\input{tjtest}
+\documentclass[fontset=fandol, pdfa]{tongjithesis}
+\begin{document}
+\START
+\ExplSyntaxOn
+\TYPE{PDF~standard:~\pdfmeta_standard_item:n { name }}
+\TYPE{language:~\GetDocumentProperties { document/lang }}
+\ExplSyntaxOff
+\END

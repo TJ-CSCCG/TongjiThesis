@@ -1,0 +1,11 @@
+% Without pdfa the class does not load the PDF management: the PDF and the
+% checkbox tick are what they were before the option existed.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\begin{document}
+\START
+\TYPE{PDF management: \IfPDFManagementActiveTF{active}{inactive}}
+\makeatletter
+\TYPE{tick: \meaning\tj@checkmark}
+\makeatother
+\END
