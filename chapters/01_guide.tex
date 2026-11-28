@@ -44,11 +44,12 @@
 
 \subsection{PDF/A}\label{sec:pdfa}
 
-\texttt{pdfa=true} 时输出 PDF/A-2b（ISO 19005-2，长期存档用的 PDF）：嵌入全部字体，写入 XMP 元数据（题名、作者、文档语言）与 sRGB 输出意图。文档语言随 \texttt{language} 取 \texttt{zh-CN} 或 \texttt{en}。撰写规范未要求提交 PDF/A，需要长期存档或学院要求时再打开。
+\texttt{pdfa=true} 时声明 PDF/A-2b（ISO 19005-2，长期存档用的 PDF），写入 XMP 元数据（题名、作者、文档语言）与 sRGB 输出意图；字体本来就全部嵌入。文档语言随 \texttt{language} 取 \texttt{zh-CN} 或 \texttt{en}。撰写规范未要求提交 PDF/A，需要长期存档或学院要求时再打开。
 
 \begin{itemize}
-  \item 需要 \TeX{} Live 的 \pkg{pdfmanagement} 与 \pkg{colorprofiles} 宏包（\verb|tlmgr install pdfmanagement colorprofiles|），缺少时编译报错。
-  \item 本模板的 CI 用 veraPDF 校验 XeLaTeX 与 LuaLaTeX 编译的示例论文。插入的 PDF、PNG 等图片须本身符合 PDF/A，例如 CMYK 图片须先转为 RGB；交稿前可用 veraPDF（\url{https://verapdf.org}）校验自己的论文。
+  \item 需要 \TeX{} Live 的 \pkg{pdfmanagement} 与 \pkg{colorprofiles} 宏包（\verb|tlmgr install pdfmanagement colorprofiles|），缺少时编译报错并给出这条命令。TongjiThesis-env 的 Docker 镜像按 \verb|master| 分支上的宏包列表构建，下一次发布之后才包含这两个宏包。
+  \item 模板只声明 PDF/A，不检查论文是否符合：本模板的 CI 用 veraPDF 校验 XeLaTeX 与 LuaLaTeX 编译的示例论文与 XeLaTeX 编译的英文示例。插入的 PDF、PNG 等图片须本身符合 PDF/A，例如 CMYK 图片须先转为 RGB；交稿前可用 veraPDF（\url{https://verapdf.org}）校验自己的论文。
+  \item 复选框的勾号改用 AMS 字体中的勾号（字形略有不同）：\pkg{newtx} 的勾号在 LuaLaTeX 下写入的宽度与字体不一致，不符合 PDF/A。
   \item 不生成带标签的无障碍 PDF（PDF/UA、PDF/A-2a）：\LaTeX{} 团队不支持 XeLaTeX 下的标签，\pkg{ctex} 也列为不兼容。
 \end{itemize}
 
