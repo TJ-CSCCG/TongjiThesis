@@ -1,0 +1,25 @@
+% language=english sets Latin text in Times New Roman (times=true) and, with
+% bibstyle left at auto, cites by author and year. The names a thesis prints,
+% \cref and the reference commands are English.
+\input{tjtest}
+\documentclass[fontset=fandol, language=english]{tongjithesis}
+\begin{document}
+\START
+\makeatletter
+\TYPE{times=\iftongjithesis@times true\else false\fi,
+  bibstyle=\tongjithesis@bibstyle}
+\TYPE{\contentsname, \listfigurename, \listtablename, \figurename,
+  \tablename, \lstlistingname, \bibname, \appendixname}
+\def\tjtestformat#1{%
+  \TYPE{#1: \expandafter\meaning\csname cref@#1@format\endcsname}}
+\tjtestformat{chapter}
+\tjtestformat{section}
+\tjtestformat{figure}
+\tjtestformat{table}
+\tjtestformat{equation}
+\tjtestformat{algorithm}
+\tjtestformat{thm}
+\TYPE{\meaning\chapref}
+\TYPE{\meaning\secref}
+\makeatother
+\END
