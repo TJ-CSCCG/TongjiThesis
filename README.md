@@ -18,7 +18,7 @@
 同济大学本科毕业设计（论文）LaTeX 模板。
 
 > [!NOTE]
-> 完整样例 PDF 可在 [Release 页](https://github.com/TJ-CSCCG/TongjiThesis/releases) 下载，或查看 [Overleaf 模板 PDF](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn.pdf)。各选项的详细用法见编译后的模板使用指南（第 1 章）。
+> 完整样例 PDF 可在 [Release 页](https://github.com/TJ-CSCCG/TongjiThesis/releases) 下载，或在安装了 TeX Live 的电脑上运行 `texdoc tongjithesis` 打开。各选项的详细用法见编译后的模板使用指南（第 1 章）。
 
 ---
 
@@ -26,7 +26,7 @@
 
 | 方式               | 说明                                                                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overleaf**       | 通过 [Overleaf 模板链接](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn) 直接使用，零配置 |
+| **Overleaf**       | [在 Overleaf 中打开最新版本](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip)，一键创建项目，详见[在 Overleaf 中使用](#在-overleaf-中使用) |
 | **本地编译**       | 安装 [TeX Live 2026+](https://tug.org/texlive/quickinstall.html)，克隆仓库，运行 `make`                                                         |
 | **GitHub Actions** | 在自己的 fork 中[运行工作流并下载正文或表单 PDF](#在-github-actions-中编译)                                                                     |
 
@@ -46,17 +46,17 @@
 
 ### 在线使用
 
-#### 通过 Overleaf 模板直接使用
+#### 在 Overleaf 中使用
+
+[在 Overleaf 中打开最新版本](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip)：链接总是指向最新 Release 的项目文件（`TongjiThesis-overleaf.zip`），登录后 Overleaf 会以 XeLaTeX、`main.tex` 为主文件创建项目。
 
 > [!IMPORTANT]
-> 在使用 Overleaf 模板时，请检查编译器和主入口的设置：
->
-> - 将 `main.tex` 文件设为主入口文件，而不是项目中的其他文件（如 `tongjithesis.cls`）；
-> - 推荐使用 `XeLaTeX` 或 `LuaLaTeX` 编译器；本模板不支持 `pdfLaTeX` 等编译器。
+> - 编译器须为 `XeLaTeX` 或 `LuaLaTeX`，主文件须为 `main.tex`；本模板不支持 `pdfLaTeX`。
+> - 若编译提示参考文献样式未找到，在 **Menu → Settings → TeX Live version** 中选择 2026 或更新的版本。
+> - Overleaf 免费账户的编译时间有限，完整论文可能超时。可在 `main.tex` 中暂时注释不在写作中的章节，或改用本地编译、GitHub Actions。
+> - 要使用与 Word 模板相同的中易字体，把 `windows.zip` 中的字体文件上传到项目的 `fonts` 文件夹，见[字体选择](#字体选择)。
 
-#### 在 Overleaf 上导入本仓库
-
-通过 `Code | Download ZIP` 下载本仓库的 ZIP 文件，拖拽上传至 [Overleaf](https://www.overleaf.com/) 即可。
+Overleaf [模板库](https://www.overleaf.com/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn)中的版本需经人工审核后更新，可能落后于最新 Release；也可以通过 `Code | Download ZIP` 下载本仓库后拖拽上传至 Overleaf。
 
 #### 在 GitHub Actions 中编译
 
@@ -127,6 +127,16 @@ make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 ##### 在 Docker 中使用
 
 详细使用方法见 [TongjiThesis-env](https://github.com/TJ-CSCCG/TongjiThesis-env)。
+
+### 更新模板
+
+写作中途更新模板，只需替换 `style/` 文件夹，`main.tex`、`chapters/` 等自己的内容不受影响：
+
+1. 下载最新 Release 中的 [`TongjiThesis-style.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-style.zip)；
+2. 删除项目中原有的 `style/` 文件夹，把压缩包中的 `style/` 放到原处（Overleaf 中先删除 `style` 文件夹，再上传压缩包内的文件）；
+3. 对照 [CHANGELOG](CHANGELOG.md) 中的“注意”与新增内容，确认输出的变化（例如字体或粗体的变化）。
+
+TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis` 更新）；项目中的 `style/` 文件夹优先于 TeX Live 中的版本，所以论文始终使用项目中这一份，不会因系统更新而意外改变。
 
 ### 模板配置
 

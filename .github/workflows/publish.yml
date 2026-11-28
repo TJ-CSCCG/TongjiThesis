@@ -1,10 +1,11 @@
 name: Publish
 
 # Runs when the draft release that release-please.yml (Release PR) created is
-# published. It builds the CTAN package and the release PDFs, attaches them to
-# the release, moves the floating vX.Y tag, and sends the package to CTAN.
-# A manual run builds the CTAN package from the ref it runs on and validates or
-# uploads it (input ctan).
+# published. It compiles the release PDFs, builds the CTAN package (with the
+# science PDF as its user guide), the Overleaf project zip and the class-only
+# zip, attaches them to the release, moves the floating vX.Y tag, and sends the
+# package to CTAN. A manual run builds everything from the ref it runs on and
+# validates or uploads the CTAN package (input ctan); it attaches nothing.
 on:
   release:
     types: [published]
@@ -23,50 +24,9 @@ concurrency:
 permissions: {}
 
 jobs:
-  # The CTAN package, built by scripts/build-ctan.sh as ci.yml's build-ctan job
-  # builds and compiles it on every push and pull request.
-  package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      version: ${{ steps.metadata.outputs.version }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Read the package version
-        id: metadata
-        run: |
-          VERSION=$(jq -r '.version' package.json)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "PACKAGE_AUTHOR=$(jq -r '.author // "TJ-CSCCG"' package.json)" >> "$GITHUB_ENV"
-
-      - name: Build and validate the CTAN package
-        run: scripts/build-ctan.sh
-
-      - name: Create the CTAN archives
-        run: |
-          cd ctan
-          tar -czf "tongjithesis-ctan-v${PACKAGE_VERSION}.tar.gz" tongjithesis/
-          zip -q -r "tongjithesis-ctan-v${PACKAGE_VERSION}.zip" tongjithesis/
-          ls -la tongjithesis-ctan-v"${PACKAGE_VERSION}".*
-
-      - name: Upload the CTAN package
-        uses: actions/upload-artifact@v7
-        with:
-          name: ctan-package
-          path: |
-            ctan/tongjithesis-ctan-v${{ env.PACKAGE_VERSION }}.tar.gz
-            ctan/tongjithesis-ctan-v${{ env.PACKAGE_VERSION }}.zip
-          retention-days: 90
-
-  # The release PDFs: the thesis with field=science and field=humanities.
+  # The release PDFs: the sample thesis with field=science and field=humanities.
+  # The science PDF is also the CTAN package's user guide (chapter 1 is the guide).
   pdfs:
-    if: github.event_name == 'release'
-    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -75,8 +35,6 @@ jobs:
       fail-fast: false
       matrix:
         field: [science, humanities]
-    env:
-      PACKAGE_VERSION: ${{ needs.package.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -99,13 +57,82 @@ jobs:
         run: cat main.log
 
       - name: Rename the PDF
-        run: mv main.pdf "TongjiThesis-v${PACKAGE_VERSION}-${{ matrix.field }}.pdf"
+        run: mv main.pdf "TongjiThesis-v$(jq -r .version package.json)-${{ matrix.field }}.pdf"
 
       - name: Upload the PDF
         uses: actions/upload-artifact@v7
         with:
           name: release-pdf-${{ matrix.field }}
           path: TongjiThesis-v*.pdf
+          retention-days: 90
+
+  # The CTAN package, built by scripts/build-ctan.sh as ci.yml's build-ctan job
+  # builds and compiles it on every push and pull request, plus two zips of the
+  # template at this version, attached under fixed names so the README can link
+  # releases/latest/download/<name>:
+  #   TongjiThesis-overleaf.zip  the project for Overleaf's "Open in Overleaf" link
+  #   TongjiThesis-style.zip     the style/ folder alone, to update a thesis in progress
+  package:
+    needs: pdfs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read the package version
+        id: metadata
+        run: |
+          VERSION=$(jq -r '.version' package.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "PACKAGE_AUTHOR=$(jq -r '.author // "TJ-CSCCG"' package.json)" >> "$GITHUB_ENV"
+
+      - name: Download the science PDF (the user guide)
+        uses: actions/download-artifact@v8
+        with:
+          name: release-pdf-science
+          path: guide
+
+      - name: Build and validate the CTAN package
+        run: DOC_PDF="guide/TongjiThesis-v${PACKAGE_VERSION}-science.pdf" scripts/build-ctan.sh
+
+      - name: Create the CTAN archives
+        run: |
+          cd ctan
+          tar -czf "tongjithesis-ctan-v${PACKAGE_VERSION}.tar.gz" tongjithesis/
+          zip -q -r "tongjithesis-ctan-v${PACKAGE_VERSION}.zip" tongjithesis/
+          ls -la tongjithesis-ctan-v"${PACKAGE_VERSION}".*
+
+      - name: Create the template zips
+        run: |
+          git archive --format=zip -o TongjiThesis-overleaf.zip HEAD \
+            main.tex taskbook.tex proposal.tex midterm.tex latexmkrc \
+            chapters style figures bib
+          git archive --format=zip -o TongjiThesis-style.zip HEAD style
+          unzip -l TongjiThesis-overleaf.zip | tail -1
+          unzip -l TongjiThesis-style.zip | tail -1
+
+      - name: Upload the CTAN package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ctan-package
+          path: |
+            ctan/tongjithesis-ctan-v${{ env.PACKAGE_VERSION }}.tar.gz
+            ctan/tongjithesis-ctan-v${{ env.PACKAGE_VERSION }}.zip
+          retention-days: 90
+
+      - name: Upload the template zips
+        uses: actions/upload-artifact@v7
+        with:
+          name: template-zips
+          path: |
+            TongjiThesis-overleaf.zip
+            TongjiThesis-style.zip
           retention-days: 90
 
   # Attach everything to the published release and move the floating vX.Y tag.
