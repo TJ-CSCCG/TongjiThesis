@@ -28,7 +28,7 @@
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Overleaf**       | [在 Overleaf 中打开最新版本](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip)，一键创建项目，详见[在 Overleaf 中使用](#在-overleaf-中使用) |
 | **本地编译**       | 安装 [TeX Live 2026+](https://tug.org/texlive/quickinstall.html)，克隆仓库，运行 `make`                                                         |
-| **GitHub Actions** | 在自己的 fork 中[运行工作流并下载正文或表单 PDF](#在-github-actions-中编译)                                                                     |
+| **GitHub Actions** | 用模板创建私有仓库，推送后[自动编译并下载正文与表单 PDF](#在-github-actions-中编译) |
 
 > [!TIP]
 > 本模板的 CI 在 **TeX Live 2026** 上测试。本地编译遇到难以解释的错误时，请先检查 TeX Live 版本，并升级到 2026。
@@ -60,23 +60,22 @@ Overleaf [模板库](https://www.overleaf.com/latex/templates/tongjithesis-tongj
 
 #### 在 GitHub Actions 中编译
 
-在自己的 fork 中打开 **Actions**，按页面提示启用工作流。之后可以用以下任一方式编译：
+不装 TeX 也能在 GitHub 上编译论文：
 
-- 在 `master` 或 `dev` 分支推送论文源文件（例如 `chapters/metadata.tex`）的修改，会自动运行 `CI` 工作流。
-- 如果论文写在其他分支，打开 **Actions → CI → Run workflow**，选择存放论文的分支，再点 **Run workflow**。仅修改 README 等被忽略的文件时也可以手动运行。
-
-打开与本次提交对应的运行记录，在 **Summary → Artifacts** 中，每个压缩包都以其中的 PDF 命名。正文和三份表单分别编译：
+1. 在本仓库页面点 **Use this template → Create a new repository**，可见性选 **Private**。fork 不能设为私有，fork 中的论文草稿任何人都能看到，所以写论文请用私有仓库。
+2. 在新仓库中修改并推送论文源文件（例如 `chapters/metadata.tex`），`Thesis` 工作流会自动编译；也可以打开 **Actions → Thesis → Run workflow** 手动运行，并选择存放论文的分支。
+3. 打开运行记录，在 **Summary → Artifacts** 中下载 PDF。每个压缩包以其中的文档命名，保留 30 天：
 
 | 需要的文件 | Artifact |
 | --- | --- |
-| 论文正文（`main.tex`，Linux 上的 XeLaTeX） | `tongjithesis-linux-xelatex` |
-| 毕业设计任务书 | `tongjithesis-taskbook` |
-| 开题报告 | `tongjithesis-proposal` |
-| 中期报告 | `tongjithesis-midterm` |
+| 论文正文（`main.tex`） | `thesis` |
+| 毕业设计任务书 | `taskbook` |
+| 开题报告 | `proposal` |
+| 中期报告 | `midterm` |
 
-以上压缩包保留 30 天；`all-compiled-documents` 包含本次运行的全部 PDF，保留 90 天。
+`Thesis` 工作流使用与 Word 模板相同的中易字体（`make fonts`），一次运行只用一台 Linux 机器，几分钟即可完成。私有仓库的运行时间计入账户的 [GitHub Actions 免费额度](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，写论文绰绰有余。编译失败时，打开 `thesis` 任务的 **Show the errors** 步骤，先看列出的第一条错误。
 
-带后缀的 `tongjithesis-linux-xelatex-*` 与 `tongjithesis-linux-lualatex-*` 用于测试模板选项，`tongjithesis-ctan-example` 是发行包示例。若没有运行记录，先核对分支和[工作流的触发条件](.github/workflows/ci.yml)；若已有记录但缺少目标 PDF，打开对应的 `build` 或 `build-forms` 任务查看编译日志。
+仓库中的其他工作流（`CI`、`Publish` 等）只在 TJ-CSCCG/TongjiThesis 中运行，在你的仓库中会自动跳过。
 
 ### 本地使用
 
@@ -213,7 +212,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 #### 代码高亮
 
 1. **`listings`**（默认）：纯 LaTeX 实现，无外部依赖。适合大多数场景。
-2. **`minted`**：基于 Python Pygments，语法高亮更丰富。在 `main.tex` 中设置 `minted=true` 即可启用。需要安装 Python 3.11–3.13 并确保 `pygments` 可用（`pip install pygments`）。若系统安装了多个 Python 版本，可通过 `\renewcommand{\MintedPython}{/path/to/python}` 指定 minted 使用的 Python 解释器。
+2. **`minted`**：基于 Python Pygments，语法高亮更丰富。在 `main.tex` 中设置 `minted=true` 即可启用。需要安装 Python 3.11–3.13 并确保 `pygments` 可用（`pip install pygments`）。若系统安装了多个 Python 版本，minted 使用 PATH 中排在最前的 `python`，请把装有 Pygments 的那一个放在最前，见[常见问题](docs/faq.md)。
 
 #### 算法排版
 

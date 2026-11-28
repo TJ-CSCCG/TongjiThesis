@@ -27,6 +27,8 @@ jobs:
   # The release PDFs: the sample thesis with field=science and field=humanities.
   # The science PDF is also the CTAN package's user guide (chapter 1 is the guide).
   pdfs:
+    # Maintainer automation: a writer's copy of the template skips it.
+    if: github.repository == 'TJ-CSCCG/TongjiThesis'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

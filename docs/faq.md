@@ -106,7 +106,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 - **现象**：`Your compile timed out`，`Your project exceeded the compile timeout limit on our free plan.`；未作任何修改的模板也会出现。
 - **原因**：免费账户的单次编译时间有限，而完整的论文要加载中文字体、运行 biber 并编译多次。
-- **解决**：写作时在 `main.tex` 中暂时注释掉不在修改的章节（`\input{chapters/...}`）；保持 `minted=false`；可改用 `biblatex=false`（BibTeX 比 biber 快，两种后端都遵循 GB/T 7714-2025）。完整的 PDF 交给本地 `make`，或在自己的 fork 中[用 GitHub Actions 编译](../README.md#在-github-actions-中编译)。
+- **解决**：写作时在 `main.tex` 中暂时注释掉不在修改的章节（`\input{chapters/...}`）；保持 `minted=false`；可改用 `biblatex=false`（BibTeX 比 biber 快，两种后端都遵循 GB/T 7714-2025）。完整的 PDF 交给本地 `make`，或在用模板创建的私有仓库中[用 GitHub Actions 编译](../README.md#在-github-actions-中编译)。
 - **相关**：[#56]
 
 #### Overleaf 上使用中易字体
@@ -267,7 +267,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 - **Symptom**: `Your compile timed out`, `Your project exceeded the compile timeout limit on our free plan.`, even for the unmodified template.
 - **Cause**: the free plan limits how long one compile may run, and a full thesis loads Chinese fonts, runs biber and compiles several times.
-- **Fix**: while writing, comment out the chapters you are not editing in `main.tex` (`\input{chapters/...}`); keep `minted=false`; consider `biblatex=false` (BibTeX is faster than biber, and both backends follow GB/T 7714-2025). Build the full PDF locally with `make`, or [in GitHub Actions](../README-EN.md#compiling-in-github-actions) in your fork.
+- **Fix**: while writing, comment out the chapters you are not editing in `main.tex` (`\input{chapters/...}`); keep `minted=false`; consider `biblatex=false` (BibTeX is faster than biber, and both backends follow GB/T 7714-2025). Build the full PDF locally with `make`, or [in GitHub Actions](../README-EN.md#compiling-in-github-actions) in a private repository created from the template.
 - **Issues**: [#56]
 
 #### Zhongyi fonts on Overleaf

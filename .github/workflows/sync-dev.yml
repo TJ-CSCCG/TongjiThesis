@@ -23,6 +23,8 @@ permissions: {}
 
 jobs:
   back-sync:
+    # Maintainer automation: a writer's copy of the template skips it.
+    if: github.repository == 'TJ-CSCCG/TongjiThesis'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
