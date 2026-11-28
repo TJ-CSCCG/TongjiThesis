@@ -12,12 +12,14 @@
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.7\textwidth]{figures/tongjithesis.pdf}
+  \includegraphics[width=0.7\textwidth, alt={TongjiThesis 项目标志：左侧是写有 TeX 与代码符号的文档图标和一支羽毛笔，右侧是深蓝色的 TONGJi 与灰色的 Thesis，字母 O 中嵌有同济大学校徽，下方一行为 LaTeX Thesis Template for Tongji University。}]{figures/tongjithesis.pdf}
   \caption{\TongjiThesis{} 项目标志}
   \label{fig:example}
 \end{figure}
 
 上例的源代码在浮动体中插入 \verb|figures/tongjithesis.pdf| 并居中显示，在图下方加图题，并设置标签以便交叉引用。
+
+请为每张图写替代文字：在 \verb|\includegraphics| 的 \texttt{alt} 键中用一两句话描述图的内容，如上例的 \verb|alt={TongjiThesis 项目标志：……}|，生成带标签的无障碍 PDF 时，屏幕阅读器会朗读这段文字；不生成时，它不影响排版。
 
 如需在正文中引用该图，可使用 \verb|\cref{fig:example}| 命令，效果为“\cref{fig:example}”；也可使用 \verb|\figref{fig:example}| 命令，效果为“\figref{fig:example}”。
 
@@ -33,9 +35,9 @@
 
 \begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.4\textwidth]{example-image-a}
+  \includegraphics[width=0.4\textwidth, alt={示例占位图 A：标有字母 A 的矩形。}]{example-image-a}
   \hspace{1cm}
-  \includegraphics[width=0.4\textwidth]{example-image-b}
+  \includegraphics[width=0.4\textwidth, alt={示例占位图 B：标有字母 B 的矩形。}]{example-image-b}
   \caption{这是一个示例图形组}
   \label{fig:example-subfig-1}
 \end{figure}
@@ -45,13 +47,13 @@
 \begin{figure}[!htb]
   \begin{minipage}{0.4\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{example-image-a}
+    \includegraphics[width=\textwidth, alt={示例占位图 A：标有字母 A 的矩形。}]{example-image-a}
     \caption{并排第一个图}
     \label{fig:parallel1}
   \end{minipage}\hfill
   \begin{minipage}{0.4\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{example-image-b}
+    \includegraphics[width=\textwidth, alt={示例占位图 B：标有字母 B 的矩形。}]{example-image-b}
     \caption{并排第二个图}
     \label{fig:parallel2}
   \end{minipage}
@@ -61,9 +63,9 @@
 
 \begin{figure}[!htb]
   \centering
-  \subcaptionbox{左图}{\includegraphics[width=0.4\textwidth]{example-image-a}}
+  \subcaptionbox{左图}{\includegraphics[width=0.4\textwidth, alt={示例占位图 A：标有字母 A 的矩形。}]{example-image-a}}
   \hspace{1cm}
-  \subcaptionbox{右图}{\includegraphics[width=0.3\textwidth]{example-image-b}}
+  \subcaptionbox{右图}{\includegraphics[width=0.3\textwidth, alt={示例占位图 B：标有字母 B 的矩形。}]{example-image-b}}
   \caption{包含子图题的示例（使用 subcaptionbox）}
   \label{fig:subcaptionbox}
 \end{figure}
