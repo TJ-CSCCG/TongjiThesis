@@ -1,0 +1,117 @@
+name: Thesis
+
+# Compiles your thesis (main.tex) and the three forms (taskbook.tex,
+# proposal.tex, midterm.tex) and keeps each PDF as an artifact of the run:
+# open the run, then Summary → Artifacts. Each artifact is named after its
+# document: thesis, taskbook, proposal, midterm.
+#
+# This is the workflow for your own copy of the template (made with "Use this
+# template" or by forking). It runs on every push that changes your sources,
+# and from Actions → Thesis → Run workflow. In TJ-CSCCG/TongjiThesis itself it
+# runs only when ci.yml calls it, so the workflow you copy is the one the
+# template tests on every pull request.
+#
+# The PDFs use the Zhongyi fonts of the official Word template: `make fonts`
+# downloads them into fonts/, where fontset=auto finds them.
+on:
+  push:
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/pull_request_template.md'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  thesis:
+    # In a called workflow the github context is the caller's, so
+    # github.workflow is 'CI' when ci.yml calls this and 'Thesis' when a push
+    # runs it directly; upstream skips the direct run, which the call covers.
+    if: github.repository != 'TJ-CSCCG/TongjiThesis' || github.workflow == 'CI'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A new push to the same branch of a writer's copy supersedes the run in
+    # progress. Upstream runs are never cancelled (each gets its own group),
+    # because a cancelled job marks the calling CI run cancelled.
+    concurrency:
+      group: thesis-${{ github.repository == 'TJ-CSCCG/TongjiThesis' && github.run_id || github.ref }}
+      cancel-in-progress: ${{ github.repository != 'TJ-CSCCG/TongjiThesis' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4
+        with:
+          texlive_version: 2026
+          package_file: .github/tl-packages.txt
+
+      - name: Download the Word template's fonts
+        run: make fonts
+
+      - name: Compile the thesis
+        id: thesis
+        run: make thesis
+
+      - name: Compile the forms
+        id: forms
+        if: ${{ !cancelled() }}
+        run: make -k forms
+
+      # latexmk runs with -file-line-error, so each error line starts with
+      # "<file>:<line>:". Print those first; the full logs follow.
+      - name: Show the errors
+        if: failure()
+        run: |
+          for log in main taskbook proposal midterm; do
+            [ -f "$log.log" ] || continue
+            if grep -q -E '^(\./)?[^ :]+:[0-9]+: |^! ' "$log.log"; then
+              echo "::group::Errors in $log.tex"
+              grep -n -A6 -E '^(\./)?[^ :]+:[0-9]+: |^! ' "$log.log" | head -n 60
+              echo "::endgroup::"
+            fi
+          done
+          for log in main taskbook proposal midterm; do
+            [ -f "$log.log" ] || continue
+            echo "::group::Full log of $log.tex"
+            cat "$log.log"
+            echo "::endgroup::"
+          done
+
+      - name: Upload the thesis
+        if: ${{ !cancelled() && hashFiles('main.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: thesis
+          path: main.pdf
+          retention-days: 30
+
+      - name: Upload the task book
+        if: ${{ !cancelled() && hashFiles('taskbook.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskbook
+          path: taskbook.pdf
+          retention-days: 30
+
+      - name: Upload the opening report
+        if: ${{ !cancelled() && hashFiles('proposal.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: proposal
+          path: proposal.pdf
+          retention-days: 30
+
+      - name: Upload the mid-term report
+        if: ${{ !cancelled() && hashFiles('midterm.pdf') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: midterm
+          path: midterm.pdf
+          retention-days: 30
