@@ -63,8 +63,8 @@ body:
     id: version
     attributes:
       label: 模板版本 | Template version
-      description: "`main.log` 中以 `Document Class: tongjithesis` 开头的一行，或 `package.json` 中的 `version`。| The line starting `Document Class: tongjithesis` in `main.log`, or `version` in `package.json`."
-      placeholder: "Document Class: tongjithesis v1.6.0 Tongji University Thesis Class"
+      description: "`main.log` 中以 `Class tongjithesis Info: TongjiThesis` 开头的一行，写明版本与生效的选项（v1.7.0 之前的版本：以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。| The line starting `Class tongjithesis Info: TongjiThesis` in `main.log`, which names the version and the options in effect (before v1.7.0: the line starting `Document Class: tongjithesis`), or `version` in `package.json`."
+      placeholder: "Class tongjithesis Info: TongjiThesis v1.7.0: fontset=windows (auto), doctype=thesis, degree=bachelor, field=science, blind=false, ..."
     validations:
       required: true
   - type: textarea

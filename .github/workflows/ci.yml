@@ -116,6 +116,17 @@ jobs:
         run: |
           .\make.bat thesis ${{ matrix.compiler }}
 
+      # The PDF's Creator names the template and the version release-please
+      # wrote into package.json and every \Provides* line.
+      - name: Check the PDF names the template version
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          expected="TongjiThesis v$(jq -r .version package.json)"
+          creator=$(pdfinfo main.pdf | sed -n 's/^Creator: *//p')
+          if [ "$creator" != "$expected" ]; then echo "ERROR: the PDF's Creator is '$creator', not '$expected'"; exit 1; fi
+          echo "Creator: $creator"
+
       - name: Show log on failure (Unix)
         if: failure() && runner.os != 'Windows'
         run: cat main.log

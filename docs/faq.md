@@ -161,7 +161,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 1. 先运行 `make cleanall` 再 `make`，并在未修改的最新 Release 上编译一次，确认问题仍在。
 2. 在 `main.log` 中找到第一条错误（以 `!` 开头，或形如 `./chapters/02_intro.tex:12:`），连同前后几行一起贴出。
-3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Document Class: tongjithesis` 开头的一行，或 `package.json` 中的 `version`。
+3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Class tongjithesis Info: TongjiThesis` 开头的一行（写明版本与生效的选项；v1.7.0 之前的版本没有这一行，请找以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。
 
 使用问题请到 [Discussions][qa] 提问；确认是 Bug 时，用 [Bug 反馈表单][bug-form]提交。
 
@@ -322,7 +322,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 1. Run `make cleanall`, then `make`, and compile the unmodified latest release once to check that the problem remains.
 2. Find the first error in `main.log` (it starts with `!` or looks like `./chapters/02_intro.tex:12:`) and paste it with a few lines around it.
-3. Note the first line of `tex --version` and the template version: the line starting `Document Class: tongjithesis` in `main.log`, or `version` in `package.json`.
+3. Note the first line of `tex --version` and the template version: the line starting `Class tongjithesis Info: TongjiThesis` in `main.log`, which also names the options in effect (versions before v1.7.0 lack it; use the line starting `Document Class: tongjithesis`), or `version` in `package.json`.
 
 Ask usage questions in [Discussions][qa]; for a confirmed bug, use the [bug report form][bug-form].
 

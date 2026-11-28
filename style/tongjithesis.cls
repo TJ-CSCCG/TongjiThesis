@@ -32,6 +32,16 @@
 % 其余部分使用。
 \ExplSyntaxOn
 \prop_gput:Nnn \g_msg_module_type_prop { tongjithesis } { Class }
+% 本类的版本号（\ProvidesClass 方括号中的第一个词，由 release-please 维护），
+% 写入编译日志与 PDF 的 Creator 属性。
+\cs_new:Npn \__tongjithesis_first_word:w #1 ~ #2 \q_stop {#1}
+\tl_const:Ne \c__tongjithesis_version_tl
+  {
+    \exp_last_unbraced:Nv \__tongjithesis_first_word:w
+      { ver@tongjithesis.cls } ~ \q_stop
+  }
+\cs_new_eq:NN \tj@version \c__tongjithesis_version_tl
+
 \msg_new:nnnn { tongjithesis } { option-value }
   {
     Unknown~value~'#2'~for~class~option~'#1'.~Valid~values:~#3.
@@ -231,7 +241,9 @@
      \iftj@allfound\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
        {\def\tongjithesis@fontset{#1}}{#4}}%
 }
+\newif\iftj@fontsetauto
 \ifdefstring{\tongjithesis@fontset}{auto}{%
+  \tj@fontsetautotrue
   \tj@iffontset{windows}
     {simsun.ttc,simhei.ttf,simkai.ttf,simfang.ttf}
     {SimSun,SimHei,KaiTi,FangSong}{%
@@ -254,6 +266,18 @@
   {\input{tongji-cjk-font-\tongjithesis@fontset.def}}
   {\ClassError{tongjithesis}{Missing tongji-cjk-font-\tongjithesis@fontset.def}
     {Copy every tongji-cjk-font-*.def file into the folder that holds tongjithesis.cls.}}
+% 版本与选项摘要：一行写入编译日志，报告问题时附上的日志据此说明所用的版本与选项。
+\ClassInfo{tongjithesis}{TongjiThesis \tj@version:
+  fontset=\tongjithesis@fontset\iftj@fontsetauto\space(auto)\fi,
+  doctype=\tongjithesis@doctype,
+  degree=\tongjithesis@degree,
+  field=\tongjithesis@field,
+  blind=\iftongjithesis@blind true\else false\fi,
+  biblatex=\iftongjithesis@biblatex true\else false\fi,
+  minted=\iftongjithesis@minted true\else false\fi,
+  algo=\tongjithesis@algo,
+  times=\iftongjithesis@times true\else false\fi,
+  fullwidthstop=\tongjithesis@fullwidthstop}
 
 % ==========================================
 % Formatting Constants (官方规范)
@@ -516,7 +540,8 @@
 
 % Cross-referencing and hyperlinks
 \RequirePackage[colorlinks,allcolors=black,unicode=true]{hyperref}
-% PDF 文档属性的标题与作者由 \tjsetup 的 title、author 键写入。
+% PDF 文档属性：Creator 写明模板与版本；标题与作者由 \tjsetup 的 title、author 键写入。
+\hypersetup{pdfcreator={TongjiThesis \tj@version}}
 % 盲审版本：PDF 文档属性中不写作者（author 键此时不写入，此处再显式清空，防止其他宏包或用户设置写入）。
 \AtBeginDocument{\iftongjithesis@blind\hypersetup{pdfauthor={}}\fi}
 \RequirePackage{nameref}
