@@ -1,0 +1,35 @@
+name: Docs 反馈 | Documentation Feedback
+description: 反馈文档的不足或改进建议 | Suggest documentation improvements
+labels: ["type/docs"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 文档不足之处 | Area
+      description: 选择对应部分，可多选。| Choose the relevant areas; you may choose several.
+      multiple: true
+      options:
+        - Overleaf 使用相关 | Overleaf usage
+        - 本地编译相关（配置、依赖等）| Local compilation
+        - 模板使用教学（LaTeX 基础、最佳实践等）| Usage guide
+        - 常见问题（docs/faq.md）| FAQ (docs/faq.md)
+        - 其他（请在下方说明）| Other (describe it below)
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望内容 | Expected content
+      description: 描述你期望的文档内容或改进方向。| Describe the documentation content or improvements you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 其他信息 | Additional context
+      description: 其他与该建议相关的信息。| Any other relevant information.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: 是否计划自行改进？| Do you plan to improve this yourself?
+      description: "如勾选，请在提交 PR 时在描述中写明 `Closes #<issue-number>` 以关联本 Issue，方便维护者追踪。| If checked, please include `Closes #<issue-number>` in your PR description to link it to this issue."
+      options:
+        - label: 是，我计划提交 PR 改进文档 | Yes, I plan to submit a PR to improve the documentation
