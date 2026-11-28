@@ -49,3 +49,4 @@
 - 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/)（`feat:` / `fix:` / `docs:` 等）；[release-please](https://github.com/googleapis/release-please) 据此自动维护版本号与逐版本更新日志 `CHANGELOG.md`（首次自动发布后生成）。
 - 发布流程：维护者运行 Promote 工作流（`promote.yml`），把 `master` 快进到 `dev` → release-please 随即生成“release PR”，维护者合并 → 自动创建带更新日志的**草稿 Release** → 核对后手动 **Publish**，随即触发 Publish 工作流构建 CTAN 包与发布 PDF、附加到该 Release 并提交到 CTAN。
 - 版本号由 release-please 统一更新（`package.json` 及各 `\Provides*` 行），**无需手动修改**（原 `scripts/bump-version.sh` 已移除）。
+- 发布的完整步骤、各项发布权限（GitHub App、CTAN 上传者、Overleaf 模板库）及其交接方式见[维护与交接](docs/maintaining.md)。| The full release steps, the release credentials and their handover: [Maintaining and Handover](docs/maintaining.md).
