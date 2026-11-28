@@ -576,6 +576,15 @@
 \RequirePackage[colorlinks,allcolors=black,unicode=true]{hyperref}
 % PDF 文档属性：Creator 写明模板与版本；标题与作者由 \tjsetup 的 title、author 键写入。
 \hypersetup{pdfcreator={TongjiThesis \tj@version}}
+% PDF 字符串（文档属性、书签）中，题名里常用的本类命令写作纯文本，\tjblind 按 blind 选项取值。
+\pdfstringdefDisableCommands{%
+  \def\TongjiThesis{TongjiThesis}%
+  \def\XeTeX{XeTeX}%
+  \def\LuaTeX{LuaTeX}%
+  \def\BibTeX{BibTeX}%
+  \def\BibLaTeX{BibLaTeX}%
+  \def\tjblind{\iftongjithesis@blind\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}%
+}
 % 盲审版本：PDF 文档属性中不写作者（author 键此时不写入，此处再显式清空，防止其他宏包或用户设置写入）。
 \AtBeginDocument{\iftongjithesis@blind\hypersetup{pdfauthor={}}\fi}
 \RequirePackage{nameref}
@@ -1744,12 +1753,16 @@
       }
   }
 
-% PDF 标题取中文题名，去掉其中为封面换行写的 \\、\\* 与 \\[<间距>]。
+% PDF 标题取中文题名：为封面换行写的 \\、\\* 与 \\[<间距>] 以及段落（\par、空行）
+% 都改为一个空格，再交给 hyperref；题名中常用的本类命令在 PDF 字符串中写作纯文本
+% （见 hyperref 之后的 \pdfstringdefDisableCommands）。
 \cs_new_protected:Npn \__tongjithesis_pdf_title:n #1
   {
     \tl_set:Nn \l__tongjithesis_pdf_tl {#1}
-    \regex_replace_all:nnN { \c{\\} \*? (?: \[ [^\]]* \] )? } { }
+    \regex_replace_all:nnN { \c{\\} \*? (?: \[ [^\]]* \] )? | \c{par} } { \x20 }
       \l__tongjithesis_pdf_tl
+    \regex_replace_all:nnN { \s+ } { \x20 } \l__tongjithesis_pdf_tl
+    \regex_replace_all:nnN { \A \s | \s \Z } { } \l__tongjithesis_pdf_tl
     \exp_args:Ne \hypersetup
       { pdftitle = { \exp_not:V \l__tongjithesis_pdf_tl } }
   }

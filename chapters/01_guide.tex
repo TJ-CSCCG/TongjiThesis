@@ -54,7 +54,7 @@
     \texttt{major}       & 专业，也是信息说明页的“学科专业” \\
     \texttt{student-id}  & 学号 \\
     \texttt{author}      & 学生姓名，同时写入 PDF 文档属性的作者（盲审版本不写） \\
-    \texttt{title}       & 中文题名，同时写入 PDF 文档属性的标题；可用 \verb|\\| 指定封面上的换行位置，信息说明页、摘要页与 PDF 标题会去掉这些换行 \\
+    \texttt{title}       & 中文题名，同时写入 PDF 文档属性的标题。可用 \verb|\\| 指定封面上的换行位置，信息说明页与摘要页会去掉这些换行，PDF 标题中写作空格；题名含数学式时，用 \cs{texorpdfstring}\verb|{$...$}{文字}| 给出 PDF 标题中的写法 \\
     \texttt{subtitle}    & 中文副题名，没有时不设置 \\
     \texttt{title-en}    & 英文题名，仅首词与专有名词首字母大写；用于英文摘要页 \\
     \texttt{subtitle-en} & 英文副题名 \\
