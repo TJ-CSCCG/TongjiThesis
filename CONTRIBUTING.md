@@ -3,7 +3,7 @@
 ## 仓库结构 | Repository Structure
 
 - **源文件**（`style/`）：`tongjithesis.cls`、`tongjithesis.cfg`、`tongji-circled.def`、`style/font/*.def` 等定义模板本身的文件。
-- **文档文件**（`chapters/`、`main.tex`、`taskbook.tex`/`proposal.tex`/`midterm.tex`）：展示模板用法的 `.tex` 文件。`taskbook.tex`/`proposal.tex`/`midterm.tex` 分别是任务书、开题报告、中期报告的独立入口（`doctype=taskbook`/`proposal`/`midterm`），正文由 `chapters/taskbook_body.tex`/`proposal_body.tex`/`midterm_body.tex` 提供。`chapters/01_guide.tex`（模板使用指南）编译进最终 PDF，是权威的使用文档，`README` 不重复其内容。
+- **文档文件**（`chapters/`、`main.tex`、`main-en.tex`、`taskbook.tex`/`proposal.tex`/`midterm.tex`）：展示模板用法的 `.tex` 文件。`main-en.tex` 是英文论文（`language=english`）的示例，正文在 `chapters/en/` 中。`taskbook.tex`/`proposal.tex`/`midterm.tex` 分别是任务书、开题报告、中期报告的独立入口（`doctype=taskbook`/`proposal`/`midterm`），正文由 `chapters/taskbook_body.tex`/`proposal_body.tex`/`midterm_body.tex` 提供。`chapters/01_guide.tex`（模板使用指南）编译进最终 PDF，是权威的使用文档，`README` 不重复其内容。
 - **参考文献与图片**（`bib/`、`figures/`）：示例文献库与封面/页眉等图片资源。
 - **回归测试**（`build.lua`、`testfiles/`）：[l3build](https://ctan.org/pkg/l3build) 测试，每个 `testfiles/*.lvt` 固定类文件接口的一项约定（选项取值写错时报错、自定义字体集、旧的 `fullwidthstop=true|false`、`\tjsetup` 的键、17 个旧命令、PDF 文档属性、盲审版本、`fontset=auto` 与版本信息的日志行），在 XeLaTeX 与 LuaLaTeX 下编译，并把日志与同名的 `.tlg` 比对；由 `ci.yml` 的 `l3build` 任务运行。
 - **构建脚本**（`scripts/`）：`build-ctan.sh`（组装并校验 CTAN 包，`publish.yml` 与 `ci.yml` 都调用它）、`ci-proven-tree.sh`（`ci.yml` 的 `scope` 任务：若此前已有测试运行在只差 release-please 版本行的提交上通过，则跳过构建任务）、`fetch-fonts.sh`（从 TJ-CSCCG/cjk-fonts-for-ctex 的最新发行版把一套字体下载到 `fonts/`，供 `make fonts` 与 CI 使用）、`test-make.sh`（测试 `Makefile` 与 `make.bat`：未安装 TeX 时的帮助与缺少工具的报错，以及字数统计与 TeXcount 自身结果一致，由 `ci.yml` 的 `entry-points` 任务在三个系统上运行）、`update-preview.sh`（生成预览图并推送至 `TJ-CSCCG/TJCS-Images`）；版本号升级已由 release-please 自动化，见下方“版本发布”。
@@ -48,7 +48,7 @@
 | 2022.05 | [skyleaworlder](https://github.com/skyleaworlder) | 开始贡献，整合进 [TJ-CSCCG](https://github.com/TJ-CSCCG)，持续更新改进                                                                                                                                   |
 | 2023.04 | [RizhongLin](https://github.com/RizhongLin)       | 开始贡献，负责项目维护和更新                                                                                                                                                                             |
 | 2025.04 | —                                                 | 实现基于键值对的类选项，支持更灵活的配置                                                                                                                                                                 |
-| 2026    | —                                                 | 迁移至 `ctexbook` 基类，全面对齐 2026 版撰写规范；新增 `biblatex`/`bibtex` 双后端、理工/文科双编号体系（`field`）、信息说明页（`\MakeInfoPage`）、跨页代码环境（`longlisting`）；参考文献样式升级至 GB/T 7714-2025（新增 `@preprint` 预印本类型示例）；CI 升级至 TeX Live 2026；新增 `doctype` 选项与任务书/开题报告/中期报告 3 个独立文档（`taskbook.tex`/`proposal.tex`/`midterm.tex`），任务书起讫周数自动换算 |
+| 2026    | —                                                 | 迁移至 `ctexbook` 基类，全面对齐 2026 版撰写规范；新增 `biblatex`/`bibtex` 双后端、理工/文科双编号体系（`field`）、信息说明页（`\MakeInfoPage`）、跨页代码环境（`longlisting`）；参考文献样式升级至 GB/T 7714-2025（新增 `@preprint` 预印本类型示例）；CI 升级至 TeX Live 2026；新增 `doctype` 选项与任务书/开题报告/中期报告 3 个独立文档（`taskbook.tex`/`proposal.tex`/`midterm.tex`），任务书起讫周数自动换算；新增英文论文模式（`language=english`，按撰写规范（十四））与著者-出版年制参考文献（`bibstyle`） |
 
 我们非常感谢以上贡献者的付出。如果本项目对你的毕业设计（论文）有所帮助，希望你能在致谢中提及。
 

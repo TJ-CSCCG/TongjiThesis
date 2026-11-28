@@ -19,12 +19,14 @@
     \texttt{oneside / twoside} & \texttt{oneside} & 单面或双面排版。双面模式下章节从奇数页开始，装订线自动左右交替。 \\
     \texttt{degree} & \texttt{bachelor} & 学位类型，目前支持 \texttt{bachelor}（学士）。 \\
     \texttt{field} & \texttt{science} & 专业类别。\texttt{science}：理工科（工科/理科），章节编号采用阿拉伯数字体系；\texttt{humanities}：文科（人文/法学/外语/艺术），章节编号采用汉字体系，详见\cref{tab:heading-levels}。经管类编号依理工科：26 届为过渡期，两者均可；自 27 届起统一使用 \texttt{science}。 \\
+    \texttt{language} & \texttt{chinese} & 撰写语言。\texttt{english} 按撰写规范（十四）排版英文论文：章节名称、图表题注与交叉引用用英文，封面、信息说明页与中文摘要仍为中文，详见\cref{sec:english}。 \\
+    \texttt{bibstyle} & \texttt{auto} & 参考文献的著录方式。\texttt{numeric}：顺序编码制；\texttt{authoryear}：著者-出版年制；\texttt{auto}（默认）在中文论文中为 \texttt{numeric}，在英文论文中为 \texttt{authoryear}，详见\cref{sec:english-bib}。 \\
     \texttt{algo} & \texttt{algpseudocode} & 算法排版方案。\texttt{algpseudocode}（默认）与 \texttt{algorithm2e} 语法不同，示例见\cref{sec:algorithm}。 \\
     \texttt{minted} & \texttt{false} & 代码高亮方案。\texttt{false} 使用 \pkg{listings}（默认，无外部依赖），\texttt{true} 使用 \pkg{minted}（需安装 Python 3.11–3.13 和 Pygments）。 \\
     \texttt{biblatex} & \texttt{true} & 参考文献方案。\texttt{true} 使用 \BibLaTeX{} + \texttt{biber}（功能更丰富），\texttt{false} 使用 \BibTeX{} + \pkg{gbt7714}（编译更快）。 \\
     \texttt{fontset} & \texttt{auto} & 中文字体集，见\cref{sec:fontset}。 \\
     \texttt{fontdir} & \texttt{fonts/} & 字体文件所在的文件夹。\texttt{windows}、\texttt{founder}、\texttt{adobe}、\texttt{fandol} 的文件在其中时从这里加载（如 Overleaf 上传的字体），否则按字体名从系统加载。 \\
-    \texttt{times} & \texttt{false} & \texttt{true}：通过 \pkg{fontspec} 调用系统的 Times New Roman 字体，系统未安装该字体时（如 Linux、Overleaf）改用 \TeX{} Live 自带的 TeX Gyre Termes；\texttt{false}：使用 \pkg{newtx} 宏包提供的 \TeX{} 原生 Times 风格字体。两者视觉效果相近。 \\
+    \texttt{times} & \texttt{false} & \texttt{true}：通过 \pkg{fontspec} 调用系统的 Times New Roman 字体，系统未安装该字体时（如 Linux、Overleaf）改用 \TeX{} Live 自带的 TeX Gyre Termes；\texttt{false}：使用 \pkg{newtx} 宏包提供的 \TeX{} 原生 Times 风格字体。两者视觉效果相近。 \texttt{language=english} 时总是 \texttt{true}。 \\
     \texttt{fullwidthstop} & \texttt{circle} & 句号样式：\texttt{circle}（默认，保留“。”）或 \texttt{dot}（替换为“．”全角句点）。 \\
     \texttt{blind} & \texttt{false} & \texttt{true} 时编译盲审版本，见\cref{sec:blind}。 \\
     \bottomrule
@@ -163,6 +165,63 @@
 
 构建命令：\verb|make taskbook| / \verb|make proposal| / \verb|make midterm|（或一次性 \verb|make forms|），Windows 下对应 \verb|.\make.bat taskbook| 等。
 
+\section{英文论文}\label{sec:english}
+
+撰写规范（一）规定了论文的撰写语言：中文授课专业的国际学生须使用汉语；其他语言授课专业的学生原则上按授课语言选择撰写语言；参加国境外合作双学位项目并在国外完成毕业设计（论文）的中国学生，允许使用外文撰写，但须附一份不少于 5000 字的中文综述，对全稿内容进行综合阐述。使用中、英文以外语言撰写的论文，其撰写规范由所在学院自行制定，本模板不提供。
+
+英文论文按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版，该条未规定的项目“依照中文撰写规范执行”。设置 \verb|language=english| 即可，\verb|main-en.tex| 是一篇完整的英文论文示例，正文在 \verb|chapters/en/| 中，参考文献数据库为 \verb|bib/note-en.bib|，论文信息与 \verb|main.tex| 共用 \verb|chapters/metadata.tex|。\verb|make|、Overleaf 与 GitHub Actions（\verb|thesis.yml|）默认编译 \verb|main.tex|：可将 \verb|main-en.tex| 的内容复制到 \verb|main.tex|，或在本地用 \verb|make THESIS=main-en| 编译。
+
+\begin{table}[htbp]
+  \centering
+  \caption{英文论文的格式（\texttt{language=english}）}\label{tab:english}
+  \begin{tabularx}{\linewidth}{l X}
+    \toprule
+    \textbf{部分} & \textbf{格式} \\
+    \midrule
+    西文字体   & Times New Roman（同 \texttt{times=true}，系统没有时用 TeX Gyre Termes）；中文仍用 \texttt{fontset} 选择的字体 \\
+    封面、信息说明页 & 中文，与中文论文相同 \\
+    摘要       & 中文摘要在前、英文摘要在后，各占一页；正文宋体或 Times New Roman 四号，1.5 倍行距，首行缩进 2 字符；英文摘要的标题为“Abstract”，关键词标签为“Keywords:” \\
+    目录       & 标题“Contents”四号加粗居中；章条目顶格、四号加粗；节与小节条目四号、不加粗 \\
+    标题       & 一级标题居中、四号加粗；二级标题顶格加粗；三级及以下沿用中文论文的字号与缩进，加粗。编号不分文理都为 1、1.1、1.1.1（撰写规范（三）（四）：外语类论文的标题层次可参照语言所在国通行的规则） \\
+    正文       & Times New Roman 小四，1.5 倍行距，首行缩进 2 字符；分项编号为“(1)”；弯引号、破折号等用西文字体 \\
+    图表、公式 & 题注为“Figure 2.1”“Table 2.1”，其余同中文论文；交叉引用为“Figure 2.1”“Equation (2.1)”“Chapter 2”等，定理、算法、代码的名称也为英文 \\
+    参考文献   & 标题“Bibliography”，另起一页，页码与正文连续；著者-出版年制，见\cref{sec:english-bib} \\
+    附录、谢辞 & 标题为“Appendix”“Acknowledgements”（后者写在 \verb|chapters/en/ack.tex| 中） \\
+    页眉、页脚 & 与中文论文相同（“毕业设计（论文）”与“共~X~页 第~X~页”） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+规范没有写明的几处，模板的处理是：目录、附录与谢辞的英文标题取“Contents”“Appendix”“Acknowledgements”；章标题只写编号（“1 Introduction”），因为规范的示例中没有“Chapter 1”；二级以下标题、页眉与页脚沿用中文论文。（十四）还写有摘要页“右下角填写共 1 页 第 1 页”，模板的前置部分仍按中文论文用居中的罗马数字页码。
+
+\subsection{参考文献}\label{sec:english-bib}
+
+撰写规范（十四）要求参考文献按作者姓氏字母顺序中英文混排、不加序号，正文引用注明作者姓氏、出版年份与页码。因此英文论文的 \texttt{bibstyle} 默认为 \texttt{authoryear}，在 GB/T 7714—2025 著者-出版年制（\BibLaTeX{} 的 \texttt{gb7714-2025ay}，\BibTeX{} 的 \texttt{gbt7714-2025-authoryear}）的基础上按该条调整：不著录文献类型标识，作者与年份之间用句点，刊名与论文集名用斜体，悬挂缩进 0.5 英寸（规范的“5 个空格”，MLA 对同一要求的写法为“one-half inch (or five spaces)”）。\cs{cite} 与 \cs{parencite} 输出“(Dowty, 1986)”，加页码时为 \verb|\cite[37]{dowty1986}|，输出“(Dowty, 1986: 37)”；\cs{textcite} 输出“Dowty (1986)”。
+
+撰写 \texttt{.bib} 时：
+\begin{itemize}
+  \item 中文文献的作者写作拼音（如 \verb|author = {Wang, Li}|），题名保留中文、不译为英文。这样正文引用为“(Wang, 1980)”，文献表中与英文文献一起按字母排序。
+  \item 题名照原样输出，不转换大小写：书名、刊名的实词首字母大写，期刊论文题名只大写首词与冒号后的首词。
+\end{itemize}
+
+\BibLaTeX{}（默认）还按规范排出以下格式，\BibTeX{} 的 \pkg{gbt7714} 没有相应的设置，仍按 GB/T 7714：中英文混排（\pkg{gbt7714} 按语种分集，中文文献在前）、姓名写作“Dowty, D. R.”（\pkg{gbt7714} 为“Dowty D R”）、书名用斜体、刊名与卷号之间不加逗号、最后两位作者之间用“\&”、同一作者连续出现时后续文献的作者写作“——”。
+
+规范同时允许“参照符合本专业研究领域的学术体例规范”。需要顺序编码制时设置 \verb|bibstyle=numeric|，参考文献与中文论文相同，只是标题为“Bibliography”；需要其他体例时，可在 \verb|tongjithesis.cfg| 中用 \BibLaTeX{} 的 \cs{DeclareFieldFormat} 等命令调整格式。
+
+\subsection{大段引文}
+
+超过 4 行的引文独立成段，不加引号，与正文上下各空一行，整体左缩进 4 个字符、右侧与正文对齐，出处在下一行右对齐。用 \verb|tjquote| 环境排版，可选参数为出处；出处中有方括号时用花括号括起。中文论文同样可用。
+
+\begin{Verbatim}
+\begin{tjquote}[{\cite[490]{darwin1859}}]
+  Thus, from the war of nature, ...
+\end{tjquote}
+\end{Verbatim}
+
+\subsection{中文综述}
+
+双学位项目学生用外文撰写的论文须附中文综述。规范未规定其位置，\verb|main-en.tex| 把它排在附录之后、谢辞之前，使谢辞仍在最后（撰写规范（二）的装订顺序）。写在 \verb|tjsummary| 环境中（示例见 \verb|chapters/en/summary.tex|）：标题默认为“中文综述”，可用可选参数修改，写入目录；综述按中文排版（中文标点、黑体标题），其中的 \cs{section} 等不编号。不需要综述时删除 \verb|main-en.tex| 中的 \verb|\input{chapters/en/summary}|。
+
 \section{常用命令速查}
 
 \tabref{tab:template-commands}列出了本模板提供的常用命令，具体用法在后续各章中演示。
@@ -188,6 +247,8 @@
     \verb|\cite{key}|             & 上标引用 \\
     \midrule
     \multicolumn{2}{l}{\textsf{排版辅助}} \\
+    \verb|\begin{tjquote}[出处]|  & 大段引文，见\cref{sec:english} \\
+    \verb|\begin{tjsummary}|      & 中文综述（英文论文），见\cref{sec:english} \\
     \verb|\pkg{name}|             & 排版宏包名称（带 CTAN 链接） \\
     \verb|\cs{name}|              & 排版命令名称（如 \cs{section}） \\
     \verb|\TJCircled{n}|           & 带圈数字：\TJCircled{1} \TJCircled{2} \TJCircled{3}（0–50 Unicode，51+ TikZ 画圈） \\

@@ -149,6 +149,8 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
   oneside,              % 单面打印（默认），使用 twoside 可启用双面打印
   degree=bachelor,      % 学位类型：bachelor（默认），master/doctor 留作扩展
   field=science,        % 专业类别：science 理工科（默认）/ humanities 文科
+  language=chinese,     % 撰写语言：chinese（默认）/ english 英文论文，见下方“英文论文”
+  bibstyle=auto,        % 参考文献：auto（默认，中文为顺序编码制，英文为著者-出版年制）/ numeric / authoryear
   algo=algpseudocode,   % algpseudocode（默认）：algorithm+algorithmicx；algorithm2e：独立 algorithm2e 宏包
   minted=false,         % true：minted 代码高亮（需 Python+Pygments）；false：listings（默认）
   biblatex=true,        % true：biblatex+biber（默认）；false：bibtex+gbt7714
@@ -192,6 +194,12 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 | 中期报告 | `midterm.tex`   | `make midterm` / `.\make.bat midterm`    |
 
 一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\tjsetup` 的 `start-date`、`end-date`（如 `start-date = 2026-09-01`）自动换算，无需手动填写。详见编译后的模板使用指南。
+
+### 英文论文
+
+按授课语言用英文撰写的论文（如外语授课专业），以及参加国境外合作双学位项目、在国外完成论文的中国学生，可以用英文撰写；中文授课专业的国际学生须用中文撰写（撰写规范（一））。设置 `language=english`，模板按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版：西文用 Times New Roman，目录、各级标题、摘要、图表题注与交叉引用为英文格式，参考文献以“Bibliography”为题、按著者-出版年制中英文混排；封面、信息说明页与中文摘要仍为中文。
+
+`main-en.tex` 是一篇完整的英文论文示例（正文在 `chapters/en/`，参考文献在 `bib/note-en.bib`），本地用 `make THESIS=main-en` 编译；也可以把它的内容复制到 `main.tex`，在 Overleaf 与 GitHub Actions 中直接编译。示例同时演示了大段引文环境 `tjquote` 与双学位论文须附的中文综述环境 `tjsummary`。需要顺序编码制的参考文献时设置 `bibstyle=numeric`。详见编译后的模板使用指南（第 1 章“英文论文”）。
 
 ### 字体选择
 

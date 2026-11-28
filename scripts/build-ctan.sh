@@ -90,6 +90,8 @@ cat > ctan/tongjithesis/README.md << 'HEREDOC'
 - Support for both one-sided and two-sided printing
 - Comprehensive formatting for title page, abstract, table of contents, chapters, etc.
 - Customized citation styles that comply with Chinese GB/T 7714-2025 standard
+- Theses written in English (the `language=english` class option), with
+  author-year citations, following the university's rules for English theses
 - Support for code listings with syntax highlighting (minted or listings)
 - Integration of mathematical formulas, figures, tables, and algorithms
 - Standalone task book, opening report and mid-term report documents via the
