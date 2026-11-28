@@ -1,0 +1,22 @@
+% \tjsetup sets what the cover shows, in the preamble or the document, and a
+% later \tjsetup overrides an earlier one.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\tjsetup{
+  school     = 机械与能源工程学院,
+  major      = 机械工程,
+  student-id = 2050001,
+
+  author     = 王小明,
+}
+\begin{document}
+\START
+\tjsetup{
+  title    = {封面题名},
+  subtitle = {副题名},
+  advisor  = 陈老师,
+  date     = 2027-06-01,
+  major    = 车辆工程,
+}
+\TYPECOVER
+\END

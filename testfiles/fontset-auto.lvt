@@ -1,0 +1,7 @@
+% fontset=auto (the default) writes the font set it chose to the log, and why
+% it did not choose windows. The baseline is for a TeX Live that has the Fandol
+% fonts but neither the Zhongyi nor the Founder fonts, as on the CI runner.
+\input{tjtest}
+\START
+\documentclass{tongjithesis}
+\END

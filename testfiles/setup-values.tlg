@@ -1,0 +1,15 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+date: 2027 6 1
+today: true
+! Class tongjithesis Error: \tjsetup key 'date' needs a date written as YYYY-MM-DD, such as date = ....-..-..; got '2027/6/1'.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{date = 2027/6/1}
+Write the year, month and day as numbers joined by hyphens. For the current date write date = \the\year-\the\month-\the\day.
+task book weeks: 44
+! Class tongjithesis Error: Unknown value 'desgin' for \tjsetup key 'info-type'. Valid values: thesis, design, engineering.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{info-type = desgin}
+Change 'info-type = desgin' to one of the values above.

@@ -5,6 +5,7 @@
 - **源文件**（`style/`）：`tongjithesis.cls`、`tongjithesis.cfg`、`tongji-circled.def`、`style/font/*.def` 等定义模板本身的文件。
 - **文档文件**（`chapters/`、`main.tex`、`taskbook.tex`/`proposal.tex`/`midterm.tex`）：展示模板用法的 `.tex` 文件。`taskbook.tex`/`proposal.tex`/`midterm.tex` 分别是任务书、开题报告、中期报告的独立入口（`doctype=taskbook`/`proposal`/`midterm`），正文由 `chapters/taskbook_body.tex`/`proposal_body.tex`/`midterm_body.tex` 提供。`chapters/01_guide.tex`（模板使用指南）编译进最终 PDF，是权威的使用文档，`README` 不重复其内容。
 - **参考文献与图片**（`bib/`、`figures/`）：示例文献库与封面/页眉等图片资源。
+- **回归测试**（`build.lua`、`testfiles/`）：[l3build](https://ctan.org/pkg/l3build) 测试，每个 `testfiles/*.lvt` 固定类文件接口的一项约定（选项取值写错时报错、`\tjsetup` 的键、旧命令的弃用警告、盲审版本、`fontset=auto` 与版本信息的日志行），在 XeLaTeX 与 LuaLaTeX 下编译，并把日志与同名的 `.tlg` 比对；由 `ci.yml` 的 `l3build` 任务运行。
 - **构建脚本**（`scripts/`）：`build-ctan.sh`（组装并校验 CTAN 包，`publish.yml` 与 `ci.yml` 都调用它）、`ci-proven-tree.sh`（`ci.yml` 的 `scope` 任务：若此前已有测试运行在只差 release-please 版本行的提交上通过，则跳过构建任务）、`fetch-fonts.sh`（从 TJ-CSCCG/cjk-fonts-for-ctex 的最新发行版把一套字体下载到 `fonts/`，供 `make fonts` 与 CI 使用）、`test-make.sh`（测试 `Makefile` 与 `make.bat`：未安装 TeX 时的帮助与缺少工具的报错，以及字数统计与 TeXcount 自身结果一致，由 `ci.yml` 的 `entry-points` 任务在三个系统上运行）、`update-preview.sh`（生成预览图并推送至 `TJ-CSCCG/TJCS-Images`）；版本号升级已由 release-please 自动化，见下方“版本发布”。
 - **CI 工作流**（`.github/workflows/`，组织内各仓库统一命名）：`ci.yml`（CI）为构建矩阵，即本项目的测试套件，只在本仓库运行；`thesis.yml`（Thesis）是写作者在自己的仓库中使用的工作流，编译正文与三份表单，`ci.yml` 每次调用它以确保写作者复制的文件可用；其余工作流也都只在本仓库运行，在写作者的仓库中自动跳过；`promote.yml`（Promote）把 `master` 快进到 `dev`，开始一次发布；`release-please.yml`（Release PR）维护 release PR，合并后创建标签与草稿 Release；`publish.yml`（Publish）在草稿 Release 发布后编译两份发布 PDF，构建 CTAN 包（以理工科 PDF 作为使用指南 `tongjithesis.pdf`）、供“在 Overleaf 中打开”使用的 `TongjiThesis-overleaf.zip` 与供写作中途更新的 `TongjiThesis-style.zip`，并附加到该 Release，再通过 CTAN 的上传接口提交 CTAN 包（先校验后上传，CTAN 管理员人工审核后收录）；`sync-dev.yml`（Sync dev）在 `master` 更新后把 `dev` 快进回 `master`；`pages.yml`（Pages）部署 GitHub Pages。CI 与 Publish 安装的 TeX Live 包列表见 `.github/tl-packages.txt`。
 - **配置文件**：用于规范开发与使用的文件（如 `.gitignore`、`latexmkrc`、`.editorconfig`）。
@@ -30,6 +31,13 @@
 4. 提交更改到新分支。
 5. 将分支推送到你的 Fork 仓库。
 6. 从你的分支向本仓库发起 Pull Request，**并将 base 分支手动改为 `dev`**（GitHub 默认会建议 `master`，需手动切换）。
+
+修改类文件的选项、`\tjsetup` 的键或提示信息时，同时增加或更新对应的测试：
+
+- `l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`；
+- 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`）。
+
+测试使用 TeX Live 2026 与 `.github/tl-packages.txt` 中的宏包（含 `l3build`）；本机没有完整的 TeX Live 时，可在 Pull Request 的 CI 中查看结果。
 
 ## 项目历史
 

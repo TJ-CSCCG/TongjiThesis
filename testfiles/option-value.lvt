@@ -1,0 +1,6 @@
+% A choice option given a value it does not have is an error that names the
+% option and lists its valid values; it no longer falls back with a warning.
+\input{tjtest}
+\START
+\documentclass[field=sciense, doctype=thesys, fontset=fandol]{tongjithesis}
+\END

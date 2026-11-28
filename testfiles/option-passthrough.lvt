@@ -1,0 +1,8 @@
+% An option the class does not declare, such as twoside, reaches ctexbook.
+\input{tjtest}
+\documentclass[twoside, fontset=fandol]{tongjithesis}
+\START
+\makeatletter
+\TYPE{twoside: \if@twoside true\else false\fi}
+\makeatother
+\END

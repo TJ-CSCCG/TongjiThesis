@@ -1,0 +1,16 @@
+% A date key takes YYYY-MM-DD (leading zeros dropped, \the\year-style values
+% expanded) and errors on anything else; a key with fixed values errors on an
+% unknown value and lists the valid ones.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\START
+\tjsetup{date = 2027-06-01}
+\TYPE{date: \tongjithesisyear\space\tongjithesismonth\space\tongjithesisday}
+\tjsetup{date = \the\year-\the\month-\the\day}
+\TYPE{today: \ifnum\tongjithesisyear=\year \ifnum\tongjithesismonth=\month
+  \ifnum\tongjithesisday=\day true\else false\fi\else false\fi\else false\fi}
+\tjsetup{date = 2027/6/1}
+\tjsetup{start-date = 2026-09-01, end-date = 2027-06-30}
+\TYPE{task book weeks: \tongjitaskbookweeks}
+\tjsetup{info-type = desgin}
+\END

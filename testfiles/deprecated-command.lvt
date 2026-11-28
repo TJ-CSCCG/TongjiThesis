@@ -1,0 +1,13 @@
+% A metadata command from before \tjsetup still sets its value and warns once,
+% naming the \tjsetup key to use instead.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\START
+\school{土木工程学院}
+\school{机械与能源工程学院}
+\TYPE{school: \tongjischool}
+\student{2050001}{王小明}
+\TYPE{student: \tongjiauthornumber\space\tongjiauthor}
+\thesisdate{2026}{06}{01}
+\TYPE{date: \tongjithesisyear\space\tongjithesismonth\space\tongjithesisday}
+\END

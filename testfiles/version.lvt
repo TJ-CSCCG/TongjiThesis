@@ -1,0 +1,6 @@
+% The log names the class version and the options it resolved, so a log
+% attached to a bug report shows what was used.
+\input{tjtest}
+\START
+\documentclass[fontset=fandol, field=humanities, doctype=proposal, biblatex=false]{tongjithesis}
+\END

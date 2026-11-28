@@ -1,5 +1,5 @@
-# TeX Live package names (not CTAN or .sty names) the thesis, the forms and the
-# CTAN example need. Read by .github/workflows/ci.yml and publish.yml through
+# TeX Live package names (not CTAN or .sty names) the thesis, the forms, the
+# CTAN example and the l3build tests need. Read by .github/workflows/ci.yml and publish.yml through
 # zauguin/install-texlive's package_file, which fails the job when a package is
 # not in the repository; TJ-CSCCG/TongjiThesis-env's Dockerfile mirrors it.
 adjustbox
@@ -43,6 +43,7 @@ haranoaji
 hologo
 ifplatform
 ifoddpage
+l3build  # the regression tests in testfiles/ (l3build check)
 lastpage
 latexmk
 lineno
