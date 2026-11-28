@@ -240,6 +240,8 @@
 
 英文论文按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版，该条未规定的项目“依照中文撰写规范执行”。设置 \verb|language=english| 即可，\verb|main-en.tex| 是一篇完整的英文论文示例，正文在 \verb|chapters/en/| 中，参考文献数据库为 \verb|bib/note-en.bib|，论文信息与 \verb|main.tex| 共用 \verb|chapters/metadata.tex|。构建命令为 \verb|make english|（Windows 下为 \verb|.\make.bat english|）；在 Overleaf 中，在菜单的“主文档”中选择 \verb|main-en.tex|；GitHub Actions 的 \verb|thesis.yml| 也编译 \verb|main-en.tex|。
 
+\texttt{language=english} 只用于论文：任务书、开题报告、中期报告与书脊是学校的中文表格，设置了该选项也仍为中文，编译日志中给出说明。英文论文的西文字体总是 Times New Roman，\verb|\documentclass| 中写了 \texttt{times=false} 时给出警告。与 \texttt{degree=master} 或 \texttt{doctor} 同用时，保留研究生学位论文的版式（\cref{sec:graduate}），只把名称、题注与交叉引用换成英文：章标题为“Chapter~1”，附录为“Appendix~A”，目录、符号说明、致谢与个人简历的标题为“Contents”“List of Symbols”“Acknowledgements”“Resume and Publications”；中文摘要、中文封面与声明仍为中文，参考文献仍为顺序编码制（\texttt{bibstyle=auto}）。
+
 \begin{table}[htbp]
   \centering
   \caption{英文论文的格式（\texttt{language=english}）}\label{tab:english}
@@ -270,10 +272,36 @@
 撰写 \texttt{.bib} 时：
 \begin{itemize}
   \item 中文文献的作者写作拼音（如 \verb|author = {Wang, Li}|），题名保留中文、不译为英文。这样正文引用为“(Wang, 1980)”，文献表中与英文文献一起按字母排序。
-  \item 题名照原样输出，不转换大小写：书名、刊名的实词首字母大写，期刊论文题名只大写首词与冒号后的首词。
+  \item 题名照原样输出，不转换大小写：书名、刊名的实词首字母大写，期刊论文题名只大写首词与冒号后的首词。顺序编码制（\texttt{bibstyle=numeric}）的英文论文同样照原样输出。
+  \item （十四）示例中的各类文献按下表的条目类型书写，\verb|bib/note-en.bib| 中各有一例。
 \end{itemize}
 
-\BibLaTeX{}（默认）还按规范排出以下格式，\BibTeX{} 的 \pkg{gbt7714} 没有相应的设置，仍按 GB/T 7714：中英文混排（\pkg{gbt7714} 按语种分集，中文文献在前）、姓名写作“Dowty, D. R.”（\pkg{gbt7714} 为“Dowty D R”）、书名用斜体、刊名与卷号之间不加逗号、最后两位作者之间用“\&”、同一作者连续出现时后续文献的作者写作“——”。
+\begin{table}[htbp]
+  \centering
+  \caption{英文论文参考文献的条目类型}\label{tab:english-bib}
+  \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{文献} & \textbf{条目与输出（\BibLaTeX{}）} \\
+    \midrule
+    论文集中的文章 & \verb|@incollection|，或有 \texttt{editor} 的 \verb|@inproceedings|：Labov, W. \& Waletzky, J. 1967. Title. In Helm, J. ed., \emph{Book} (pp. 12-44). Place: Publisher. \\
+    整本论文集 & \verb|@collection|，作者写在 \texttt{editor} 中：Davis, B. H. ed. 2005. \emph{Book}. Place: Publisher. \\
+    学位论文 & \verb|@phdthesis| 或 \verb|@thesis|：Chomsky, N. 1955. \emph{Title}. Diss. Place: University. \\
+    会议论文 & 没有 \texttt{editor} 的 \verb|@inproceedings|，\texttt{booktitle} 为会议名称，\texttt{venue} 为地点：Grice, H. P. 1967. Title. Conference. Place. \\
+    报纸 & \verb|@article| 加 \verb|entrysubtype = {newspaper}|（或 \verb|@newspaper|），日期写全：Lohr, S. ``Title.'' \emph{Newspaper} 3 Apr. 1998, late ed.: C1+. \\
+    网络文献 & \verb|@online|，\texttt{urldate} 为访问日期：Knuth, D. E. \emph{Title}. 28 Nov. 2026 <URL>. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+报纸与网络文献按（十四）的示例（MLA 格式），作者后不写年份，日期写在后面。示例中会议论文作者后的汉字姓名“(顾曰国)”模板不输出，需要时写在题名或 \texttt{note} 中。
+
+以下格式只有 \BibLaTeX{}（默认）排得出，\BibTeX{} 的 \pkg{gbt7714} 没有相应的设置，仍按 GB/T 7714：
+\begin{itemize}
+  \item 中英文混排。\pkg{gbt7714} 按语种分集，中文文献在前；同一作者同一年的中英文文献也是中文的在前并先编字母（如“1980a”），\BibLaTeX{} 则按题名排序。
+  \item 姓名写作“Dowty, D. R.”“Lai, Y.-H.”；\pkg{gbt7714} 为“Dowty D R”“Lai Y-H”。
+  \item 书名用斜体，刊名与卷号之间不加逗号，最后两位作者之间用“\&”，同一作者连续出现时后续文献的作者写作“——”。
+  \item \cref{tab:english-bib}中的格式：\pkg{gbt7714} 把论文集中的文章与会议论文写作“//”，编者后不加“ed.”，学位论文不加“Diss.”，报纸与网络文献仍按 GB/T 7714 著录日期。
+\end{itemize}
 
 规范同时允许“参照符合本专业研究领域的学术体例规范”。需要顺序编码制时设置 \verb|bibstyle=numeric|，参考文献与中文论文相同，只是标题为“Bibliography”；需要其他体例时，可在 \verb|tongjithesis.cfg| 中用 \BibLaTeX{} 的 \cs{DeclareFieldFormat} 等命令调整格式。
 

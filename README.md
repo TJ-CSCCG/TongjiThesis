@@ -217,7 +217,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 按授课语言用英文撰写的论文（如外语授课专业），以及参加国境外合作双学位项目、在国外完成论文的中国学生，可以用英文撰写；中文授课专业的国际学生须用中文撰写（撰写规范（一））。设置 `language=english`，模板按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版：西文用 Times New Roman，目录、各级标题、摘要、图表题注与交叉引用为英文格式，参考文献以“Bibliography”为题、按著者-出版年制中英文混排；封面、信息说明页与中文摘要仍为中文。
 
-`main-en.tex` 是一篇完整的英文论文示例（正文在 `chapters/en/`，参考文献在 `bib/note-en.bib`），构建：`make english` / `.\make.bat english`；在 Overleaf 中，在菜单的“主文档”中选择 `main-en.tex`。示例同时演示了大段引文环境 `tjquote` 与双学位论文须附的中文综述环境 `tjsummary`。需要顺序编码制的参考文献时设置 `bibstyle=numeric`。详见编译后的模板使用指南（第 1 章“英文论文”）。
+`main-en.tex` 是一篇完整的英文论文示例（正文在 `chapters/en/`，参考文献在 `bib/note-en.bib`），构建：`make english` / `.\make.bat english`；在 Overleaf 中，在菜单的“主文档”中选择 `main-en.tex`。示例同时演示了大段引文环境 `tjquote` 与双学位论文须附的中文综述环境 `tjsummary`。需要顺序编码制的参考文献时设置 `bibstyle=numeric`。任务书等 3 份表格与书脊仍为中文；与 `degree=master|doctor` 同用时保留研究生学位论文的版式，只把名称换成英文。详见编译后的模板使用指南（第 1 章“英文论文”）。
 
 ### 字体选择
 

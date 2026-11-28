@@ -34,8 +34,8 @@
 
 修改类文件的选项、`\tjsetup` 的键或提示信息时，同时增加或更新对应的测试：
 
-- `l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`；
-- 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`）。
+- `l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个；`testfiles/crossref/` 中要编译两遍的测试用 `l3build check -c config-crossref <测试名>`），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`（`testfiles/crossref/` 的在 `build/test-config-crossref/`）；
+- 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`；`testfiles/crossref/` 中的测试用 `l3build save -c config-crossref <测试名>`）。
 
 测试使用 TeX Live 2026 与 `.github/tl-packages.txt` 中的宏包（含 `l3build`）；本机没有完整的 TeX Live 时，可在 Pull Request 的 CI 中查看结果。
 
