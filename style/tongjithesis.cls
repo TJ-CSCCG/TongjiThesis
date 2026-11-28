@@ -1737,10 +1737,15 @@
     school, major, student-id, author, title, subtitle, title-en, subtitle-en,
     advisor, date, abstract-title, abstract-subtitle, abstract-title-en,
     abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words,
-    info-materials, start-date, end-date, midterm-decision, degree-type
+    info-materials, start-date, end-date, midterm-decision, degree-type,
+    school-en, author-en, advisor-en, co-advisor, co-advisor-en, category,
+    category-en, discipline, discipline-en, subdiscipline, subdiscipline-en,
+    research-direction, research-direction-en, joint-unit, joint-unit-en,
+    funding, secret-level, secret-years
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
 \clist_const:Nn \c__tongjithesis_degree_type_clist { academic, professional, equivalent }
+\clist_const:Nn \c__tongjithesis_secret_level_clist { none, secret, confidential }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
 \tl_new:N \l__tongjithesis_setup_tl
@@ -1905,6 +1910,24 @@
           \tongjitaskbookendyear \tongjitaskbookendmonth \tongjitaskbookendday
         \bool_gset_true:N \g__tongjithesis_period_bool
       } ,
+    % 研究生学位论文的中英文封面（degree=master|doctor；本科不读取这些键）
+    school-en            .tl_gset:N = \tongjischooleng ,
+    author-en            .tl_gset:N = \tongjiauthoreng ,
+    advisor-en           .tl_gset:N = \tongjithesisadvisoreng ,
+    co-advisor           .tl_gset:N = \tongjicoadvisor ,
+    co-advisor-en        .tl_gset:N = \tongjicoadvisoreng ,
+    category             .tl_gset:N = \tongjicategory ,
+    category-en          .tl_gset:N = \tongjicategoryeng ,
+    discipline           .tl_gset:N = \tongjidiscipline ,
+    discipline-en        .tl_gset:N = \tongjidisciplineeng ,
+    subdiscipline        .tl_gset:N = \tongjisubdiscipline ,
+    subdiscipline-en     .tl_gset:N = \tongjisubdisciplineeng ,
+    research-direction   .tl_gset:N = \tongjiresearchdirection ,
+    research-direction-en .tl_gset:N = \tongjiresearchdirectioneng ,
+    joint-unit           .tl_gset:N = \tongjijointunit ,
+    joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
+    funding              .tl_gset:N = \tongjifunding ,
+    secret-years         .tl_gset:N = \tongjisecretyears ,
     unknown              .code:n    = \__tongjithesis_setup_unknown: ,
   }
 % 成果类型：thesis（毕业论文）、design（毕业设计）、engineering（工程设计类毕业设计，
@@ -1923,6 +1946,14 @@
 % （同等学力），决定封面学位类型一行与学科栏目的名称。
 \__tongjithesis_setup_choice:nNn { degree-type } \c__tongjithesis_degree_type_clist
   { \tl_gset_eq:NN \tongjidegreetype \l_keys_choice_tl }
+% 密级（研究生涉密学位论文）：none（默认，不标注）、secret（秘密）或 confidential（机密），
+% 与 secret-years 一起标在封面左上角，如“秘密★2年”。
+\__tongjithesis_setup_choice:nNn { secret-level } \c__tongjithesis_secret_level_clist
+  {
+    \str_if_eq:VnTF \l_keys_choice_tl { none }
+      { \tl_gclear:N \tongjisecretlevel }
+      { \tl_gset_eq:NN \tongjisecretlevel \l_keys_choice_tl }
+  }
 % 未设置的字段为空。
 \clist_map_inline:nn
   {
@@ -1930,7 +1961,7 @@
     \tongjithesisday, \tongjiinfotype, \tongjiinfowordcount, \tongjiinfothesiswords,
     \tongjitaskbookstartyear, \tongjitaskbookstartmonth, \tongjitaskbookstartday,
     \tongjitaskbookendyear, \tongjitaskbookendmonth, \tongjitaskbookendday,
-    \tongjitaskbookweeks, \tongjimidtermdecision
+    \tongjitaskbookweeks, \tongjimidtermdecision, \tongjisecretlevel
   }
   { \tl_if_exist:NF #1 { \tl_new:N #1 } }
 \tl_new:N \tongjidegreetype

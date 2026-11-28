@@ -187,6 +187,39 @@
 % ------------------------------------------
 % 字体
 % ------------------------------------------
+\ExplSyntaxOn
+\msg_new:nnn { tongjithesis } { graduate-lishu }
+  {
+    The~LiSu~font~(simli.ttf)~was~not~found~for~fontset~=~\tongjithesis@fontset,~
+    so~the~degree~lines~of~the~graduate~cover~use~Kai,~not~bold,~instead.
+  }
+% 封面的“硕士学位论文”与“（学术学位）”用隶书加粗（示例）；windows 与 founder 字体集的隶书
+% 模拟加粗。字体集没有隶书（fandol、texlive、adobe、mac，或 Windows 未装补充字体）时改用
+% 楷体，楷体没有粗体，故不加粗，并警告一次。\tj@grad@lishu 选字体与粗细。
+% 族是否存在：XeTeX 由 xeCJK、LuaTeX 由 ctex 的 luatexja 接口判断（后者不是公开接口，
+% 不存在时视为没有隶书）。
+\bool_new:N \g__tongjithesis_lishu_bool
+\cs_if_exist:NT \lishu
+  {
+    \group_begin:
+      \sys_if_engine_xetex:TF
+        { \xeCJK_family_if_exist:nT { zhli } { \bool_gset_true:N \g__tongjithesis_lishu_bool } }
+        {
+          \cs_if_exist:NT \ctex_ltj_family_if_exist:nNT
+            {
+              \ctex_ltj_family_if_exist:nNT { zhli } \l_tmpa_tl
+                { \bool_gset_true:N \g__tongjithesis_lishu_bool }
+            }
+        }
+    \group_end:
+  }
+\bool_if:NTF \g__tongjithesis_lishu_bool
+  { \cs_new_protected:Npn \tj@grad@lishu { \lishu \bfseries } }
+  {
+    \cs_new_protected:Npn \tj@grad@lishu { \kaishu }
+    \msg_warning:nn { tongjithesis } { graduate-lishu }
+  }
+\ExplSyntaxOff
 % 英文封面题名与英文摘要标题用 Arial（指南 4.2、4.4）；系统没有时用 TeX Live 自带、度量与之
 % 相近的 TeX Gyre Heros（按文件名加载，各平台都能找到，同 times=true 的回退）。
 \IfFontExistsTF{Arial}
@@ -218,7 +251,172 @@
         { equivalent }   { （同等学力） }
       }
   }
+% 密级与保密期限，如“秘密★2年”（《同济大学涉密研究生与涉密学位论文管理规定》第十五条）。
+\cs_new:Npn \tj@grad@secrettext
+  {
+    \str_if_eq:VnTF \tongjisecretlevel { confidential } { 机密 } { 秘密 }
+    \ensuremath { \bigstar } \tongjisecretyears 年
+  }
 \ExplSyntaxOff
+% 英文封面的学位名称：学术学位与同等学力取学科门类（Master of Engineering），专业学位取专业
+% 学位类别（Master of Finance）。
+\newcommand{\tj@grad@degreeeng}{%
+  \iftongjithesis@doctor Doctor\else Master\fi\space of
+  \tj@grad@ifprofessional{\tongjidisciplineeng}{\tongjicategoryeng}}
+\newcommand{\tj@grad@monthname}[1]{%
+  \ifcase\numexpr#1\relax\or January\or February\or March\or April\or May\or June\or July%
+  \or August\or September\or October\or November\or December\fi}
+% 封面日期：中文为“二〇二六年五月”（指南 4.2：汉字，不用阿拉伯数字），英文为“May 2026”。
+\newcommand{\tj@grad@datecn}{%
+  \ifx\tongjithesisyear\empty\else
+    \zhdigits{\tongjithesisyear}年\ifx\tongjithesismonth\empty\else\zhnumber{\tongjithesismonth}月\fi
+  \fi}
+\newcommand{\tj@grad@dateen}{%
+  \ifx\tongjithesismonth\empty\else\tj@grad@monthname{\tongjithesismonth}\space\fi
+  \tongjithesisyear}
+
+% ------------------------------------------
+% 中英文封面
+% ------------------------------------------
+% 指南 2.1、2.2、4.2 与示例的封面版式：
+%   中文封面：（涉密论文左上角标密级）校标高 2.6cm；“硕士学位论文”隶书二号加粗；
+%     “（学术学位）”隶书三号加粗；论文题目黑体二号加粗，可分两行，有资助项目时在下一行用
+%     宋体三号注明；各栏目仿宋三号，缩进 4.5 字；日期宋体三号，用汉字；均单倍行距、居中。
+%   英文封面：校标；“A thesis submitted to …”三行 Times New Roman 四号；题目 Arial 小二号加粗；
+%     各栏目 Times New Roman 三号，缩进 4.5 字；日期 Times New Roman 三号。
+% 副导师（学术学位）或行业导师（专业学位）与联合培养单位非必填，未设置时不列出。
+%
+% \tj@grad@coverline{<格式>}{<文字>}：封面上居中的一行；\tj@grad@field{<栏目>}{<内容>}：封面上
+% 的一个栏目。l3build 测试改写这两个命令来记录封面内容（testfiles/support/tjtest.tex）。
+\newcommand{\tj@grad@coverline}[2]{{#1#2\par}}
+\newlength{\tj@grad@labelwidth}
+\newcommand{\tj@grad@field}[2]{%
+  \raggedright\hyphenpenalty\@M\exhyphenpenalty\@M
+  \settowidth{\tj@grad@labelwidth}{#1}%
+  \hangindent=\dimexpr4.5em+\tj@grad@labelwidth\relax
+  \hangafter=\@ne
+  \noindent\hspace*{4.5em}#1#2\par}
+% 校标：校名“同济大学”与“TONGJI UNIVERSITY”，高 2.6cm。示例的校标含校徽，为 2.6cm×10cm；
+% 模板不附带校徽，宽度相应较窄。
+\newcommand{\tj@grad@logo}{%
+  \resizebox*{!}{2.6cm}{%
+    \begin{tabular}{@{}c@{}}
+      \includegraphics[width=10cm]{figures/tongji.pdf}\\[2mm]
+      \resizebox{10cm}{!}{\rmfamily\MakeUppercase{\tongjiuniversityeng}}
+    \end{tabular}}}
+% \tj@grad@ifset<中文><英文>{<栏目>}：副导师或行业导师、联合培养单位，中文或英文设置了任何
+% 一个时列出该栏目。
+\newcommand{\tj@grad@ifset}[3]{%
+  \ifboolexpr{test {\ifdefempty{#1}} and test {\ifdefempty{#2}}}{}{#3}}
+
+\newcommand{\tj@grad@cncover}{%
+  \begin{titlepage}
+    \tj@grad@single
+    \ifx\tongjisecretlevel\empty\else
+      \vbox to\z@{\tj@grad@coverline{\noindent\heiti\zihao{3}}{\tj@grad@secrettext}\vss}%
+    \fi
+    \begin{center}
+      \tj@grad@logo\par
+      \vspace{0.5\baselineskip}%
+      \tj@grad@coverline{\tj@grad@lishu\zihao{2}}{\tj@grad@degreetitle}%
+      \tj@grad@coverline{\tj@grad@lishu\zihao{3}}{\tj@grad@degreetype}%
+      \vspace{1.5cm}%
+      \tj@grad@coverline{\heiti\bfseries\zihao{2}}{\tongjithesistitle}%
+      \ifx\tongjithesissubtitle\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\heiti\bfseries\zihao{3}}{——\tongjithesissubtitle}%
+      \fi
+      \ifx\tongjifunding\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\songti\zihao{3}}{\tongjifunding}%
+      \fi
+    \end{center}
+    \vfill
+    {\fangsong\zihao{3}\tj@grad@single
+      \tj@grad@field{姓\hspace{2em}名：}{\tongjiauthor}%
+      \tj@grad@field{学\hspace{2em}号：}{\tongjiauthornumber}%
+      \tj@grad@field{学\hspace{2em}院：}{\tongjischool}%
+      \tj@grad@field{学科门类：}{\tongjicategory}%
+      \tj@grad@ifprofessional
+        {\tj@grad@field{专业学位类别：}{\tongjidiscipline}%
+         \tj@grad@field{专业领域：}{\tongjisubdiscipline}}%
+        {\tj@grad@field{一级学科：}{\tongjidiscipline}%
+         \tj@grad@field{二级学科：}{\tongjisubdiscipline}}%
+      \tj@grad@field{研究方向：}{\tongjiresearchdirection}%
+      \tj@grad@field{指导教师：}{\tongjithesisadvisor}%
+      \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
+        {\tj@grad@ifprofessional
+          {\tj@grad@field{行业导师：}{\tongjicoadvisor}}%
+          {\tj@grad@field{副\hspace{0.5em}导\hspace{0.5em}师：}{\tongjicoadvisor}}}%
+      \tj@grad@ifset\tongjijointunit\tongjijointuniteng
+        {\tj@grad@field{联合培养单位：}{\tongjijointunit}}%
+    \par}
+    \vspace{1.5cm}%
+    \begin{center}
+      \tj@grad@coverline{\songti\zihao{3}}{\tj@grad@datecn}%
+    \end{center}
+    \vspace*{\fill}
+  \end{titlepage}}
+
+\newcommand{\tj@grad@encover}{%
+  \begin{titlepage}
+    \tj@grad@single
+    \begin{center}
+      \tj@grad@logo\par
+      \vspace{0.5\baselineskip}%
+      {\zihao{4}\linespread{1.5}\selectfont
+        \tj@grad@coverline{}{A \iftongjithesis@doctor dissertation\else thesis\fi\space submitted to}%
+        \tj@grad@coverline{}{\tongjiuniversityeng\space in partial fulfillment of the requirements for}%
+        \tj@grad@coverline{}{the degree of \tj@grad@degreeeng}%
+      \par}
+      \vspace{1.5cm}%
+      \tj@grad@coverline{\tj@grad@sffamily\bfseries\zihao{-2}}{\tongjithesistitleeng}%
+      \ifx\tongjithesissubtitleeng\empty\else
+        \vspace{0.3\baselineskip}%
+        \tj@grad@coverline{\tj@grad@sffamily\bfseries\zihao{3}}{---\tongjithesissubtitleeng}%
+      \fi
+    \end{center}
+    \vfill
+    {\zihao{3}\tj@grad@single
+      \tj@grad@field{Candidate: }{\tongjiauthoreng}%
+      \tj@grad@field{Student Number: }{\tongjiauthornumber}%
+      \tj@grad@field{School: }{\tongjischooleng}%
+      \tj@grad@field{Categories: }{\tongjicategoryeng}%
+      \tj@grad@ifprofessional
+        {\tj@grad@field{Degree: }{\tongjidisciplineeng}%
+         \tj@grad@field{Degree's Field: }{\tongjisubdisciplineeng}}%
+        {\tj@grad@field{First-level Discipline: }{\tongjidisciplineeng}%
+         \tj@grad@field{Second-level Discipline: }{\tongjisubdisciplineeng}}%
+      \tj@grad@field{Research Fields: }{\tongjiresearchdirectioneng}%
+      \tj@grad@field{Supervisor: }{\tongjithesisadvisoreng}%
+      \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
+        {\tj@grad@field{Associate Supervisor: }{\tongjicoadvisoreng}}%
+      \tj@grad@ifset\tongjijointunit\tongjijointuniteng
+        {\tj@grad@field{Joint Training Institution: }{\tongjijointuniteng}}%
+    \par}
+    \vspace{1.5cm}%
+    \begin{center}
+      \tj@grad@coverline{\zihao{3}}{\tj@grad@dateen}%
+    \end{center}
+    \vspace*{\fill}
+  \end{titlepage}}
+
+% \MakeCover：中文封面与英文封面。指南 4.8：论文自中文摘要起双面印刷，之前部分单面印刷，
+% 故 twoside 时每张封面后留一个空白页，中文摘要从新的一张纸开始。
+\renewcommand{\MakeCover}{%
+  \ifx\tongjisecretlevel\empty\else\ifx\tongjisecretyears\empty
+    \ClassWarning{tongjithesis}{secret-level is set but secret-years is empty;\MessageBreak
+      the cover names the secrecy level without its period}%
+  \fi\fi
+  \tj@grad@cncover
+  \cleardoublepage
+  \tj@grad@encover
+  \cleardoublepage}
+
+% 研究生论文没有本科的信息说明页。
+\renewcommand{\MakeInfoPage}{%
+  \ClassWarning{tongjithesis}{\string\MakeInfoPage\space is the undergraduate information\MessageBreak
+    page; a degree=\tongjithesis@degree\space thesis has none, so it is skipped}}
 
 % ------------------------------------------
 % 摘要

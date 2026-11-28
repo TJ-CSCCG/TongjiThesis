@@ -11,7 +11,8 @@
   {SimHei}{simhei.ttf}
   {KaiTi}{simkai.ttf}
   {FangSong}{simfang.ttf}
-\tj@cjkfamily{zhli}{LiSu}{simli.ttf}
+% 隶书没有粗体，与宋体、黑体一样模拟加粗（研究生学位论文封面的“硕士学位论文”为隶书加粗）。
+\tj@cjkfamily{zhli}{LiSu}{simli.ttf}[AutoFakeBold=\tj@fakebold][AutoFakeBold=\tj@fakebold]
 \tj@cjkfamily{zhyou}{YouYuan}{simyou.ttf}
 \tj@cjkfamily{zhyahei}{Microsoft YaHei}{msyh.ttc}[BoldFont=* Bold][BoldFont=msyhbd.ttc]
 
