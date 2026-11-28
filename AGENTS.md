@@ -102,7 +102,7 @@ Each target checks only for the tool it runs: the build, `pvc` and clean targets
 
 **Formatting constants cite the spec, not just a value.** `tongjithesis.cls` § Formatting Constants keeps derivation comments for values pulled from the official Tongji spec (e.g. `\tjinfoabstractspread`'s `18÷(12×1.2)=5/4`). When touching spacing/size constants, keep or update the derivation comment — it *is* the citation.
 
-**`.editorconfig` conventions**: 2-space indent in `.cls`/`.sty`/`.tex`/`.cfg`; LF, UTF-8, trimmed trailing whitespace everywhere except `.bat` files (CRLF); tabs in `Makefile`.
+**`.editorconfig` conventions**: 2-space indent in `.cls`/`.sty`/`.tex`/`.cfg`; LF, UTF-8, trimmed trailing whitespace everywhere except `.bat` files (CRLF) and the l3build baselines `testfiles/*.tlg` (kept exactly as the log has them); tabs in `Makefile`.
 
 **Quotation marks in Chinese prose use curly `“”`/`‘’` (U+201C/U+201D, U+2018/U+2019), always properly paired — never straight ASCII `"`/`'` and never the corner-bracket style `「」`/`『』`.** This applies to Chinese text in `.tex`/`.cls` comments and body content, and in Chinese `.md` prose. Exceptions: literal string-delimiter quotes inside code demos (`lstlisting`/`minted`/`verbatim`/`\verb|...|` — e.g. `print("Hello")` in `chapters/03_float.tex`) must stay as-is, since they're actual Python/C syntax, not Chinese punctuation; and a bare `'` inside math mode (`$f'(x)$`) is the prime/derivative symbol, not a quotation mark. When adding or editing Chinese text, grep for stray straight or corner-bracket quotes near CJK characters before committing.
 
