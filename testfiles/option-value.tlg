@@ -12,5 +12,9 @@ For immediate help type H <return>.
  ...                                              
 l. ...\ProcessKeyOptions [ tongjithesis / option ]
 Change 'doctype = thesys' in \documentclass[...]{tongjithesis} to one of the values above.
-Class tongjithesis Info: TongjiThesis v...: fontset=fandol, doctype=thesis, degree=bachelor, field=science, blind=false, biblatex=true, minted=false, algo=algpseudocode, times=false, fullwidthstop=circle on input line ....
+! Class tongjithesis Error: Unknown value 'nosuch' for class option 'fontset'. Valid values: auto, windows, founder, adobe, mac, fandol, texlive. A font set of your own needs the file tongji-cjk-font-nosuch.def in the folder of tongjithesis.cls.
+For immediate help type H <return>.
+ ...                                              
+l. ...\ProcessKeyOptions [ tongjithesis / option ]
+Change 'fontset = nosuch' in \documentclass[...]{tongjithesis} to one of the values above, or add tongji-cjk-font-nosuch.def.
 )

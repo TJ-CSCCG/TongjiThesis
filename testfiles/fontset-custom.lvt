@@ -1,0 +1,7 @@
+% A fontset that is not one of the named sets loads its
+% tongji-cjk-font-<name>.def when that file exists, as v1.6.0 did.
+\input{tjtest}
+\documentclass[fontset=tjtest]{tongjithesis}
+\START
+\TYPE{custom font set: \ifdefined\tjtestfontsetloaded loaded\else not loaded\fi}
+\END

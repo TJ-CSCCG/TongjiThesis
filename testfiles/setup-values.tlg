@@ -2,12 +2,40 @@ This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 date: 2027 6 1
 today: true
+leap day: 2028 2 29
 ! Class tongjithesis Error: \tjsetup key 'date' needs a date written as YYYY-MM-DD, such as date = ....-..-..; got '2027/6/1'.
 For immediate help type H <return>.
  ...                                              
 l. ...\tjsetup{date = 2027/6/1}
 Write the year, month and day as numbers joined by hyphens. For the current date write date = \the\year-\the\month-\the\day.
+! Class tongjithesis Error: \tjsetup key 'date' got '2027-2-29', which is not a calendar date.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{date = 2027-2-29}
+The year starts at 1, the month runs from 1 to 12 and the day stays within the month (February has 29 days only in a leap year).
+! Class tongjithesis Error: \tjsetup key 'date' got '2100-2-29', which is not a calendar date.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{date = 2100-2-29}
+The year starts at 1, the month runs from 1 to 12 and the day stays within the month (February has 29 days only in a leap year).
+! Class tongjithesis Error: \tjsetup key 'date' got '2027-4-31', which is not a calendar date.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{date = 2027-4-31}
+The year starts at 1, the month runs from 1 to 12 and the day stays within the month (February has 29 days only in a leap year).
+! Class tongjithesis Error: \tjsetup key 'date' got '0000-1-1', which is not a calendar date.
+For immediate help type H <return>.
+ ...                                              
+l. ...\tjsetup{date = 0000-1-1}
+The year starts at 1, the month runs from 1 to 12 and the day stays within the month (February has 29 days only in a leap year).
 task book weeks: 44
+! Class tongjithesis Error: The task book's end-date is before its start-date.
+See the tongjithesis class documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ......art-date = 2027-6-30, end-date = 2026-9-1}
+Swap the values of start-date and end-date in \tjsetup.
+task book weeks, swapped: 0
 ! Class tongjithesis Error: Unknown value 'desgin' for \tjsetup key 'info-type'. Valid values: thesis, design, engineering.
 For immediate help type H <return>.
  ...                                              

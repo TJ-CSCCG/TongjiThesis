@@ -1,6 +1,7 @@
 % A date key takes YYYY-MM-DD (leading zeros dropped, \the\year-style values
-% expanded) and errors on anything else; a key with fixed values errors on an
-% unknown value and lists the valid ones.
+% expanded) and errors on anything else or on a day the calendar lacks; the
+% task book's weeks follow its dates and are 0 when they are swapped; a key
+% with fixed values errors on an unknown value and lists the valid ones.
 \input{tjtest}
 \documentclass[fontset=fandol]{tongjithesis}
 \START
@@ -9,8 +10,16 @@
 \tjsetup{date = \the\year-\the\month-\the\day}
 \TYPE{today: \ifnum\tongjithesisyear=\year \ifnum\tongjithesismonth=\month
   \ifnum\tongjithesisday=\day true\else false\fi\else false\fi\else false\fi}
+\tjsetup{date = 2028-02-29}
+\TYPE{leap day: \tongjithesisyear\space\tongjithesismonth\space\tongjithesisday}
 \tjsetup{date = 2027/6/1}
+\tjsetup{date = 2027-2-29}
+\tjsetup{date = 2100-2-29}
+\tjsetup{date = 2027-4-31}
+\tjsetup{date = 0000-1-1}
 \tjsetup{start-date = 2026-09-01, end-date = 2027-06-30}
 \TYPE{task book weeks: \tongjitaskbookweeks}
+\tjsetup{start-date = 2027-6-30, end-date = 2026-9-1}
+\TYPE{task book weeks, swapped: \tongjitaskbookweeks}
 \tjsetup{info-type = desgin}
 \END

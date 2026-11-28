@@ -1,6 +1,8 @@
 % A choice option given a value it does not have is an error that names the
 % option and lists its valid values; it no longer falls back with a warning.
+% A fontset without a tongji-cjk-font-<name>.def also says what a custom set
+% needs.
 \input{tjtest}
 \START
-\documentclass[field=sciense, doctype=thesys, fontset=fandol]{tongjithesis}
+\documentclass[field=sciense, doctype=thesys, fontset=nosuch]{tongjithesis}
 \END

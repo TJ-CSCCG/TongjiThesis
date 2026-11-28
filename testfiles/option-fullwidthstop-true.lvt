@@ -1,0 +1,7 @@
+% fullwidthstop=true, the boolean form of v1.3.1 and earlier, still means dot:
+% the full stop becomes active and prints the full-width point.
+\input{tjtest}
+\documentclass[fullwidthstop=true, fontset=fandol]{tongjithesis}
+\START
+\TYPE{full stop: \ifnum\catcode`\。=13 replaced\else kept\fi}
+\END
