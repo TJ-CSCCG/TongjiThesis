@@ -50,7 +50,29 @@
     Change~'#1~=~#2'~in~\iow_char:N \\documentclass[...]{tongjithesis}~
     to~one~of~the~values~above.
   }
+\msg_new:nnnn { tongjithesis } { fontset-value }
+  {
+    Unknown~value~'#1'~for~class~option~'fontset'.~Valid~values:~#2.~
+    A~font~set~of~your~own~needs~the~file~tongji-cjk-font-#1.def~
+    in~the~folder~of~tongjithesis.cls.
+  }
+  {
+    Change~'fontset~=~#1'~in~\iow_char:N \\documentclass[...]{tongjithesis}~
+    to~one~of~the~values~above,~or~add~tongji-cjk-font-#1.def.
+  }
+\msg_new:nnnn { tongjithesis } { fontset-missing }
+  { Missing~tongji-cjk-font-#1.def. }
+  { Copy~every~tongji-cjk-font-*.def~file~into~the~folder~that~holds~tongjithesis.cls. }
+\cs_generate_variant:Nn \msg_error:nnn { nne }
+\cs_generate_variant:Nn \msg_error:nnnn { nnne }
 \cs_generate_variant:Nn \msg_error:nnnnn { nnnne }
+% \tj@fontsetmissing：字体集的 .def 找不到时报错。一个自定义字体集缺少 .def 时，
+% fontset 选项已经报过错，此处不再重复。
+\cs_new_protected:Npn \tj@fontsetmissing
+  {
+    \clist_if_in:NVT \c__tongjithesis_fontset_clist \tongjithesis@fontset
+      { \msg_error:nne { tongjithesis } { fontset-missing } { \tongjithesis@fontset } }
+  }
 \msg_new:nnn { tongjithesis } { degree-reserved }
   { degree~=~#1~is~reserved~for~future~use.~Falling~back~to~bachelor~format. }
 
@@ -93,8 +115,21 @@
 
 % fontset：auto（默认）依次选择已安装的、形状最接近官方 Word 模板中易字体的
 % 字体集：windows、founder、fandol，最后是 texlive（TeX Live 自带的免费字体）；
-% 也可直接指定 windows、founder、adobe、mac、fandol、texlive。
+% 也可直接指定 windows、founder、adobe、mac、fandol、texlive。其他名称须有类文件
+% 能找到的 tongji-cjk-font-<名称>.def（自定义字体集），否则报错；报错后不改用 auto。
 \__tongjithesis_option_choice:nNn { fontset } \c__tongjithesis_fontset_clist { auto }
+\keys_define:nn { tongjithesis / option }
+  {
+    fontset / unknown .code:n =
+      {
+        \tl_set:Nn \tongjithesis@fontset {#1}
+        \file_if_exist:nF { tongji-cjk-font-#1.def }
+          {
+            \msg_error:nnne { tongjithesis } { fontset-value } {#1}
+              { \clist_use:Nn \c__tongjithesis_fontset_clist { ,~ } }
+          }
+      } ,
+  }
 % fontdir：字体文件所在的文件夹，以 / 结尾（默认 fonts/）。字体集的文件在其中时
 % 从这里加载（Overleaf 上传的字体、`make fonts`），否则按字体名从系统查找。
 \keys_define:nn { tongjithesis / option }
@@ -264,8 +299,7 @@
 }{}
 \IfFileExists{tongji-cjk-font-\tongjithesis@fontset.def}
   {\input{tongji-cjk-font-\tongjithesis@fontset.def}}
-  {\ClassError{tongjithesis}{Missing tongji-cjk-font-\tongjithesis@fontset.def}
-    {Copy every tongji-cjk-font-*.def file into the folder that holds tongjithesis.cls.}}
+  {\tj@fontsetmissing}
 % 版本与选项摘要：一行写入编译日志，报告问题时附上的日志据此说明所用的版本与选项。
 \ClassInfo{tongjithesis}{TongjiThesis \tj@version:
   fontset=\tongjithesis@fontset\iftj@fontsetauto\space(auto)\fi,
@@ -1669,8 +1703,7 @@
 
 \cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
 \cs_generate_variant:Nn \keys_if_exist:nnTF { nV }
-\cs_generate_variant:Nn \msg_error:nnn { nne }
-\cs_generate_variant:Nn \msg_error:nnnn { nnne, nnee }
+\cs_generate_variant:Nn \msg_error:nnnn { nnee }
 
 % \__tongjithesis_date_gset:nnNNN {<键>} {<值>} <年> <月> <日>：<值> 先展开
 % （以便写 \the\year-\the\month-\the\day；受保护的命令原样保留），再按 YYYY-MM-DD
