@@ -37,7 +37,7 @@
 
 \begin{itemize}
   \item \cs{tjsetup} 可以多次调用，也可以写在导言区，后设的值覆盖先设的值。
-  \item 值中有西文逗号或等号时用花括号括起，如 \verb|subtitle-en = {A guide to typesetting, writing and formatting}|。键与键之间可以空行，含多个段落的值须用花括号括起。
+  \item 值中有西文逗号或等号时用花括号括起，如 \texttt{title-en = \{Design, tests and results\}}。键与键之间可以空行，含多个段落的值须用花括号括起。
   \item 写错的键会报错并给出最接近的键，例如 \texttt{adviser} 提示 \texttt{advisor}；取值有限的键写错值时报错并列出可用的值。
   \item v1.7.0 之前的 \cs{school}、\cs{student}、\cs{thesistitle}、\cs{thesisdate}、\cs{infotype}、\cs{taskbookperiod} 等命令仍然有效，各在首次使用时给出警告，写明应改用的键。
 \end{itemize}
@@ -59,7 +59,7 @@
     \texttt{title-en}    & 英文题名，仅首词与专有名词首字母大写；用于英文摘要页 \\
     \texttt{subtitle-en} & 英文副题名 \\
     \texttt{advisor}     & 指导教师，如 \verb|{李共济\quad 教授}| \\
-    \texttt{date}        & 封面日期，写作 \texttt{YYYY-MM-DD}，如 \texttt{2027-06-01}；写作 \cs{the}\cs{year}\texttt{-}\cs{the}\cs{month}\texttt{-}\cs{the}\cs{day} 时为编译当天 \\
+    \texttt{date}        & 封面日期，写作 \texttt{YYYY-MM-DD}，如 \texttt{2027-06-01}。编译当天的日期写作 \cs{the}\cs{year}\texttt{-}\allowbreak\cs{the}\cs{month}\texttt{-}\allowbreak\cs{the}\cs{day} \\
     \midrule
     \multicolumn{2}{l}{\textsf{信息说明页}} \\
     \texttt{info-type}      & 成果类型：\texttt{thesis}（毕业论文）、\texttt{design}（毕业设计）或 \texttt{engineering}（工程设计类毕业设计，摘要页标题为“设计总说明”） \\
@@ -81,7 +81,7 @@
   \end{tabularx}
 \end{table}
 
-中英文摘要的正文与关键词写在 \verb|chapters/00_abstract.tex| 中：\cs{MakeAbstract}\verb|{正文}{关键词}| 与 \cs{MakeAbstractEng}\verb|{Text}{Keywords}|。若中英文摘要页需要与封面不同的题名或换行位置，设置 \texttt{abstract-title} 等 4 个键；不设置时，摘要页沿用 \texttt{title} 等，并去掉其中的换行。
+中英文摘要的正文与关键词在 \verb|chapters/00_abstract.tex| 中用 \cs{MakeAbstract}\verb|{正文}{关键词}| 与 \cs{MakeAbstractEng}\verb|{Text}{Keywords}| 填写。若中英文摘要页需要与封面不同的题名或换行位置，设置 \texttt{abstract-title} 等 4 个键；不设置时，摘要页沿用 \texttt{title} 等，并去掉其中的换行。
 
 \section{文档结构}
 
