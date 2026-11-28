@@ -29,11 +29,17 @@
 % 版心与装订线
 % ------------------------------------------
 % 指南 4.1：A4，上、下 2.54cm，左、右 3.17cm，装订线 0cm；页眉距页边 2.0cm，页脚距页边 1.5cm。
-% 页眉基线 ≈ 2.0cm + 五号宋体字身上部（0.86×10.5bp≈0.32cm）= 2.32cm，版心从 2.54cm 起，
-% 故 headsep = 0.22cm；页码基线距页面下边 ≈ 1.5cm + 字身下部（0.14×10.5bp≈0.05cm）= 1.55cm，
-% 版心末行基线距页面下边 2.54cm，故 footskip = 0.99cm。
+% Word 从距页边 2.0cm 处排页眉（宋体五号）与其下框线，框线低于 2.54cm 的上边距时，正文随之
+% 下移；正文首行（不含标题）另有“段前 0.7 行”（示例批注）。以下位置按示例在 Word 中的排版
+% 实测（距纸边）：页眉基线 24.3mm，页眉线 25.9mm，正文首行基线 35.5mm，章标题基线 41.6mm，
+% 页码基线 281.0mm（距下边 16.0mm）。故 headsep 为 −0.41mm（页眉线在版心顶下 0.5mm）、页眉
+% 文字与页眉线相距 1.49mm（见页眉）、\topskip 为 10.07mm、footskip 为 0.944cm；章标题的
+% beforeskip 见层次标题。封面不受 \topskip 影响（\tj@grad@covertopskip）。
 \geometry{top=2.54cm, bottom=2.54cm, left=3.17cm, right=3.17cm,
-  headheight=15bp, headsep=0.22cm, footskip=0.99cm}
+  headheight=15bp, headsep=-0.41mm, footskip=0.944cm}
+\newdimen\tj@grad@covertopskip
+\tj@grad@covertopskip=\topskip
+\setlength{\topskip}{10.07mm}
 % 研究生论文不画本科的装订线。
 \tjbindinglinefalse
 
@@ -51,7 +57,8 @@
   \fi}
 \fancypagestyle{tj@grad}{%
   \fancyhf{}%
-  \fancyhead[C]{\songti\zihao{5}\leftmark}%
+  % 页眉文字的基线在页眉线上方 1.49mm（示例实测，见版心）。
+  \fancyhead[C]{\songti\zihao{5}\tj@grad@single\leftmark\rule[-1.49mm]{\z@}{1.49mm}}%
   \fancyfoot[C]{\songti\zihao{5}\thepage}%
   \renewcommand{\headrulewidth}{0.5bp}%
   \renewcommand{\headrule}{\tj@grad@headrule}%
@@ -82,7 +89,9 @@
 % ------------------------------------------
 % 指南 3.2、4.6：各层次标题一律用阿拉伯数字连续编号；章标题居中，各节标题左顶格，序号与
 % 题名之间空一个字。均为单倍行距。
-%   章：“第1章 ×××”，黑体三号加粗，段前 24 磅、段后 18 磅
+%   章：“第1章 ×××”，黑体三号加粗，段前 24 磅、段后 18 磅。Word 的段前从页眉线下量起，
+%     单倍行距的三号黑体行把基线放在行顶下约 7mm，示例的章标题基线距纸边 41.6mm；本模板的
+%     章标题不受 \topskip 影响（fixskip），段前取 33.6bp，基线落在同一位置
 %   一级节：“1.3 ×××”，黑体小三号，段前 24 磅、段后 6 磅
 %   二级节：“1.3.1 ×××”，黑体四号，段前 12 磅、段后 6 磅
 %   三级节：“1.3.1.1 ×××”，黑体小四号，段前 12 磅、段后 6 磅
@@ -94,8 +103,9 @@
     name        = {第,章},
     number      = {\arabic{chapter}},
     aftername   = {\hspace{1em}},
-    beforeskip  = {24bp},
+    beforeskip  = {33.6bp},
     afterskip   = {18bp},
+    fixskip     = true,
     afterindent = true,
   },
   section = {
@@ -325,6 +335,7 @@
 \newcommand{\tj@grad@cncover}{%
   \begin{titlepage}
     \tj@grad@single
+    \topskip=\tj@grad@covertopskip
     \ifx\tongjisecretlevel\empty\else
       \vbox to\z@{\tj@grad@coverline{\noindent\heiti\zihao{3}}{\tj@grad@secrettext}\vss}%
     \fi
@@ -374,6 +385,7 @@
 \newcommand{\tj@grad@encover}{%
   \begin{titlepage}
     \tj@grad@single
+    \topskip=\tj@grad@covertopskip
     \begin{center}
       \tj@grad@logo\par
       \vspace{0.5\baselineskip}%
