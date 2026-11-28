@@ -223,6 +223,12 @@ jobs:
             engine: -lualatex
           - variant: english-bibtex
             pygments: false
+          # PDF/A-2b (pdfa=true) under both engines, validated with veraPDF.
+          - variant: pdfa
+            pygments: false
+          - variant: pdfa
+            pygments: false
+            engine: -lualatex
     runs-on: ubuntu-latest
     env:
       ENGINE: ${{ matrix.engine || '-xelatex' }}
@@ -296,6 +302,11 @@ jobs:
         run: |
           sed -i 's/fontset=auto/fontset=texlive/' main.tex
 
+      - name: Configure pdfa variant
+        if: matrix.variant == 'pdfa'
+        run: |
+          sed -i 's/pdfa=false/pdfa=true/' main.tex
+
       - name: Configure english-bibtex variant
         if: matrix.variant == 'english-bibtex'
         run: |
@@ -338,6 +349,9 @@ jobs:
           fi
           if [ "${{ matrix.variant }}" = "fonts-windows" ]; then
             test -s fonts/simsun.ttc || { echo "ERROR: make fonts did not download fonts/simsun.ttc"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "pdfa" ]; then
+            grep -q 'pdfa=true' main.tex || { echo "ERROR: pdfa=true not set"; exit 1; }
           fi
           if [ "${{ matrix.variant }}" = "english-bibtex" ]; then
             grep -q 'biblatex=false' main-en.tex || { echo "ERROR: biblatex=false not set in main-en.tex"; exit 1; }
@@ -384,6 +398,15 @@ jobs:
             echo "ERROR: the English thesis has a Chinese heading"; exit 1
           fi
           echo "The English thesis has English headings and a Chinese cover."
+
+      # veraPDF, the PDF/A reference validator, exits non-zero and lists the
+      # failed rules (clause and test number of ISO 19005-2) when the PDF is not
+      # PDF/A-2b.
+      - name: Validate PDF/A-2b with veraPDF
+        if: matrix.variant == 'pdfa'
+        run: |
+          docker run --rm -v "$PWD:/data" verapdf/cli:v1.30.4 --flavour 2b --format text --verbose /data/main.pdf | tee verapdf.txt
+          grep -q '^PASS /data/main.pdf 2b' verapdf.txt || { echo "ERROR: main.pdf is not PDF/A-2b"; exit 1; }
 
       - name: Check the chosen fontset
         if: matrix.variant == 'fonts-windows'
