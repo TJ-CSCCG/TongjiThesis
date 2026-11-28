@@ -33,7 +33,7 @@
 
 \section{填写论文信息}\label{sec:metadata}
 
-封面、信息说明页、摘要页与 3 份表格所需的信息都用 \cs{tjsetup}\verb|{键 = 值, ...}| 设置，写在 \verb|chapters/metadata.tex| 中（该文件附有带注释的示例，按示例替换字段值即可），例如 \verb|\tjsetup{school = 计算机科学与技术学院, author = 张同舟}|。\cref{tab:setup-keys}列出了全部的键，随后的 \cs{MakeCover}、\cs{MakeInfoPage} 与 \cs{MakeDocument} 据此生成对应页面。
+封面、信息说明页、摘要页与 3 份表格所需的信息都用 \cs{tjsetup}\verb|{键 = 值, ...}| 设置，写在 \verb|chapters/metadata.tex| 中（该文件附有带注释的示例，按示例替换字段值即可），例如 \verb|\tjsetup{school = 计算机科学与技术学院, major = 软件工程}|。\cref{tab:setup-keys}列出了全部的键，随后的 \cs{MakeCover}、\cs{MakeInfoPage} 与 \cs{MakeDocument} 据此生成对应页面。
 
 \begin{itemize}
   \item \cs{tjsetup} 可以多次调用，也可以写在导言区，后设的值覆盖先设的值。
@@ -58,7 +58,7 @@
     \texttt{subtitle}    & 中文副题名，没有时不设置 \\
     \texttt{title-en}    & 英文题名，仅首词与专有名词首字母大写；用于英文摘要页 \\
     \texttt{subtitle-en} & 英文副题名 \\
-    \texttt{advisor}     & 指导教师，如 \verb|{李共济\quad 教授}| \\
+    \texttt{advisor}     & 指导教师，如 \verb|{姓名\quad 教授}| \\
     \texttt{date}        & 封面日期，写作 \texttt{YYYY-MM-DD}，如 \texttt{2027-06-01}。编译当天的日期写作 \cs{the}\cs{year}\texttt{-}\allowbreak\cs{the}\cs{month}\texttt{-}\allowbreak\cs{the}\cs{day} \\
     \midrule
     \multicolumn{2}{l}{\textsf{信息说明页}} \\
