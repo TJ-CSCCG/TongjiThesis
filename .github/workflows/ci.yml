@@ -325,6 +325,11 @@ jobs:
         run: |
           sed -i 's/biblatex=true/biblatex=false/' main-en.tex
 
+      - name: Configure english-master variant
+        if: matrix.variant == 'english-master'
+        run: |
+          sed -i 's/degree=bachelor/degree=master/' main-en.tex
+
       # fontset=auto must choose the windows set from the files `make fonts` puts in fonts/.
       - name: Configure fonts-windows variant
         if: matrix.variant == 'fonts-windows'
@@ -423,24 +428,52 @@ jobs:
       # language=english: the headings, captions, references and citations are
       # English; the cover, the information page, the Chinese abstract and the
       # Chinese summary stay Chinese, and no Chinese heading is left elsewhere.
+      # With biblatex the bibliography also has the forms only biblatex can give
+      # (a dash for a repeated author, "&" before the last author), and the log
+      # has no failed patch of the bibliography style.
       - name: Check the English thesis
-        if: startsWith(matrix.variant, 'english')
+        if: matrix.variant == 'english' || matrix.variant == 'english-bibtex'
         run: |
           sudo apt-get install -y -qq poppler-utils >/dev/null
           pdftotext main-en.pdf main-en.txt
           # One line, so a phrase the PDF breaks across lines still matches.
           tr -s '[:space:]' ' ' < main-en.txt > main-en.flat.txt
           grep -q 'language=english' main-en.log || { echo "ERROR: the log does not record language=english"; exit 1; }
+          if grep -n 'Failed to patch' main-en.log; then echo "ERROR: a patch of the bibliography style failed"; exit 1; fi
           for s in 毕业设计（论文） 课题名称 学生姓名 信息说明页 关键词： 中文综述 \
                    Contents Bibliography Appendix Acknowledgements Abstract Keywords: \
                    'Figure 2.1' 'Table 2.1' 'Algorithm 2.1' 'Theorem 2.1' 'Chapter 2' \
                    'Section 1.1' 'Equation (2.1)' '(Dowty, 1986: 37)' '(Darwin, 1859: 490)'; do
             grep -qF "$s" main-en.flat.txt || { echo "ERROR: the English thesis does not contain '$s'"; exit 1; }
           done
+          if [ "${{ matrix.variant }}" = english ]; then
+            for s in '——. 1971.' ' & ' 'Diss.' ' ed. 2005.' 'In Helm, J. ed., ' '(pp. 12-44)' \
+                     'New York Times 3 Apr. 1998, late ed.: C1+.' '28 Nov. 2026 <https://'; do
+              grep -qF "$s" main-en.flat.txt || { echo "ERROR: the bibliography does not contain '$s'"; exit 1; }
+            done
+          fi
           if grep -nxE '[[:space:]]*(目[[:space:]]*录|参考文献|附[[:space:]]*录|谢[[:space:]]*辞)[[:space:]]*' main-en.txt; then
             echo "ERROR: the English thesis has a Chinese heading"; exit 1
           fi
           echo "The English thesis has English headings and a Chinese cover."
+
+      # An English master's thesis keeps the graduate format (covers, ABSTRACT,
+      # numbered references) and takes English names: "Chapter 1", "Appendix A".
+      - name: Check the English master's thesis
+        if: matrix.variant == 'english-master'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          pdftotext main-en.pdf main-en.txt
+          tr -s '[:space:]' ' ' < main-en.txt > main-en.flat.txt
+          grep -q 'degree=master' main-en.log || { echo "ERROR: the log does not record degree=master"; exit 1; }
+          for s in 硕士学位论文 学术学位 'A thesis submitted' 摘要 ABSTRACT 'Key Words' Contents \
+                   'Chapter 1 Introduction' 'Appendix A' 'Figure 2.1' Bibliography '[1]'; do
+            grep -qF "$s" main-en.flat.txt || { echo "ERROR: the English master's thesis does not contain '$s'"; exit 1; }
+          done
+          if grep -nE '第[[:space:]]*[0-9]+[[:space:]]*章|附录[[:space:]]*A' main-en.txt; then
+            echo "ERROR: the English master's thesis has a Chinese chapter or appendix name"; exit 1
+          fi
+          echo "The English master's thesis has the graduate format with English names."
 
       - name: Check the chosen fontset
         if: matrix.variant == 'fonts-windows'
@@ -597,7 +630,7 @@ jobs:
       - name: Show the differences on failure
         if: failure()
         run: |
-          for f in build/test/*.diff; do
+          for f in build/test*/*.diff; do
             [ -f "$f" ] || continue
             echo "::group::$f"
             cat "$f"
@@ -610,8 +643,8 @@ jobs:
         with:
           name: l3build-logs
           path: |
-            build/test/*.log
-            build/test/*.diff
+            build/test*/*.log
+            build/test*/*.diff
           retention-days: 30
 
   # The build entry points themselves (Makefile; make.bat on Windows), which the
