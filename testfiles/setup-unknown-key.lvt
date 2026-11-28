@@ -1,0 +1,11 @@
+% An unknown \tjsetup key is an error that names the nearest key, or lists the
+% valid keys when none is near; a class option given to \tjsetup is an error
+% that says to set it in \documentclass.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\START
+\tjsetup{adviser = Chen}
+\tjsetup{titel = Title}
+\tjsetup{supervisor = Chen}
+\tjsetup{field = humanities}
+\END

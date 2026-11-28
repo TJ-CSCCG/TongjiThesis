@@ -1,0 +1,37 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+Class tongjithesis Warning: \school is deprecated; use \tjsetup{school = ...} instead (on line ...).
+\school {土木工程学院} => [土木工程学院]
+Class tongjithesis Warning: \major is deprecated; use \tjsetup{major = ...} instead (on line ...).
+\major {机械工程} => [机械工程]
+Class tongjithesis Warning: \student is deprecated; use \tjsetup{student-id = ..., author = ...} instead (on line ...).
+\student {2050001}{王小明} => [2050001] [王小明]
+Class tongjithesis Warning: \thesistitle is deprecated; use \tjsetup{title = ..., subtitle = ...} instead (on line ...).
+\thesistitle {题名}{副题名} => [题名] [副题名]
+Class tongjithesis Warning: \thesistitleeng is deprecated; use \tjsetup{title-en = ..., subtitle-en = ...} instead (on line ...).
+\thesistitleeng {Title}{Subtitle} => [Title] [Subtitle]
+Class tongjithesis Warning: \abstracttitle is deprecated; use \tjsetup{abstract-title = ..., abstract-subtitle = ...} instead (on line ...).
+\abstracttitle {摘要题名}{摘要副题名} => [摘要题名] [摘要副题名]
+Class tongjithesis Warning: \abstracttitleeng is deprecated; use \tjsetup{abstract-title-en = ..., abstract-subtitle-en = ...} instead (on line ...).
+\abstracttitleeng {Abstract title}{Abstract subtitle} => [Abstract title] [Abstract subtitle]
+Class tongjithesis Warning: \thesisadvisor is deprecated; use \tjsetup{advisor = ...} instead (on line ...).
+\thesisadvisor {陈老师} => [陈老师]
+Class tongjithesis Warning: \thesisdate is deprecated; use \tjsetup{date = YYYY-MM-DD} instead (on line ...).
+\thesisdate {2026}{06}{01} => [2026] [06] [01]
+Class tongjithesis Warning: \infotype is deprecated; use \tjsetup{info-type = ...} instead (on line ...).
+\infotype {design} => [design]
+Class tongjithesis Warning: \infoabstract is deprecated; use \tjsetup{info-abstract = ...} instead (on line ...).
+\infoabstract {内容简述} => [内容简述]
+Class tongjithesis Warning: \infodrawings is deprecated; use \tjsetup{info-drawings = ...} instead (on line ...).
+\infodrawings {5} => [5]
+Class tongjithesis Warning: \infowordcount is deprecated; use \tjsetup{info-words = ...} instead (on line ...).
+\infowordcount {15000} => [15000]
+Class tongjithesis Warning: \infothesiswords is deprecated; use \tjsetup{info-words = ...} instead (on line ...).
+\infothesiswords {12345} => [12345]
+Class tongjithesis Warning: \infomaterials is deprecated; use \tjsetup{info-materials = ...} instead (on line ...).
+\infomaterials {\item 程序源代码} => [\item 程序源代码]
+Class tongjithesis Warning: \taskbookperiod is deprecated; use \tjsetup{start-date = YYYY-MM-DD, end-date = YYYY-MM-DD} instead (on line ...).
+\taskbookperiod {2026}{9}{1}{2027}{6}{30} => [2026] [9] [1] [2027] [6] [30] [44]
+Class tongjithesis Warning: \midtermdecision is deprecated; use \tjsetup{midterm-decision = ...} instead (on line ...).
+\midtermdecision {agree} => [agree]
+\school {机械与能源工程学院} => [机械与能源工程学院]

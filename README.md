@@ -164,6 +164,23 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 > [!NOTE]
 > 经管类属社科类。26 届为过渡期，可选 `field=science`（推荐）或 `field=humanities`；自 27 届起统一使用 `field=science`。
 
+选项的值写错时，编译报错并列出全部可用的值。
+
+#### 论文信息
+
+封面、信息说明页与 3 份表格所需的信息在 `chapters/metadata.tex` 中用 `\tjsetup` 设置：
+
+```latex
+\tjsetup{
+  school     = 计算机科学与技术学院,
+  student-id = 2654321,
+  author     = 张同舟,
+  date       = 2027-06-01,
+}
+```
+
+全部的键见编译后的模板使用指南（第 1 章“填写论文信息”）。v1.6.0 及之前的 `\school`、`\student`、`\thesistitle` 等命令仍然有效，编译时提示应改用的键。
+
 ### 任务书 / 开题报告 / 中期报告
 
 除正文 `main.tex` 外，模板还提供 3 份可独立编译的官方表格，与正文共用 `chapters/metadata.tex` 中的学院/专业/学生/课题信息（指导教师在 3 份表格中均为手写签字位，不预填）：
@@ -174,7 +191,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 | 开题报告 | `proposal.tex`  | `make proposal` / `.\make.bat proposal`  |
 | 中期报告 | `midterm.tex`   | `make midterm` / `.\make.bat midterm`    |
 
-一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\taskbookperiod{起始年}{起始月}{起始日}{截止年}{截止月}{截止日}` 自动换算，无需手动填写。详见编译后的模板使用指南。
+一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\tjsetup` 的 `start-date`、`end-date`（如 `start-date = 2026-09-01`）自动换算，无需手动填写。详见编译后的模板使用指南。
 
 ### 字体选择
 
@@ -201,7 +218,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 需要提交匿名论文（如学院组织的盲审）时，把 `blind=false` 改为 `blind=true` 重新编译，不必手工删改内容：
 
-- 封面保留各栏目，但学生姓名、学号、指导教师留空；
+- 封面保留各栏目，但学生姓名、学号、指导教师留空；任务书、开题报告、中期报告上的学生姓名与学号同样留空；
 - 不输出谢辞（`main.tex` 中的 `\tjblind{\input{chapters/ack}}{}`）；
 - PDF 文档属性中不写作者。
 

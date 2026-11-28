@@ -1,0 +1,25 @@
+% blind leaves the student's name, student ID and advisor blank on the cover,
+% the name and student ID blank on the forms, and the PDF without an author,
+% including one set in the preamble.
+\input{tjtest}
+\documentclass[blind, fontset=fandol]{tongjithesis}
+\hypersetup{pdfauthor = {Wang Xiaoming}}
+\tjsetup{student-id = 2050001, author = 王小明}
+\begin{document}
+\START
+\makeatletter
+\TYPEPDFSTRING{PDF author}{\@pdfauthor}
+\makeatother
+\tjsetup{
+  school  = 机械与能源工程学院,
+  major   = 机械工程,
+  title   = {封面题名},
+  advisor = 陈老师,
+  date    = 2027-06-01,
+}
+\TYPECOVER
+\TYPEFIELDS{\MakeProposal}
+\makeatletter
+\TYPEPDFSTRING{PDF author}{\@pdfauthor}
+\makeatother
+\END

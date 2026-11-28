@@ -1,0 +1,14 @@
+% Outside blind review, the author and title keys write the PDF's Author and
+% Title, the title with its cover line breaks as spaces, and the Creator names
+% the template and its version.
+\input{tjtest}
+\documentclass[fontset=fandol]{tongjithesis}
+\begin{document}
+\START
+\tjsetup{author = 王小明, title = {\TongjiThesis{}封面题名\\第二行\\[2pt]第三行}}
+\makeatletter
+\TYPEPDFSTRING{PDF author}{\@pdfauthor}
+\TYPEPDFSTRING{PDF title}{\@pdftitle}
+\TYPEPDFSTRING{PDF creator}{\@pdfcreator}
+\makeatother
+\END

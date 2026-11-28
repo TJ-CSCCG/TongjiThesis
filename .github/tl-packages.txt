@@ -1,7 +1,8 @@
-# TeX Live package names (not CTAN or .sty names) the thesis, the forms and the
-# CTAN example need. Read by .github/workflows/ci.yml and publish.yml through
-# zauguin/install-texlive's package_file, which fails the job when a package is
-# not in the repository; TJ-CSCCG/TongjiThesis-env's Dockerfile mirrors it.
+# TeX Live package names (not CTAN or .sty names) that the thesis, the forms,
+# the CTAN example and the l3build tests need. ci.yml, thesis.yml and
+# publish.yml install them through zauguin/install-texlive's package_file,
+# which fails the job when a package is not in the repository, and
+# TJ-CSCCG/TongjiThesis-env's Dockerfile reads this file from master.
 adjustbox
 algorithm2e
 algorithmicx
@@ -31,7 +32,7 @@ extarrows
 eso-pic
 fancyhdr
 fancyvrb
-fandol  # the default fontset; ctex no longer depends on it (#143)
+fandol  # fontset=fandol, auto's third choice; ctex no longer needs it (#143)
 float
 fontaxes
 framed
@@ -43,6 +44,7 @@ haranoaji
 hologo
 ifplatform
 ifoddpage
+l3build  # the regression tests in testfiles/ (l3build check)
 lastpage
 latexmk
 lineno

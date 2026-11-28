@@ -1,0 +1,4 @@
+% A custom font set: fontset=tjtest loads this file, which uses the Fandol fonts.
+\input{tongji-cjk-font-fandol.def}
+\def\tjtestfontsetloaded{}
+\endinput

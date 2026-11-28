@@ -1,10 +1,11 @@
 name: CI
 
 # Every check of the template: the compile matrix, option variants, the
-# writers' Thesis workflow (thesis and forms), the CTAN package and the build
-# entry points. Releases are made by release-please.yml (Release PR) and
-# published by publish.yml (Publish), which builds the release files; a release
-# tag is the master commit a push run here already tested.
+# writers' Thesis workflow (thesis and forms), the CTAN package, the build
+# entry points and the l3build regression tests of the class interface.
+# Releases are made by release-please.yml (Release PR) and published by
+# publish.yml (Publish), which builds the release files; a release tag is the
+# master commit a push run here already tested.
 #
 # Only TJ-CSCCG/TongjiThesis runs these checks: a writer's copy of the template
 # (or a contributor's fork) skips every job here and builds with thesis.yml,
@@ -78,6 +79,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      # release-please writes one version into package.json and every
+      # \Provides* line under style/ (release-please-config.json's
+      # extra-files). A line it misses would ship a class, cfg or .def that
+      # names another version, so every commit, release commits included,
+      # checks them here. No TeX needed.
+      - name: Check every version line matches package.json
+        run: |
+          expected="v$(jq -r .version package.json)"
+          status=0
+          for f in $(git ls-files style | grep -E '\.(cls|cfg|def)$'); do
+            ver=$(sed -nE 's/.*\\Provides(Class|File|Package)\{[^}]*\}\[(v[^] ]+).*/\2/p' "$f" | head -n 1)
+            if [ "$ver" != "$expected" ]; then
+              echo "::error file=$f::$f says '${ver:-no version}', package.json says '$expected'"
+              status=1
+            fi
+          done
+          [ "$status" -eq 0 ] && echo "Every version line under style/ says $expected."
+          exit "$status"
+
       - name: Find a passed tree this commit only versions
         id: proven
         env:
@@ -115,6 +135,17 @@ jobs:
         shell: pwsh
         run: |
           .\make.bat thesis ${{ matrix.compiler }}
+
+      # The PDF's Creator names the template and the version release-please
+      # wrote into package.json and every \Provides* line.
+      - name: Check the PDF names the template version
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          expected="TongjiThesis v$(jq -r .version package.json)"
+          creator=$(pdfinfo main.pdf | sed -n 's/^Creator: *//p')
+          if [ "$creator" != "$expected" ]; then echo "ERROR: the PDF's Creator is '$creator', not '$expected'"; exit 1; fi
+          echo "Creator: $creator"
 
       - name: Show log on failure (Unix)
         if: failure() && runner.os != 'Windows'
@@ -384,6 +415,48 @@ jobs:
           path: ctan/tongjithesis/example/example.pdf
           retention-days: 30
 
+  # Regression tests of the class interface (build.lua, testfiles/): option
+  # errors, \tjsetup keys, deprecated commands, blind and the log lines. Each
+  # test compiles a small document under XeTeX and LuaTeX and compares its log
+  # with the saved .tlg; a difference is printed below.
+  l3build:
+    needs: scope
+    if: needs.scope.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4
+        with:
+          texlive_version: 2026
+          package_file: .github/tl-packages.txt
+
+      - name: Run the regression tests
+        run: l3build check
+
+      - name: Show the differences on failure
+        if: failure()
+        run: |
+          for f in build/test/*.diff; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"
+            cat "$f"
+            echo "::endgroup::"
+          done
+
+      - name: Upload the test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: l3build-logs
+          path: |
+            build/test/*.log
+            build/test/*.diff
+          retention-days: 30
+
   # The build entry points themselves (Makefile; make.bat on Windows), which the
   # jobs above only run on the success path with every tool installed. Runs
   # scripts/test-make.sh twice: before TeX is installed (help works, each target
@@ -424,7 +497,7 @@ jobs:
   # Summary job to check all builds completed successfully
   test-summary:
     runs-on: ubuntu-latest
-    needs: [scope, build, build-variants, thesis, build-ctan, entry-points]
+    needs: [scope, build, build-variants, thesis, build-ctan, entry-points, l3build]
     if: always() && needs.scope.result != 'skipped'
     steps:
       - name: Check all builds succeeded
@@ -439,12 +512,14 @@ jobs:
           echo "Thesis workflow status: ${{ needs.thesis.result }}"
           echo "CTAN package status: ${{ needs.build-ctan.result }}"
           echo "Entry points status: ${{ needs.entry-points.result }}"
+          echo "Regression tests status: ${{ needs.l3build.result }}"
 
           if [[ "${{ needs.build.result }}" != "success" ||
                 "${{ needs.build-variants.result }}" != "success" ||
                 "${{ needs.thesis.result }}" != "success" ||
                 "${{ needs.build-ctan.result }}" != "success" ||
-                "${{ needs.entry-points.result }}" != "success" ]]; then
+                "${{ needs.entry-points.result }}" != "success" ||
+                "${{ needs.l3build.result }}" != "success" ]]; then
             echo "One or more builds failed"
             exit 1
           fi

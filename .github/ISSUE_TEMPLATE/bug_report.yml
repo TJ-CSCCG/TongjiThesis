@@ -59,12 +59,16 @@ body:
         - 其他（请在问题描述中说明）| Other (describe it below)
     validations:
       required: true
-  - type: input
+  - type: textarea
     id: version
     attributes:
       label: 模板版本 | Template version
-      description: "`main.log` 中以 `Document Class: tongjithesis` 开头的一行，或 `package.json` 中的 `version`。| The line starting `Document Class: tongjithesis` in `main.log`, or `version` in `package.json`."
-      placeholder: "Document Class: tongjithesis v1.6.0 Tongji University Thesis Class"
+      description: "`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行，写明版本与生效的选项（v1.6.0 及之前的版本：以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。| The lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which name the version and the options in effect (v1.6.0 and earlier: the line starting `Document Class: tongjithesis`), or `version` in `package.json`."
+      render: text
+      placeholder: |
+        Class tongjithesis Info: TongjiThesis vX.Y.Z: fontset=windows (auto),
+        (tongjithesis)           doctype=thesis, degree=bachelor, field=science,
+        ...
     validations:
       required: true
   - type: textarea

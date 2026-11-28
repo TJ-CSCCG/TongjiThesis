@@ -1,0 +1,7 @@
+% fullwidthstop=false, the boolean form of v1.3.1 and earlier, still means
+% circle: the full stop stays as written.
+\input{tjtest}
+\documentclass[fullwidthstop=false, fontset=fandol]{tongjithesis}
+\START
+\TYPE{full stop: \ifnum\catcode`\。=13 replaced\else kept\fi}
+\END

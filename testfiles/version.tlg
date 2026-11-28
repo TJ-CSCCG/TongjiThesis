@@ -1,0 +1,10 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(tongjithesis.cls
+Document Class: tongjithesis v... Tongji University Thesis Class
+Class tongjithesis Info: TongjiThesis v...: fontset=fandol,
+(tongjithesis)           doctype=proposal, degree=bachelor, field=humanities,
+(tongjithesis)           blind=false, biblatex=false, minted=false,
+(tongjithesis)           algo=algpseudocode, times=false,
+(tongjithesis)           fullwidthstop=circle
+)

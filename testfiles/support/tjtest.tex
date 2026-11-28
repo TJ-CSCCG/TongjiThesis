@@ -1,0 +1,135 @@
+% Shared preamble of the l3build tests in testfiles/: \input{tjtest} before
+% \documentclass.
+\input regression-test.tex\relax
+
+% The version summary the class logs while loading belongs to version.lvt alone;
+% every other test leaves it out, and version.lvt calls \SHOWSUMMARY.
+\ExplSyntaxOn
+\msg_redirect_name:nnn { tongjithesis } { summary } { none }
+\cs_new_protected:Npn \SHOWSUMMARY
+  { \msg_redirect_name:nnn { tongjithesis } { summary } { } }
+\ExplSyntaxOff
+
+% A test that calls \START before \documentclass records what tongjithesis.cls
+% itself writes to the log while it loads. Every class, package and file it
+% loads is omitted (\OMIT ... \TIMO) together with the code their hooks run, so
+% a new release of ctex, hyperref or any other package does not change the
+% baselines. The generic before and after hooks bracket the specific ones.
+\newcount\tjtestdepth
+\edef\tjtestclass{\detokenize{tongjithesis.cls}}
+\def\tjtestenter{%
+  \edef\tjtestfile{\detokenize\expandafter{\CurrentFile}}%
+  \ifx\tjtestfile\tjtestclass\else
+    \ifnum\tjtestdepth=0 \OMIT\fi
+    \global\advance\tjtestdepth 1
+  \fi}
+\def\tjtestleave{%
+  \edef\tjtestfile{\detokenize\expandafter{\CurrentFile}}%
+  \ifx\tjtestfile\tjtestclass\else
+    \ifnum\tjtestdepth>0
+      \global\advance\tjtestdepth -1
+      \ifnum\tjtestdepth=0 \TIMO\fi
+    \fi
+  \fi}
+\AddToHook{class/before}{\tjtestenter}
+\AddToHook{package/before}{\tjtestenter}
+\AddToHook{file/before}{\tjtestenter}
+\AddToHook{file/after}{\tjtestleave}
+\AddToHook{package/after}{\tjtestleave}
+\AddToHook{class/after}{\tjtestleave}
+
+% \TYPEFIELDS{<code>}: runs <code> (\MakeCover, \MakeProposal, ...) into a
+% discarded box and writes one line per underlined field it typesets with
+% \ulinecentered: "(blank)" when the field typesets nothing, otherwise its
+% text. A first, unrecorded run loads the fonts, so their loading messages stay
+% out of the baseline. \TYPECOVER is \TYPEFIELDS{\MakeCover}: title, subtitle,
+% school, major, student name, student ID, advisor, date.
+\newbox\tjtestbox
+\newcount\tjtestfield
+\makeatletter
+\ExplSyntaxOn
+\cs_new_protected:Npn \tjtestvalue #1
+  {
+    \group_begin:
+      \cs_set_eq:NN \tjfonttitle \prg_do_nothing:
+      \cs_set_eq:NN \heiti \use:n
+      \cs_set_eq:NN \tjblind \use_i:nn
+      \protected@edef \l_tmpa_tl {#1}
+      \regex_replace_all:nnN { \cB. \cE. } { } \l_tmpa_tl
+      \TYPE { field~\int_use:N \tjtestfield :~\l_tmpa_tl }
+    \group_end:
+  }
+
+% \TYPEPDFSTRING{<label>}{<PDF string>}: writes "<label>: [<text>]", the text
+% hyperref stored for the PDF (\@pdftitle, \@pdfauthor, ...) decoded from its
+% octal escapes and UTF-16, so the baseline does not depend on the encoding.
+\seq_new:N \l_tjtest_bytes_seq
+\tl_new:N \l_tjtest_text_tl
+\cs_generate_variant:Nn \regex_extract_all:nnN { nV }
+\cs_new:Npn \tjtest_byte:n #1
+  {
+    \int_compare:nNnTF { \str_count:n {#1} } = { 4 }
+      { \exp_args:Ne \int_from_oct:n { \str_range:nnn {#1} { 2 } { 4 } } }
+      {
+        \int_compare:nNnTF { \str_count:n {#1} } = { 2 }
+          { \exp_args:Ne \tjtest_charcode:n { \str_item:nn {#1} { 2 } } }
+          { \tjtest_charcode:n {#1} }
+      }
+  }
+\cs_new:Npn \tjtest_charcode:n #1 { \int_eval:n { `#1 } }
+\cs_new_protected:Npn \tjtest_utf_sixteen:
+  {
+    \int_compare:nNnT { \seq_count:N \l_tjtest_bytes_seq } > { 1 }
+      {
+        \seq_pop_left:NN \l_tjtest_bytes_seq \l_tmpa_tl
+        \seq_pop_left:NN \l_tjtest_bytes_seq \l_tmpb_tl
+        \tl_put_right:Ne \l_tjtest_text_tl
+          { \char_generate:nn { \l_tmpa_tl * 256 + \l_tmpb_tl } { 12 } }
+        \tjtest_utf_sixteen:
+      }
+  }
+\cs_new_protected:Npn \TYPEPDFSTRING #1#2
+  {
+    \str_set:Ne \l_tmpa_str {#2}
+    \regex_extract_all:nVN { \\ [0-7]{3} | \\ . | . } \l_tmpa_str \l_tmpa_seq
+    \seq_clear:N \l_tjtest_bytes_seq
+    \seq_map_inline:Nn \l_tmpa_seq
+      { \seq_put_right:Ne \l_tjtest_bytes_seq { \tjtest_byte:n {##1} } }
+    \tl_clear:N \l_tjtest_text_tl
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \seq_count:N \l_tjtest_bytes_seq } > { 1 } }
+      {
+        \int_compare_p:nNn { \seq_item:Nn \l_tjtest_bytes_seq { 1 } } = { 254 }
+        && \int_compare_p:nNn { \seq_item:Nn \l_tjtest_bytes_seq { 2 } } = { 255 }
+      }
+      {
+        \seq_pop_left:NN \l_tjtest_bytes_seq \l_tmpa_tl
+        \seq_pop_left:NN \l_tjtest_bytes_seq \l_tmpa_tl
+        \tjtest_utf_sixteen:
+      }
+      {
+        \seq_map_inline:Nn \l_tjtest_bytes_seq
+          { \tl_put_right:Ne \l_tjtest_text_tl { \char_generate:nn {##1} { 12 } } }
+      }
+    \TYPE { #1 :~ [ \l_tjtest_text_tl ] }
+  }
+\ExplSyntaxOff
+\protected\def\TYPEFIELDS#1{%
+  \begingroup
+    \renewcommand\includegraphics[2][]{\mbox{}}%
+    \OMIT
+    \setbox\tjtestbox\vbox{#1}%
+    \TIMO
+    \global\tjtestfield=0
+    \renewcommand\ulinecentered[1]{%
+      \global\advance\tjtestfield 1
+      \setbox\tjtestbox\hbox{##1}%
+      \ifdim\wd\tjtestbox=\z@
+        \TYPE{field \the\tjtestfield: (blank)}%
+      \else
+        \tjtestvalue{##1}%
+      \fi}%
+    \setbox\tjtestbox\vbox{#1}%
+  \endgroup}
+\protected\def\TYPECOVER{\TYPEFIELDS{\MakeCover}}
+\makeatother

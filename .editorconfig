@@ -19,3 +19,7 @@ indent_style = tab
 
 [*.bat]
 end_of_line = crlf
+
+# l3build baselines (testfiles/*.tlg) record the log exactly, trailing spaces included.
+[*.tlg]
+trim_trailing_whitespace = false

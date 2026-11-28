@@ -1,0 +1,10 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+(tongjithesis.cls
+Document Class: tongjithesis v... Tongji University Thesis Class
+Class tongjithesis Warning: fontset=auto chose fandol:
+(tongjithesis)              the Zhongyi fonts of the official Word template
+(tongjithesis)              (SimSun, SimHei, KaiTi, FangSong) were not found.
+(tongjithesis)              To use them, run `make fonts' locally, or upload
+(tongjithesis)              the font files to fonts/ on Overleaf.
+)

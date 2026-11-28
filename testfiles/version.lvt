@@ -1,0 +1,8 @@
+% The log names the class version and the options it resolved, so a log
+% attached to a bug report shows what was used. A bare choice option (algo)
+% takes its default.
+\input{tjtest}
+\SHOWSUMMARY
+\START
+\documentclass[fontset=fandol, field=humanities, doctype=proposal, biblatex=false, algo]{tongjithesis}
+\END

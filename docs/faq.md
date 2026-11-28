@@ -147,6 +147,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
   1. 下载最新 Release 中的 [`TongjiThesis-style.zip`][style-zip]，删除项目中原有的 `style/`，换成压缩包中的 `style/`（Overleaf 上先删除 `style` 文件夹，再上传新文件）。
   2. 阅读 [CHANGELOG](../CHANGELOG.md) 中自己所用版本之后的条目（v1.5.0 之前的版本见 Release 说明），按其中的变化修改 `main.tex`，例如 v1.6.0 起用 `fontset=auto` 代替 `fontset=fandol`。
   3. `make.bat`、`Makefile`、`latexmkrc` 有修正时一并替换，然后运行 `make cleanall` 再编译，核对输出的变化。
+  4. v1.6.0 及之前，写错的选项值以及 `\infotype`、`\midtermdecision` 写错的值会被静默接受；更新后它们会报错并列出可用的值，按提示修改 `\documentclass[...]` 与 `chapters/metadata.tex`。旧的信息命令（`\school`、`\thesistitle` 等）仍可使用，编译时提示应改用的 `\tjsetup` 键。
 - **相关**：[#58]、[#60]、[#143]
 
 ### 其他
@@ -154,14 +155,14 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 封面题目过长
 
 - **现象**：题目或副标题超出封面的下划线，或换行位置不理想。
-- **解决**：在 `chapters/metadata.tex` 的 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `\abstracttitle` 与 `\abstracttitleeng`。英文题名也在 `\thesistitleeng` 中修改。
+- **解决**：在 `chapters/metadata.tex` 中 `\tjsetup` 的 `title`、`subtitle` 与 `title-en`、`subtitle-en` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `abstract-title`、`abstract-title-en` 等键。英文题名也在 `title-en` 中修改。v1.6.0 及之前的版本用 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}`。
 - **相关**：[#42]、[#46]、[#54]、[#55]、[#114]、[#116]
 
 ### 提交 Issue 前
 
 1. 先运行 `make cleanall` 再 `make`，并在未修改的最新 Release 上编译一次，确认问题仍在。
 2. 在 `main.log` 中找到第一条错误（以 `!` 开头，或形如 `./chapters/02_intro.tex:12:`），连同前后几行一起贴出。
-3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Document Class: tongjithesis` 开头的一行，或 `package.json` 中的 `version`。
+3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行（写明版本与生效的选项；v1.6.0 及之前的版本没有这几行，请找以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。
 
 使用问题请到 [Discussions][qa] 提问；确认是 Bug 时，用 [Bug 反馈表单][bug-form]提交。
 
@@ -308,6 +309,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
   1. Download [`TongjiThesis-style.zip`][style-zip] from the latest release, delete the project's old `style/` and put the one from the zip in its place (on Overleaf, delete the `style` folder first, then upload the new files).
   2. Read the [CHANGELOG](../CHANGELOG.md) entries after your version (for versions before v1.5.0, the release notes) and change `main.tex` to match, for example `fontset=auto` in place of `fontset=fandol` from v1.6.0.
   3. Replace `make.bat`, `Makefile` and `latexmkrc` too when they changed, then run `make cleanall`, build, and check what changed in the output.
+  4. Up to v1.6.0 a wrong option value, or a wrong value for `\infotype` or `\midtermdecision`, was accepted silently; after updating it is an error that lists the valid values, so fix `\documentclass[...]` and `chapters/metadata.tex` as it says. The old metadata commands (`\school`, `\thesistitle`, ...) still work and warn with the `\tjsetup` key to use instead.
 - **Issues**: [#58], [#60], [#143]
 
 ### Other
@@ -315,14 +317,14 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### The cover title is too long
 
 - **Symptom**: the title or subtitle runs past the cover's underline, or breaks in the wrong place.
-- **Fix**: put `\\` where the cover should break the line, in `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `\abstracttitle` and `\abstracttitleeng`. The English title is also changed in `\thesistitleeng`.
+- **Fix**: put `\\` where the cover should break the line, in the `title`, `subtitle`, `title-en` and `subtitle-en` keys of `\tjsetup` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `abstract-title`, `abstract-title-en` and their subtitle keys. The English title is also changed in `title-en`. v1.6.0 and earlier use `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}`.
 - **Issues**: [#42], [#46], [#54], [#55], [#114], [#116]
 
 ### Before filing an issue
 
 1. Run `make cleanall`, then `make`, and compile the unmodified latest release once to check that the problem remains.
 2. Find the first error in `main.log` (it starts with `!` or looks like `./chapters/02_intro.tex:12:`) and paste it with a few lines around it.
-3. Note the first line of `tex --version` and the template version: the line starting `Document Class: tongjithesis` in `main.log`, or `version` in `package.json`.
+3. Note the first line of `tex --version` and the template version: the lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which also name the options in effect (v1.6.0 and earlier lack them; use the line starting `Document Class: tongjithesis`), or `version` in `package.json`.
 
 Ask usage questions in [Discussions][qa]; for a confirmed bug, use the [bug report form][bug-form].
 

@@ -6,7 +6,7 @@
 
 \section{文档类选项}
 
-在 \verb|main.tex| 的 \verb|\documentclass| 中设置选项。本模板基于 \pkg{ctexbook}，未被识别的选项会自动传递给 \pkg{ctexbook}。
+在 \verb|main.tex| 的 \verb|\documentclass| 中设置选项。本模板基于 \pkg{ctexbook}，未被识别的选项会自动传递给 \pkg{ctexbook}。取值有限的选项写错值时，编译报错并列出全部可用的值（v1.6.0 及之前会静默接受写错的值，更新模板后请检查 \verb|\documentclass[...]| 中的选项）；只写选项名时取默认值，但 \texttt{true}/\texttt{false} 选项只写选项名时取 \texttt{true}，如 \texttt{blind} 即 \texttt{blind=true}。编译日志中以 \verb|Class tongjithesis Info: TongjiThesis v| 开头的几行写明模板版本与实际生效的选项（包括 \texttt{fontset=auto} 选中的字体集），反馈问题时请附上这几行。
 
 \begin{table}[htbp]
   \centering
@@ -22,25 +22,74 @@
     \texttt{algo} & \texttt{algpseudocode} & 算法排版方案。\texttt{algpseudocode}（默认）与 \texttt{algorithm2e} 语法不同，示例见\cref{sec:algorithm}。 \\
     \texttt{minted} & \texttt{false} & 代码高亮方案。\texttt{false} 使用 \pkg{listings}（默认，无外部依赖），\texttt{true} 使用 \pkg{minted}（需安装 Python 3.11–3.13 和 Pygments）。 \\
     \texttt{biblatex} & \texttt{true} & 参考文献方案。\texttt{true} 使用 \BibLaTeX{} + \texttt{biber}（功能更丰富），\texttt{false} 使用 \BibTeX{} + \pkg{gbt7714}（编译更快）。 \\
-    \texttt{fontset} & \texttt{auto} & 字体集。\texttt{auto}（默认）依次选择已安装的、字形最接近 Word 模板中易字体的 \texttt{windows}、\texttt{founder}、\texttt{fandol}、\texttt{texlive}，并在编译日志中写明所选字体集；也可直接指定这些字体集或 \texttt{adobe}、\texttt{mac}。运行 \texttt{make fonts} 可把中易字体下载到 \texttt{fonts/} 文件夹。详见 \verb|style/font/| 目录下的字体定义文件。 \\
+    \texttt{fontset} & \texttt{auto} & 中文字体集，见\cref{sec:fontset}。 \\
     \texttt{fontdir} & \texttt{fonts/} & 字体文件所在的文件夹。\texttt{windows}、\texttt{founder}、\texttt{adobe}、\texttt{fandol} 的文件在其中时从这里加载（如 Overleaf 上传的字体），否则按字体名从系统加载。 \\
     \texttt{times} & \texttt{false} & \texttt{true}：通过 \pkg{fontspec} 调用系统的 Times New Roman 字体，系统未安装该字体时（如 Linux、Overleaf）改用 \TeX{} Live 自带的 TeX Gyre Termes；\texttt{false}：使用 \pkg{newtx} 宏包提供的 \TeX{} 原生 Times 风格字体。两者视觉效果相近。 \\
     \texttt{fullwidthstop} & \texttt{circle} & 句号样式：\texttt{circle}（默认，保留“。”）或 \texttt{dot}（替换为“．”全角句点）。 \\
-    \texttt{blind} & \texttt{false} & \texttt{true} 时编译盲审版本：封面上的学生姓名、学号、指导教师留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容用 \cs{tjblind}\verb|{正式版内容}{盲审版内容}| 标记，例如本句此处输出“\tjblind{正式版}{盲审版}”。查重上传与抽检须提交正式版。 \\
+    \texttt{blind} & \texttt{false} & \texttt{true} 时编译盲审版本，见\cref{sec:blind}。 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{填写论文信息}
+\subsection{字体集}\label{sec:fontset}
 
-封面、信息说明页与中英文摘要所需的内容分别填写在 \verb|chapters/| 目录下的两个文件中。两个文件都附有带注释的示例，按示例替换字段值即可；模板据此自动生成对应页面。
+\texttt{fontset=auto}（默认）依次选择已安装的、字形最接近 Word 模板中易字体的 \texttt{windows}、\texttt{founder}、\texttt{fandol}、\texttt{texlive}，并在编译日志中写明所选字体集；也可直接指定这些字体集或 \texttt{adobe}、\texttt{mac}。运行 \texttt{make fonts} 可把中易字体下载到 \texttt{fonts/} 文件夹，各字体集的定义见 \verb|style/font/| 目录。自定义的字体集写作 \texttt{fontset=名称}，并把 \texttt{tongji-cjk-font-名称.def} 放在类文件所在的文件夹中。
+
+\subsection{盲审版本}\label{sec:blind}
+
+\texttt{blind=true} 时编译盲审版本：封面上的学生姓名、学号、指导教师与 3 份表格上的学生姓名、学号留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容用 \cs{tjblind}\verb|{正式版内容}{盲审版内容}| 标记，例如本句此处输出“\tjblind{正式版}{盲审版}”。查重上传与抽检须提交正式版。
+
+\section{填写论文信息}\label{sec:metadata}
+
+封面、信息说明页、摘要页与 3 份表格所需的信息都用 \cs{tjsetup}\verb|{键 = 值, ...}| 设置，写在 \verb|chapters/metadata.tex| 中（该文件附有带注释的示例，按示例替换字段值即可），例如 \verb|\tjsetup{school = 计算机科学与技术学院, major = 软件工程}|。\cref{tab:setup-keys}列出了全部的键，随后的 \cs{MakeCover}、\cs{MakeInfoPage} 与 \cs{MakeDocument} 据此生成对应页面。
 
 \begin{itemize}
-  \item \textbf{封面与信息说明页} —— \verb|chapters/metadata.tex|，其中封面：\cs{school}、\cs{major}、\cs{student}、\cs{thesistitle}、\cs{thesistitleeng}、\cs{thesisadvisor}、\cs{thesisdate}；信息说明页：\cs{infotype}（\texttt{thesis}、\texttt{design} 或 \texttt{engineering}）、\cs{infoabstract}、\cs{infothesiswords}（毕业论文）或 \cs{infodrawings} + \cs{infowordcount}（毕业设计）、\cs{infomaterials}。两页分别由随后的 \cs{MakeCover}、\cs{MakeInfoPage} 自动生成。可选的摘要页论文标题 \cs{abstracttitle} 与 \cs{abstracttitleeng} 也在此文件中设置。
-  \item \textbf{中英文摘要} —— \verb|chapters/00_abstract.tex|：\cs{MakeAbstract}\verb|{正文}{关键词}| 与 \cs{MakeAbstractEng}\verb|{Text}{Keywords}|。
+  \item \cs{tjsetup} 可以多次调用，也可以写在导言区，后设的值覆盖先设的值。
+  \item 值中有西文逗号或等号时用花括号括起，如 \texttt{title-en = \{Design, tests and results\}}。键与键之间可以空行，含多个段落的值须用花括号括起。
+  \item 写错的键会报错并给出最接近的键，例如 \texttt{adviser} 提示 \texttt{advisor}；取值有限的键写错值时报错并列出可用的值。
+  \item v1.6.0 及之前的 \cs{school}、\cs{student}、\cs{thesistitle}、\cs{thesisdate}、\cs{infotype}、\cs{taskbookperiod} 等命令仍然有效，各在首次使用时给出警告，写明应改用的键。
 \end{itemize}
 
-可在 \cs{thesistitle} 与 \cs{thesistitleeng} 中用 \verb|\\| 为封面标题手动添加换行，信息说明页标题会自动去掉这些换行。若中英文摘要页需要不同的换行位置，可在 \verb|chapters/metadata.tex| 中设置 \cs{abstracttitle}\verb|{摘要中文标题}{摘要中文副标题}| 与 \cs{abstracttitleeng}\verb|{Abstract English title}{Abstract English subtitle}|；不设置时，摘要页沿用 \cs{thesistitle} 与 \cs{thesistitleeng}，同样去掉其中的换行。
+\begin{table}[htbp]
+  \centering
+  \caption{\cs{tjsetup} 的键}\label{tab:setup-keys}
+  \begin{tabularx}{\linewidth}{l X}
+    \toprule
+    \textbf{键} & \textbf{说明} \\
+    \midrule
+    \multicolumn{2}{l}{\textsf{封面}} \\
+    \texttt{school}      & 学院 \\
+    \texttt{major}       & 专业，也是信息说明页的“学科专业” \\
+    \texttt{student-id}  & 学号 \\
+    \texttt{author}      & 学生姓名，同时写入 PDF 文档属性的作者（盲审版本不写） \\
+    \texttt{title}       & 中文题名，同时写入 PDF 文档属性的标题。可用 \verb|\\| 指定封面上的换行位置，信息说明页与摘要页会去掉这些换行，PDF 标题中写作空格；题名含数学式时，用 \cs{texorpdfstring}\verb|{$...$}{文字}| 给出 PDF 标题中的写法 \\
+    \texttt{subtitle}    & 中文副题名，没有时不设置 \\
+    \texttt{title-en}    & 英文题名，仅首词与专有名词首字母大写；用于英文摘要页 \\
+    \texttt{subtitle-en} & 英文副题名 \\
+    \texttt{advisor}     & 指导教师，如 \verb|{姓名\quad 教授}| \\
+    \texttt{date}        & 封面日期，写作 \texttt{YYYY-MM-DD}，如 \texttt{2027-06-01}。编译当天的日期写作 \cs{the}\cs{year}\texttt{-}\allowbreak\cs{the}\cs{month}\texttt{-}\allowbreak\cs{the}\cs{day} \\
+    \midrule
+    \multicolumn{2}{l}{\textsf{信息说明页}} \\
+    \texttt{info-type}      & 成果类型：\texttt{thesis}（毕业论文）、\texttt{design}（毕业设计）或 \texttt{engineering}（工程设计类毕业设计，摘要页标题为“设计总说明”） \\
+    \texttt{info-abstract}  & 内容简述，300 字以内 \\
+    \texttt{info-words}     & 正文总字数 \\
+    \texttt{info-drawings}  & 主要图纸张数，成果类型为毕业设计时填写 \\
+    \texttt{info-materials} & 随附资料，每条以 \cs{item} 开头；不设置时为空白行 \\
+    \midrule
+    \multicolumn{2}{l}{\textsf{摘要页（可选）}} \\
+    \texttt{abstract-title}       & 中文摘要页的题名，不设置时沿用 \texttt{title} \\
+    \texttt{abstract-subtitle}    & 中文摘要页的副题名，不设置时沿用 \texttt{subtitle} \\
+    \texttt{abstract-title-en}    & 英文摘要页的题名，不设置时沿用 \texttt{title-en} \\
+    \texttt{abstract-subtitle-en} & 英文摘要页的副题名，不设置时沿用 \texttt{subtitle-en} \\
+    \midrule
+    \multicolumn{2}{l}{\textsf{任务书与中期报告}} \\
+    \texttt{start-date}, \texttt{end-date} & 任务书的起讫日期，写法同 \texttt{date}；周数由两者自动换算（向上取整） \\
+    \texttt{midterm-decision} & 中期报告“专业审核意见”的复选框：\texttt{none}（默认，两格留空，供打印后手写勾选）、\texttt{agree} 或 \texttt{disagree} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+中英文摘要的正文与关键词在 \verb|chapters/00_abstract.tex| 中用 \cs{MakeAbstract}\verb|{正文}{关键词}| 与 \cs{MakeAbstractEng}\verb|{Text}{Keywords}| 填写。若中英文摘要页需要与封面不同的题名或换行位置，设置 \texttt{abstract-title} 等 4 个键；不设置时，摘要页沿用 \texttt{title} 等，并去掉其中的换行。
 
 \section{文档结构}
 
@@ -80,14 +129,14 @@
     \textbf{doctype} & \textbf{文档} & \textbf{入口文件} & \textbf{说明} \\
     \midrule
     \texttt{thesis}   & 论文正文（默认） & \verb|main.tex|     & 完整封面/信息页/前置/正文/参考文献/附录/谢辞结构，详见\cref{tab:doc-structure}。 \\
-    \texttt{taskbook} & 任务书           & \verb|taskbook.tex| & 课题信息表 + 起讫时间（由 \cs{taskbookperiod} 自动换算周数）+ 课题背景/主要内容/基本要求及成果形式/进度安排/资料及参考文献/其他要求 + 签字区。 \\
+    \texttt{taskbook} & 任务书           & \verb|taskbook.tex| & 课题信息表 + 起讫时间（由 \texttt{start-date}、\texttt{end-date} 自动换算周数）+ 课题背景/主要内容/基本要求及成果形式/进度安排/资料及参考文献/其他要求 + 签字区。 \\
     \texttt{proposal} & 开题报告         & \verb|proposal.tex| & 课题信息表 + 填表日期 + 课题背景/方案介绍/参考文献/审核意见。 \\
     \texttt{midterm}  & 中期报告         & \verb|midterm.tex|  & 课题信息表 + 填表日期 + 填写说明 + 进展情况/成果/问题/计划/审核意见。 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-三者与正文共用 \verb|chapters/metadata.tex| 中的 \cs{school}、\cs{major}、\cs{student}、\cs{thesistitle}，无需重复填写；\cs{thesisadvisor} 不会被读取，因为 3 份表格中的指导教师都是手写签字位，不预填。各入口文件结构相同：先调用 \cs{MakeDocument}，再接对应的正文内容文件。\cs{MakeDocument} 依据 \texttt{doctype} 分派到 \cs{MakeTaskBook}、\cs{MakeProposal} 或 \cs{MakeMidterm}，作用相当于论文的 \cs{MakeCover}：只渲染封面，任务书封面另含起讫时间与签字区。
+三者与正文共用 \verb|chapters/metadata.tex| 中的 \texttt{school}、\texttt{major}、\texttt{student-id}、\texttt{author}、\texttt{title}、\texttt{subtitle}，无需重复填写；\texttt{advisor} 不会被读取，因为 3 份表格中的指导教师都是手写签字位，不预填。各入口文件结构相同：先调用 \cs{MakeDocument}，再接对应的正文内容文件。\cs{MakeDocument} 依据 \texttt{doctype} 分派到 \cs{MakeTaskBook}、\cs{MakeProposal} 或 \cs{MakeMidterm}，作用相当于论文的 \cs{MakeCover}：只渲染封面，任务书封面另含起讫时间与签字区。
 
 \begin{itemize}
   \item \texttt{taskbook.tex}：\cs{MakeDocument} 之后 \verb|\input{chapters/taskbook_body}|
@@ -95,7 +144,7 @@
   \item \texttt{midterm.tex}：\cs{MakeDocument} 之后 \verb|\input{chapters/midterm_body}|
 \end{itemize}
 
-正文分节内容（课题背景、进度安排等）由上述 \verb|chapters/*_body.tex| 提供，可直接编辑替换示例文字，用法与 \verb|appendix.tex| 类似。任务书的周数由 \verb|\taskbookperiod{起始年}{起始月}{起始日}{截止年}{截止月}{截止日}| 按起讫日期的天数自动换算（向上取整），无需手动填写；该命令写在 \verb|chapters/metadata.tex| 中。
+正文分节内容（课题背景、进度安排等）由上述 \verb|chapters/*_body.tex| 提供，可直接编辑替换示例文字，用法与 \verb|appendix.tex| 类似。任务书的周数由 \cs{tjsetup} 的 \verb|start-date = 2026-09-01, end-date = 2027-06-30| 按起讫日期的天数自动换算（向上取整），无需手动填写；这两个键写在 \verb|chapters/metadata.tex| 中。
 
 编辑 \verb|chapters/*_body.tex| 时，字体字号由下列排版命令负责，直接书写文字即可，无需手动设置 \cs{heiti} 或 \cs{zihao}：
 
@@ -110,7 +159,7 @@
   \item \verb|\begin{tjreviewbox}…\end{tjreviewbox}|：审核意见方框；\cs{tjdateblank} 为独立的“年 / 月 / 日”下划线填空。
 \end{itemize}
 
-中期报告“专业审核意见”的“同意/不同意”复选框默认两格均留空，供打印后手写勾选；如需提前在电子版中标注，调用 \verb|\midtermdecision{agree}| 或 \verb|\midtermdecision{disagree}| 即可勾选对应选项。该复选框基于通用的 \cs{tjcheckboxeq}\verb|{当前值}{目标值}| 命令实现（当前值与目标值相等时打勾，否则留空），可用于扩展其他“多选一”复选框场景；信息说明页的“成果类型”复选框（“填写论文信息”一节的 \cs{infotype}）另用专用命令 \cs{tjcheckbox}，其中内置了 \texttt{design} 与 \texttt{engineering} 的对应规则，与 \cs{tjcheckboxeq} 不通用。
+中期报告“专业审核意见”的“同意/不同意”复选框默认两格均留空，供打印后手写勾选；如需提前在电子版中标注，设置 \verb|\tjsetup{midterm-decision = agree}| 或 \verb|disagree| 即可勾选对应选项。该复选框基于通用的 \cs{tjcheckboxeq}\verb|{当前值}{目标值}| 命令实现（当前值与目标值相等时打勾，否则留空），可用于扩展其他“多选一”复选框场景；信息说明页的“成果类型”复选框（\cref{sec:metadata}的 \texttt{info-type}）另用专用命令 \cs{tjcheckbox}，其中内置了 \texttt{design} 与 \texttt{engineering} 的对应规则，与 \cs{tjcheckboxeq} 不通用。
 
 构建命令：\verb|make taskbook| / \verb|make proposal| / \verb|make midterm|（或一次性 \verb|make forms|），Windows 下对应 \verb|.\make.bat taskbook| 等。
 

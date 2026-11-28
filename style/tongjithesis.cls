@@ -25,81 +25,173 @@
 % ==========================================
 % Option Declaration
 % ==========================================
-\RequirePackage{kvoptions}
-\SetupKeyvalOptions{
-  family=tongjithesis,
-  prefix=tongjithesis@,
-  setkeys=\kvsetkeys
-}
+% 文档类选项用 LaTeX 内核的 l3keys 声明，由 \ProcessKeyOptions 处理。取值有限的
+% 选项是选择键：写错的值直接报错并列出全部可用值，不再静默回退；布尔选项可写作
+% blind、blind=true 或 blind=false。未声明的选项（oneside、twoside 等）原样传给
+% ctexbook。解析结果存入 \tongjithesis@<选项> 与 \iftongjithesis@* 开关，供类文件
+% 其余部分使用。
+\ExplSyntaxOn
+\prop_gput:Nnn \g_msg_module_type_prop { tongjithesis } { Class }
+% 本类的版本号（\ProvidesClass 方括号中的第一个词，由 release-please 维护），
+% 写入编译日志与 PDF 的 Creator 属性。
+\cs_new:Npn \__tongjithesis_first_word:w #1 ~ #2 \q_stop {#1}
+\tl_const:Ne \c__tongjithesis_version_tl
+  {
+    \exp_last_unbraced:Nv \__tongjithesis_first_word:w
+      { ver@tongjithesis.cls } ~ \q_stop
+  }
+\cs_new_eq:NN \tj@version \c__tongjithesis_version_tl
 
-% Define fontset option: auto (default) chooses the installed set closest in
-% shape to the Zhongyi fonts of the official Word template: windows, founder,
-% fandol, then texlive (free fonts shipped with TeX Live). Or name a set:
-% windows, founder, adobe, mac, fandol, texlive.
-\DeclareStringOption[auto]{fontset}
-% Define fontdir option: a directory, ending in /, holding font files (default
-% fonts/). A set whose files are there is loaded from it (Overleaf uploads,
-% `make fonts`); otherwise its fonts are looked up by name on the system.
-\DeclareStringOption[fonts/]{fontdir}
-% Define fullwidthstop option: circle（默认，保留 。）或 dot（替换为 ．）
-\DeclareStringOption[circle]{fullwidthstop}
-% Define times option (default is false)
-\DeclareBoolOption[false]{times}
-% Define blind option (default is false): true typesets the version for blind
-% review. The cover keeps its labels but leaves the student's name, student ID
-% and advisor blank, \tjblind{<real>}{<anonymized>} prints its second argument,
-% and the PDF names no author.
-\DeclareBoolOption[false]{blind}
-% Define minted option (default is false)
-\DeclareBoolOption[false]{minted}
-% Define biblatex option (default is true)
-\DeclareBoolOption[true]{biblatex}
-% Define degree option: bachelor (default), master, doctor
-\DeclareStringOption[bachelor]{degree}
-% Define field option: science (default, 理工科), humanities (文科 — 人文/法学/外语/艺术)
+\msg_new:nnnn { tongjithesis } { option-value }
+  {
+    Unknown~value~'#2'~for~class~option~'#1'.~Valid~values:~#3.
+  }
+  {
+    Change~'#1~=~#2'~in~\iow_char:N \\documentclass[...]{tongjithesis}~
+    to~one~of~the~values~above.
+  }
+\msg_new:nnnn { tongjithesis } { fontset-value }
+  {
+    Unknown~value~'#1'~for~class~option~'fontset'.~Valid~values:~#2.~
+    A~font~set~of~your~own~needs~the~file~tongji-cjk-font-#1.def~
+    in~the~folder~of~tongjithesis.cls.
+  }
+  {
+    Change~'fontset~=~#1'~in~\iow_char:N \\documentclass[...]{tongjithesis}~
+    to~one~of~the~values~above,~or~add~tongji-cjk-font-#1.def.
+  }
+\msg_new:nnnn { tongjithesis } { fontset-missing }
+  { Missing~tongji-cjk-font-#1.def. }
+  { Copy~every~tongji-cjk-font-*.def~file~into~the~folder~that~holds~tongjithesis.cls. }
+\cs_generate_variant:Nn \msg_error:nnn { nne }
+\cs_generate_variant:Nn \msg_error:nnnn { nnne }
+\cs_generate_variant:Nn \msg_error:nnnnn { nnnne }
+% \tj@fontsetmissing：字体集的 .def 找不到时报错。一个自定义字体集缺少 .def 时，
+% fontset 选项已经报过错，此处不再重复。
+\cs_new_protected:Npn \tj@fontsetmissing
+  {
+    \clist_if_in:NVT \c__tongjithesis_fontset_clist \tongjithesis@fontset
+      { \msg_error:nne { tongjithesis } { fontset-missing } { \tongjithesis@fontset } }
+  }
+\msg_new:nnn { tongjithesis } { degree-reserved }
+  { degree~=~#1~is~reserved~for~future~use.~Falling~back~to~bachelor~format. }
+
+\clist_const:Nn \c__tongjithesis_fontset_clist
+  { auto, windows, founder, adobe, mac, fandol, texlive }
+\clist_const:Nn \c__tongjithesis_fullwidthstop_clist { circle, dot }
+\clist_const:Nn \c__tongjithesis_degree_clist { bachelor, master, doctor }
+\clist_const:Nn \c__tongjithesis_field_clist { science, humanities }
+\clist_const:Nn \c__tongjithesis_algo_clist { algpseudocode, algorithm2e }
+\clist_const:Nn \c__tongjithesis_doctype_clist
+  { thesis, taskbook, proposal, midterm }
+
+% \__tongjithesis_option_choice:nNn {<选项>} {<可选值>} {<默认值>}：选中的值存入
+% \tongjithesis@<选项>；其他值报错并列出可选值。只写选项名时取默认值（同 kvoptions）。
+\cs_new_protected:Npn \__tongjithesis_option_choice:nNn #1#2#3
+  {
+    \keys_define:nn { tongjithesis / option }
+      {
+        #1 .choices:Vn = #2
+          { \tl_set_eq:cN { tongjithesis@#1 } \l_keys_choice_tl } ,
+        #1 .default:n = #3 ,
+        #1 .usage:n = load ,
+        #1 .initial:n = #3 ,
+        #1 / unknown .code:n =
+          \msg_error:nnnne { tongjithesis } { option-value } {#1} {##1}
+            { \clist_use:Nn #2 { ,~ } } ,
+      }
+  }
+% \__tongjithesis_option_bool:nn {<选项>} {<默认值>}：设置 \iftongjithesis@<选项>。
+\cs_new_protected:Npn \__tongjithesis_option_bool:nn #1#2
+  {
+    \keys_define:nn { tongjithesis / option }
+      {
+        #1 .legacy_if_set:n = tongjithesis@#1 ,
+        #1 .default:n = true ,
+        #1 .usage:n = load ,
+        #1 .initial:n = #2 ,
+      }
+  }
+
+% fontset：auto（默认）依次选择已安装的、形状最接近官方 Word 模板中易字体的
+% 字体集：windows、founder、fandol，最后是 texlive（TeX Live 自带的免费字体）；
+% 也可直接指定 windows、founder、adobe、mac、fandol、texlive。其他名称须有类文件
+% 能找到的 tongji-cjk-font-<名称>.def（自定义字体集），否则报错；报错后不改用 auto。
+\__tongjithesis_option_choice:nNn { fontset } \c__tongjithesis_fontset_clist { auto }
+\keys_define:nn { tongjithesis / option }
+  {
+    fontset / unknown .code:n =
+      {
+        \tl_set:Nn \tongjithesis@fontset {#1}
+        \file_if_exist:nF { tongji-cjk-font-#1.def }
+          {
+            \msg_error:nnne { tongjithesis } { fontset-value } {#1}
+              { \clist_use:Nn \c__tongjithesis_fontset_clist { ,~ } }
+          }
+      } ,
+  }
+% fontdir：字体文件所在的文件夹，以 / 结尾（默认 fonts/）。字体集的文件在其中时
+% 从这里加载（Overleaf 上传的字体、`make fonts`），否则按字体名从系统查找。
+\keys_define:nn { tongjithesis / option }
+  {
+    fontdir .tl_set:N = \tongjithesis@fontdir ,
+    fontdir .value_required:n = true ,
+    fontdir .usage:n = load ,
+    fontdir .initial:n = fonts/ ,
+  }
+% fullwidthstop：circle（默认，保留 。）或 dot（替换为 ．）。
+% 兼容 v1.3.1 及之前的布尔写法：true 同 dot，false 同 circle。
+\__tongjithesis_option_choice:nNn { fullwidthstop }
+  \c__tongjithesis_fullwidthstop_clist { circle }
+\keys_define:nn { tongjithesis / option }
+  {
+    fullwidthstop / true  .code:n = \tl_set:Nn \tongjithesis@fullwidthstop { dot } ,
+    fullwidthstop / false .code:n = \tl_set:Nn \tongjithesis@fullwidthstop { circle } ,
+  }
+% times：true 用系统的 Times New Roman（系统没有时用 TeX Gyre Termes），
+% false（默认）用 newtx。
+\__tongjithesis_option_bool:nn { times } { false }
+% blind（默认 false）：true 排版盲审版本。封面保留各栏目，但学生姓名、学号与
+% 指导教师留空，\tjblind{<正式版>}{<盲审版>} 输出第二个参数，PDF 不写作者。
+\__tongjithesis_option_bool:nn { blind } { false }
+% minted（默认 false）：true 用 minted 高亮代码（需 Python 与 Pygments）。
+\__tongjithesis_option_bool:nn { minted } { false }
+% biblatex（默认 true）：true 用 biblatex + biber，false 用 BibTeX + gbt7714。
+\__tongjithesis_option_bool:nn { biblatex } { true }
+% degree：bachelor（默认）；master、doctor 留作扩展，暂按 bachelor 排版并给出警告。
+\__tongjithesis_option_choice:nNn { degree } \c__tongjithesis_degree_clist { bachelor }
+% field：science（默认，理工科）、humanities（文科：人文、法学、外语、艺术）。
 % 经管类属社科：编号要求依理工，撰写依理工模板。26 届为过渡期，可选 science 或
 % humanities；自 27 届起统一使用 science。
-\DeclareStringOption[science]{field}
-% Define algo option: algpseudocode (default, algorithm + algorithmicx + algpseudocode),
-% algorithm2e (standalone algorithm2e package)
-\DeclareStringOption[algpseudocode]{algo}
-% Define doctype option: which document \MakeDocument renders.
-% thesis (default) — full thesis flow, unaffected (call \MakeCover/\MakeInfoPage as before)
-% taskbook  — 毕业设计（论文）任务书；proposal — 开题报告；midterm — 中期报告
-\DeclareStringOption[thesis]{doctype}
+\__tongjithesis_option_choice:nNn { field } \c__tongjithesis_field_clist { science }
+% algo：algpseudocode（默认，algorithm + algorithmicx + algpseudocode）或
+% algorithm2e（独立的 algorithm2e 宏包）。
+\__tongjithesis_option_choice:nNn { algo } \c__tongjithesis_algo_clist { algpseudocode }
+% doctype：\MakeDocument 排版的文档。thesis（默认）为论文正文，照常调用
+% \MakeCover/\MakeInfoPage；taskbook 为毕业设计（论文）任务书，proposal 为开题报告，
+% midterm 为中期报告。
+\__tongjithesis_option_choice:nNn { doctype } \c__tongjithesis_doctype_clist { thesis }
+% 其他选项交给 ctexbook。
+\keys_define:nn { tongjithesis / option }
+  { unknown .code:n = \PassOptionsToClass { \CurrentOption } { ctexbook } }
+\ProcessKeyOptions [ tongjithesis / option ]
 
-\DeclareDefaultOption{\PassOptionsToClass{\CurrentOption}{ctexbook}}
-\ProcessKeyvalOptions*
 % fontdir 须以 / 结尾，便于直接拼接文件名；省略时补上。
-\ExplSyntaxOn
 \tl_if_empty:NF \tongjithesis@fontdir
   {
     \str_if_eq:eeF { \str_item:Nn \tongjithesis@fontdir { -1 } } { / }
       { \tl_put_right:Nn \tongjithesis@fontdir { / } }
   }
-\ExplSyntaxOff
 
-% Validate type option and set boolean flags
-\RequirePackage{etoolbox}
+% 由选项派生的开关
 \newif\iftongjithesis@bachelor
-\expandafter\ifstrequal\expandafter{\tongjithesis@degree}{bachelor}{%
-  \tongjithesis@bachelortrue
-}{%
-  \ClassWarning{tongjithesis}{type=\tongjithesis@degree\space is reserved for future use. Falling back to bachelor format}%
-  \tongjithesis@bachelortrue
-}
+\tongjithesis@bachelortrue
+\str_if_eq:VnF \tongjithesis@degree { bachelor }
+  { \msg_warning:nnV { tongjithesis } { degree-reserved } \tongjithesis@degree }
 \newif\iftongjithesis@humanities
-\expandafter\ifstrequal\expandafter{\tongjithesis@field}{humanities}{%
-  \tongjithesis@humanitiestrue
-}{%
-  \expandafter\ifstrequal\expandafter{\tongjithesis@field}{science}{}{%
-    \ClassWarning{tongjithesis}{field=\tongjithesis@field\space is unknown. Falling back to science format}%
-  }%
-}
+\str_if_eq:VnT \tongjithesis@field { humanities } { \tongjithesis@humanitiestrue }
 \newif\iftongjithesis@algorithmtwoe
-\expandafter\ifstrequal\expandafter{\tongjithesis@algo}{algorithm2e}{%
-  \tongjithesis@algorithmtwoetrue
-}{}{}
+\str_if_eq:VnT \tongjithesis@algo { algorithm2e } { \tongjithesis@algorithmtwoetrue }
 \let\iftjalgorithmtwoe\iftongjithesis@algorithmtwoe
 \newif\iftongjithesis@doctype@taskbook
 \newif\iftongjithesis@doctype@proposal
@@ -107,21 +199,14 @@
 % \iftongjithesis@form：doctype 为 3 份行政表格之一（即非 thesis）。三者共享页边距、
 % 封面版式等行为，凡“是否为行政表格”的判断都用本开关，避免同一条件写成三重嵌套。
 \newif\iftongjithesis@form
-\expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{taskbook}{%
-  \tongjithesis@doctype@taskbooktrue\tongjithesis@formtrue
-}{%
-  \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{proposal}{%
-    \tongjithesis@doctype@proposaltrue\tongjithesis@formtrue
-  }{%
-    \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{midterm}{%
-      \tongjithesis@doctype@midtermtrue\tongjithesis@formtrue
-    }{%
-      \expandafter\ifstrequal\expandafter{\tongjithesis@doctype}{thesis}{}{%
-        \ClassWarning{tongjithesis}{doctype=\tongjithesis@doctype\space is unknown. Falling back to thesis}%
-      }%
-    }%
-  }%
-}
+\str_case:Vn \tongjithesis@doctype
+  {
+    { taskbook } { \tongjithesis@doctype@taskbooktrue \tongjithesis@formtrue }
+    { proposal } { \tongjithesis@doctype@proposaltrue \tongjithesis@formtrue }
+    { midterm }  { \tongjithesis@doctype@midtermtrue  \tongjithesis@formtrue }
+  }
+\ExplSyntaxOff
+\RequirePackage{etoolbox}
 
 % ==========================================
 % Class Loading
@@ -191,7 +276,9 @@
      \iftj@allfound\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
        {\def\tongjithesis@fontset{#1}}{#4}}%
 }
+\newif\iftj@fontsetauto
 \ifdefstring{\tongjithesis@fontset}{auto}{%
+  \tj@fontsetautotrue
   \tj@iffontset{windows}
     {simsun.ttc,simhei.ttf,simkai.ttf,simfang.ttf}
     {SimSun,SimHei,KaiTi,FangSong}{%
@@ -204,7 +291,7 @@
   \def\tongjithesis@fontset{texlive}}}}%
   \ifdefstring{\tongjithesis@fontset}{windows}
     {\ClassInfo{tongjithesis}{fontset=auto chose windows}}
-    {\ClassWarningNoLine{tongjithesis}{fontset=auto chose \tongjithesis@fontset:
+    {\ClassWarningNoLine{tongjithesis}{fontset=auto chose \tongjithesis@fontset:\MessageBreak
       the Zhongyi fonts of the official Word template\MessageBreak
       (SimSun, SimHei, KaiTi, FangSong) were not found.\MessageBreak
       To use them, run `make fonts' locally, or upload\MessageBreak
@@ -212,7 +299,26 @@
 }{}
 \IfFileExists{tongji-cjk-font-\tongjithesis@fontset.def}
   {\input{tongji-cjk-font-\tongjithesis@fontset.def}}
-  {\ClassError{tongjithesis}{Unknown fontset: \tongjithesis@fontset}{}}
+  {\tj@fontsetmissing}
+% 版本与选项摘要：写入编译日志，报告问题时附上的日志据此说明所用的版本与选项。
+% 在选项之间换行，日志中每行不超过 79 列，不会在词中间折断。
+\ExplSyntaxOn
+\msg_new:nnn { tongjithesis } { summary }
+  {
+    TongjiThesis~\c__tongjithesis_version_tl :~
+    fontset=\tongjithesis@fontset \legacy_if:nT { tj@fontsetauto } { ~(auto) } ,
+    \\ doctype=\tongjithesis@doctype ,~
+    degree=\tongjithesis@degree ,~
+    field=\tongjithesis@field ,
+    \\ blind=\legacy_if:nTF { tongjithesis@blind } { true } { false } ,~
+    biblatex=\legacy_if:nTF { tongjithesis@biblatex } { true } { false } ,~
+    minted=\legacy_if:nTF { tongjithesis@minted } { true } { false } ,
+    \\ algo=\tongjithesis@algo ,~
+    times=\legacy_if:nTF { tongjithesis@times } { true } { false } ,
+    \\ fullwidthstop=\tongjithesis@fullwidthstop
+  }
+\msg_info:nn { tongjithesis } { summary }
+\ExplSyntaxOff
 
 % ==========================================
 % Formatting Constants (官方规范)
@@ -475,7 +581,18 @@
 
 % Cross-referencing and hyperlinks
 \RequirePackage[colorlinks,allcolors=black,unicode=true]{hyperref}
-% 盲审版本：PDF 文档属性中不写作者（本类默认也不写，此处显式清空，防止其他宏包或用户设置写入）。
+% PDF 文档属性：Creator 写明模板与版本；标题与作者由 \tjsetup 的 title、author 键写入。
+\hypersetup{pdfcreator={TongjiThesis \tj@version}}
+% PDF 字符串（文档属性、书签）中，题名里常用的本类命令写作纯文本，\tjblind 按 blind 选项取值。
+\pdfstringdefDisableCommands{%
+  \def\TongjiThesis{TongjiThesis}%
+  \def\XeTeX{XeTeX}%
+  \def\LuaTeX{LuaTeX}%
+  \def\BibTeX{BibTeX}%
+  \def\BibLaTeX{BibLaTeX}%
+  \def\tjblind{\iftongjithesis@blind\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}%
+}
+% 盲审版本：PDF 文档属性中不写作者（author 键此时不写入，此处再显式清空，防止其他宏包或用户设置写入）。
 \AtBeginDocument{\iftongjithesis@blind\hypersetup{pdfauthor={}}\fi}
 \RequirePackage{nameref}
 \RequirePackage[nameinlink,noabbrev]{cleveref}
@@ -883,8 +1000,8 @@
 % 设置摘要与目录页样式（如页眉、页脚等）
 \fancypagestyle{firststyle}{
   \fancyhf{}
-  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm]{figures/tongji-header.pdf}~}
-  \fancyhead[RE]{~\includegraphics[height=1.14cm]{figures/tongji-header.pdf}\hspace*{1cm}}
+  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}~}
+  \fancyhead[RE]{~\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}\hspace*{1cm}}
   \fancyhead[RO,LE]{\tjfontbody ~\tjheadertext~\\}
   \fancyfoot[C]{\tjfontbody \thepage}
   \renewcommand{\headrule}{\tjdoubleheadrule}
@@ -894,8 +1011,8 @@
 % 设置正文页样式（如页眉、页脚等）
 \fancypagestyle{mainstyle}{
   \fancyhf{}
-  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm]{figures/tongji-header.pdf}~}
-  \fancyhead[RE]{~\includegraphics[height=1.14cm]{figures/tongji-header.pdf}\hspace*{1cm}}
+  \fancyhead[LO]{\hspace*{1cm}\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}~}
+  \fancyhead[RE]{~\includegraphics[height=1.14cm,alt={同济大学校名题字}]{figures/tongji-header.pdf}\hspace*{1cm}}
   \fancyhead[RO,LE]{\tjfontbody ~\tjheadertext~\\}
   \fancyfoot[RO]{{\tjfontbody 共\quad \pageref{LastPage}\quad 页\quad 第\quad \thepage \quad 页}}
   \fancyfoot[LE]{{\tjfontbody 第\quad \thepage \quad 页\quad 共\quad \pageref{LastPage}\quad 页}}
@@ -1538,16 +1655,472 @@
   \iftongjithesis@blind\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi{#1}{#2}%
 }
 
-% 论文基本信息配置
-\newcommand{\school}[1]{\def\tongjischool{#1}}
-\newcommand{\major}[1]{\def\tongjimajor{#1}}
-\newcommand{\student}[2]{\def\tongjiauthornumber{#1}\def\tongjiauthor{#2}}
-\newcommand{\thesistitle}[2]{\def\tongjithesistitle{#1}\def\tongjithesissubtitle{#2}}
-\newcommand{\thesistitleeng}[2]{\def\tongjithesistitleeng{#1}\def\tongjithesissubtitleeng{#2}}
-\newcommand{\abstracttitle}[2]{\def\tongjiabstracttitle{#1}\def\tongjiabstractsubtitle{#2}}
-\newcommand{\abstracttitleeng}[2]{\def\tongjiabstracttitleeng{#1}\def\tongjiabstractsubtitleeng{#2}}
-\newcommand{\thesisadvisor}[1]{\def\tongjithesisadvisor{#1}}
-\newcommand{\thesisdate}[3]{\def\tongjithesisyear{#1}\def\tongjithesismonth{#2}\def\tongjithesisday{#3}}
+% ------------------------------------------
+% \tjsetup{<键> = <值>, ...}：论文信息
+% ------------------------------------------
+% 封面、信息说明页、摘要页与 3 份表格所需的信息都由 \tjsetup 设置，各键的说明见
+% chapters/01_guide.tex。可在导言区或正文中多次调用，后设的值覆盖先设的值；值中有
+% 西文逗号或等号时用花括号括起；键与键之间可以空行（含多段的值须括起）。值存入
+% \tongji<字段> 宏（tongjithesis.cfg 中可预设），封面等页面读取这些宏。
+% 写错的键报错并给出最接近的键；取值有限的键写错值时报错并列出可用值。
+\ExplSyntaxOn
+\msg_new:nnnn { tongjithesis } { setup-value }
+  {
+    Unknown~value~'#2'~for~\iow_char:N \\tjsetup~key~'#1'.~Valid~values:~#3.
+  }
+  { Change~'#1~=~#2'~to~one~of~the~values~above. }
+\msg_new:nnnn { tongjithesis } { setup-unknown-key }
+  {
+    Unknown~\iow_char:N \\tjsetup~key~'#1'.~
+    \tl_if_empty:nTF {#2}
+      { Valid~keys:~\clist_use:Nn \c__tongjithesis_setup_keys_clist { ,~ } . }
+      { Did~you~mean~'#2'? }
+  }
+  { Chapter~1~of~the~sample~thesis~(texdoc~tongjithesis)~describes~each~key. }
+\msg_new:nnnn { tongjithesis } { setup-class-option }
+  { '#1'~is~a~class~option,~not~a~\iow_char:N \\tjsetup~key. }
+  { Set~it~in~\iow_char:N \\documentclass[#1~=~...]{tongjithesis}~instead. }
+\msg_new:nnnn { tongjithesis } { setup-date }
+  {
+    \iow_char:N \\tjsetup~key~'#1'~needs~a~date~written~as~YYYY-MM-DD,~
+    such~as~#1~=~2027-06-01;~got~'#2'.
+  }
+  {
+    Write~the~year,~month~and~day~as~numbers~joined~by~hyphens.~
+    For~the~current~date~write~#1~=~\iow_char:N \\the\iow_char:N \\year-
+    \iow_char:N \\the\iow_char:N \\month-\iow_char:N \\the\iow_char:N \\day.
+  }
+\msg_new:nnnn { tongjithesis } { setup-date-invalid }
+  { \iow_char:N \\tjsetup~key~'#1'~got~'#2',~which~is~not~a~calendar~date. }
+  {
+    The~year~starts~at~1,~the~month~runs~from~1~to~12~and~the~day~stays~
+    within~the~month~(February~has~29~days~only~in~a~leap~year).
+  }
+\msg_new:nnn { tongjithesis } { deprecated-command }
+  {
+    \iow_char:N \\#1~is~deprecated;~use~
+    \iow_char:N \\tjsetup \iow_char:N \{ #2 \iow_char:N \} ~instead~
+    (\msg_line_context:).
+  }
+
+\clist_const:Nn \c__tongjithesis_setup_keys_clist
+  {
+    school, major, student-id, author, title, subtitle, title-en, subtitle-en,
+    advisor, date, abstract-title, abstract-subtitle, abstract-title-en,
+    abstract-subtitle-en, info-type, info-abstract, info-drawings, info-words,
+    info-materials, start-date, end-date, midterm-decision
+  }
+\clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
+\clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
+
+\tl_new:N \l__tongjithesis_setup_tl
+\tl_new:N \l__tongjithesis_date_tl
+\seq_new:N \l__tongjithesis_date_seq
+\tl_new:N \l__tongjithesis_pdf_tl
+% 本次 \tjsetup 设置了任务书起讫日期：结束后重算周数。
+\bool_new:N \g__tongjithesis_period_bool
+
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+\cs_generate_variant:Nn \keys_if_exist:nnTF { nV }
+\cs_generate_variant:Nn \msg_error:nnnn { nnee }
+
+% \__tongjithesis_date_if_valid:nnnTF {<年>} {<月>} {<日>}：年不小于 1，月在 1–12 之间，
+% 日不超过该月的天数（闰年：能被 4 整除而不能被 100 整除，或能被 400 整除）。
+\prg_new_conditional:Npnn \__tongjithesis_date_if_valid:nnn #1#2#3 { TF }
+  {
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn {#1} > { 0 } }
+        { \int_compare_p:nNn {#2} > { 0 } }
+        { \int_compare_p:nNn {#2} < { 13 } }
+        { \int_compare_p:nNn {#3} > { 0 } }
+        { \int_compare_p:nNn {#3} < { \__tongjithesis_month_days:nn {#1} {#2} + 1 } }
+      }
+      { \prg_return_true: }
+      { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \__tongjithesis_date_if_valid:nnn { eee } { TF }
+\cs_new:Npn \__tongjithesis_month_days:nn #1#2
+  {
+    \int_case:nnF {#2}
+      {
+        { 2 }
+          {
+            \bool_lazy_or:nnTF
+              { \int_compare_p:nNn { \int_mod:nn {#1} { 400 } } = { 0 } }
+              {
+                \bool_lazy_and_p:nn
+                  { \int_compare_p:nNn { \int_mod:nn {#1} { 4 } } = { 0 } }
+                  { ! \int_compare_p:nNn { \int_mod:nn {#1} { 100 } } = { 0 } }
+              }
+              { 29 } { 28 }
+          }
+        { 4 } { 30 }
+        { 6 } { 30 }
+        { 9 } { 30 }
+        { 11 } { 30 }
+      }
+      { 31 }
+  }
+% \__tongjithesis_date_gset:nnNNN {<键>} {<值>} <年> <月> <日>：<值> 先展开
+% （以便写 \the\year-\the\month-\the\day；受保护的命令原样保留），再按 YYYY-MM-DD
+% 拆为不带前导零的数字；空值清空三项。
+\cs_new_protected:Npn \__tongjithesis_date_gset:nnNNN #1#2#3#4#5
+  {
+    \protected@edef \l__tongjithesis_date_tl {#2}
+    \tl_if_blank:VTF \l__tongjithesis_date_tl
+      { \tl_gclear:N #3 \tl_gclear:N #4 \tl_gclear:N #5 }
+      {
+        \regex_extract_once:nVNTF
+          { \A \s* (\d{4}) - (\d{1,2}) - (\d{1,2}) \s* \Z }
+          \l__tongjithesis_date_tl \l__tongjithesis_date_seq
+          {
+            \__tongjithesis_date_if_valid:eeeTF
+              { \seq_item:Nn \l__tongjithesis_date_seq { 2 } }
+              { \seq_item:Nn \l__tongjithesis_date_seq { 3 } }
+              { \seq_item:Nn \l__tongjithesis_date_seq { 4 } }
+              {
+                \tl_gset:Ne #3 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 2 } } }
+                \tl_gset:Ne #4 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 3 } } }
+                \tl_gset:Ne #5 { \int_eval:n { \seq_item:Nn \l__tongjithesis_date_seq { 4 } } }
+              }
+              {
+                \msg_error:nnne { tongjithesis } { setup-date-invalid } {#1}
+                  { \exp_not:V \l__tongjithesis_date_tl }
+              }
+          }
+          {
+            \msg_error:nnne { tongjithesis } { setup-date } {#1}
+              { \exp_not:V \l__tongjithesis_date_tl }
+          }
+      }
+  }
+
+% PDF 标题取中文题名：为封面换行写的 \\、\\* 与 \\[<间距>] 以及段落（\par、空行）
+% 都改为一个空格，再交给 hyperref；题名中常用的本类命令在 PDF 字符串中写作纯文本
+% （见 hyperref 之后的 \pdfstringdefDisableCommands）。
+\cs_new_protected:Npn \__tongjithesis_pdf_title:n #1
+  {
+    \tl_set:Nn \l__tongjithesis_pdf_tl {#1}
+    \regex_replace_all:nnN { \c{\\} \*? (?: \[ [^\]]* \] )? | \c{par} } { \x20 }
+      \l__tongjithesis_pdf_tl
+    \regex_replace_all:nnN { \s+ } { \x20 } \l__tongjithesis_pdf_tl
+    \regex_replace_all:nnN { \A \s | \s \Z } { } \l__tongjithesis_pdf_tl
+    \exp_args:Ne \hypersetup
+      { pdftitle = { \exp_not:V \l__tongjithesis_pdf_tl } }
+  }
+
+% \__tongjithesis_setup_choice:nNn {<键>} {<可选值>} {<代码>}：取值有限的键，
+% <代码> 中 \l_keys_choice_tl 为选中的值。
+\cs_new_protected:Npn \__tongjithesis_setup_choice:nNn #1#2#3
+  {
+    \keys_define:nn { tongjithesis / setup }
+      {
+        #1 .choices:Vn = #2 {#3} ,
+        #1 .value_required:n = true ,
+        #1 / unknown .code:n =
+          \msg_error:nnnne { tongjithesis } { setup-value } {#1} {##1}
+            { \clist_use:Nn #2 { ,~ } } ,
+      }
+  }
+
+\keys_define:nn { tongjithesis / setup }
+  {
+    school               .tl_gset:N = \tongjischool ,
+    major                .tl_gset:N = \tongjimajor ,
+    student-id           .tl_gset:N = \tongjiauthornumber ,
+    % 作者同时写入 PDF 文档属性；盲审版本不写。
+    author               .code:n    =
+      {
+        \tl_gset:Nn \tongjiauthor {#1}
+        \iftongjithesis@blind \else \hypersetup { pdfauthor = {#1} } \fi
+      } ,
+    title                .code:n    =
+      {
+        \tl_gset:Nn \tongjithesistitle {#1}
+        \__tongjithesis_pdf_title:n {#1}
+      } ,
+    subtitle             .tl_gset:N = \tongjithesissubtitle ,
+    title-en             .tl_gset:N = \tongjithesistitleeng ,
+    subtitle-en          .tl_gset:N = \tongjithesissubtitleeng ,
+    advisor              .tl_gset:N = \tongjithesisadvisor ,
+    date                 .code:n    =
+      {
+        \__tongjithesis_date_gset:nnNNN { date } {#1}
+          \tongjithesisyear \tongjithesismonth \tongjithesisday
+      } ,
+    abstract-title       .tl_gset:N = \tongjiabstracttitle ,
+    abstract-subtitle    .tl_gset:N = \tongjiabstractsubtitle ,
+    abstract-title-en    .tl_gset:N = \tongjiabstracttitleeng ,
+    abstract-subtitle-en .tl_gset:N = \tongjiabstractsubtitleeng ,
+    info-abstract        .tl_gset:N = \tongjiinfoabstract ,
+    info-drawings        .tl_gset:N = \tongjiinfodrawings ,
+    % 正文总字数：毕业设计与毕业论文两行都读这一个值（\infowordcount 与
+    % \infothesiswords 两个旧命令仍分别写入各自的一行）。
+    info-words           .code:n    =
+      {
+        \tl_gset:Nn \tongjiinfowordcount {#1}
+        \tl_gset:Nn \tongjiinfothesiswords {#1}
+      } ,
+    info-materials       .tl_gset:N = \tongjiinfomaterials ,
+    start-date           .code:n    =
+      {
+        \__tongjithesis_date_gset:nnNNN { start-date } {#1}
+          \tongjitaskbookstartyear \tongjitaskbookstartmonth \tongjitaskbookstartday
+        \bool_gset_true:N \g__tongjithesis_period_bool
+      } ,
+    end-date             .code:n    =
+      {
+        \__tongjithesis_date_gset:nnNNN { end-date } {#1}
+          \tongjitaskbookendyear \tongjitaskbookendmonth \tongjitaskbookendday
+        \bool_gset_true:N \g__tongjithesis_period_bool
+      } ,
+    unknown              .code:n    = \__tongjithesis_setup_unknown: ,
+  }
+% 成果类型：thesis（毕业论文）、design（毕业设计）、engineering（工程设计类毕业设计，
+% 摘要页标题为“设计总说明”）。
+\__tongjithesis_setup_choice:nNn { info-type } \c__tongjithesis_info_type_clist
+  { \tl_gset_eq:NN \tongjiinfotype \l_keys_choice_tl }
+% 中期报告“专业审核意见”复选框：none（默认，两格留空，打印后手写）、agree、disagree。
+\__tongjithesis_setup_choice:nNn { midterm-decision }
+  \c__tongjithesis_midterm_decision_clist
+  {
+    \str_if_eq:VnTF \l_keys_choice_tl { none }
+      { \tl_gclear:N \tongjimidtermdecision }
+      { \tl_gset_eq:NN \tongjimidtermdecision \l_keys_choice_tl }
+  }
+% 未设置的字段为空。
+\clist_map_inline:nn
+  {
+    \tongjiauthor, \tongjithesistitle, \tongjithesisyear, \tongjithesismonth,
+    \tongjithesisday, \tongjiinfotype, \tongjiinfowordcount, \tongjiinfothesiswords,
+    \tongjitaskbookstartyear, \tongjitaskbookstartmonth, \tongjitaskbookstartday,
+    \tongjitaskbookendyear, \tongjitaskbookendmonth, \tongjitaskbookendday,
+    \tongjitaskbookweeks, \tongjimidtermdecision
+  }
+  { \tl_if_exist:NF #1 { \tl_new:N #1 } }
+
+% 未知的键：类选项提示写到 \documentclass；否则给出编辑距离最近的键（相差不超过
+% 键长的三分之一，至少 1）。
+\int_new:N \l__tongjithesis_distance_int
+\int_new:N \l__tongjithesis_best_int
+\tl_new:N \l__tongjithesis_nearest_tl
+\str_new:N \l__tongjithesis_distance_a_str
+\str_new:N \l__tongjithesis_distance_b_str
+\intarray_new:Nn \g__tongjithesis_distance_back_intarray { 65 }
+\intarray_new:Nn \g__tongjithesis_distance_prev_intarray { 65 }
+\intarray_new:Nn \g__tongjithesis_distance_cur_intarray { 65 }
+% \__tongjithesis_distance:nn {<a>} {<b>}：两串（各取前 64 个字符）的编辑距离
+% （插入、删除、替换与相邻交换各计 1），存入 \l__tongjithesis_distance_int。
+\cs_new_protected:Npn \__tongjithesis_distance:nn #1#2
+  {
+    \str_set:Ne \l__tongjithesis_distance_a_str { \str_range:nnn {#1} { 1 } { 64 } }
+    \str_set:Ne \l__tongjithesis_distance_b_str { \str_range:nnn {#2} { 1 } { 64 } }
+    \int_step_inline:nnn { 0 } { \str_count:N \l__tongjithesis_distance_b_str }
+      { \intarray_gset:Nnn \g__tongjithesis_distance_prev_intarray { ##1 + 1 } {##1} }
+    \int_step_inline:nn { \str_count:N \l__tongjithesis_distance_a_str }
+      {
+        \intarray_gset:Nnn \g__tongjithesis_distance_cur_intarray { 1 } {##1}
+        \int_step_inline:nn { \str_count:N \l__tongjithesis_distance_b_str }
+          {
+            \intarray_gset:Nnn \g__tongjithesis_distance_cur_intarray { ####1 + 1 }
+              {
+                \int_min:nn
+                  {
+                    \int_min:nn
+                      { \intarray_item:Nn \g__tongjithesis_distance_prev_intarray { ####1 + 1 } + 1 }
+                      { \intarray_item:Nn \g__tongjithesis_distance_cur_intarray { ####1 } + 1 }
+                  }
+                  {
+                    \intarray_item:Nn \g__tongjithesis_distance_prev_intarray { ####1 }
+                    + \str_if_eq:eeTF
+                        { \str_item:Nn \l__tongjithesis_distance_a_str {##1} }
+                        { \str_item:Nn \l__tongjithesis_distance_b_str {####1} }
+                        { 0 } { 1 }
+                  }
+              }
+            \bool_lazy_all:nT
+              {
+                { \int_compare_p:nNn {##1} > { 1 } }
+                { \int_compare_p:nNn {####1} > { 1 } }
+                {
+                  \str_if_eq_p:ee
+                    { \str_item:Nn \l__tongjithesis_distance_a_str {##1} }
+                    { \str_item:Nn \l__tongjithesis_distance_b_str { ####1 - 1 } }
+                }
+                {
+                  \str_if_eq_p:ee
+                    { \str_item:Nn \l__tongjithesis_distance_a_str { ##1 - 1 } }
+                    { \str_item:Nn \l__tongjithesis_distance_b_str {####1} }
+                }
+              }
+              {
+                \intarray_gset:Nnn \g__tongjithesis_distance_cur_intarray { ####1 + 1 }
+                  {
+                    \int_min:nn
+                      { \intarray_item:Nn \g__tongjithesis_distance_cur_intarray { ####1 + 1 } }
+                      { \intarray_item:Nn \g__tongjithesis_distance_back_intarray { ####1 - 1 } + 1 }
+                  }
+              }
+          }
+        \int_step_inline:nn { \str_count:N \l__tongjithesis_distance_b_str + 1 }
+          {
+            \intarray_gset:Nnn \g__tongjithesis_distance_back_intarray {####1}
+              { \intarray_item:Nn \g__tongjithesis_distance_prev_intarray {####1} }
+            \intarray_gset:Nnn \g__tongjithesis_distance_prev_intarray {####1}
+              { \intarray_item:Nn \g__tongjithesis_distance_cur_intarray {####1} }
+          }
+      }
+    \int_set:Nn \l__tongjithesis_distance_int
+      {
+        \intarray_item:Nn \g__tongjithesis_distance_prev_intarray
+          { \str_count:N \l__tongjithesis_distance_b_str + 1 }
+      }
+  }
+\cs_generate_variant:Nn \__tongjithesis_distance:nn { V }
+\cs_new_protected:Npn \__tongjithesis_setup_unknown:
+  {
+    \keys_if_exist:nVTF { tongjithesis / option } \l_keys_key_str
+      { \msg_error:nne { tongjithesis } { setup-class-option } { \l_keys_key_str } }
+      {
+        \tl_clear:N \l__tongjithesis_nearest_tl
+        \int_set:Nn \l__tongjithesis_best_int
+          { \int_max:nn { 1 } { \int_div_truncate:nn { \str_count:N \l_keys_key_str } { 3 } } + 1 }
+        \clist_map_inline:Nn \c__tongjithesis_setup_keys_clist
+          {
+            \__tongjithesis_distance:Vn \l_keys_key_str {##1}
+            \int_compare:nNnT \l__tongjithesis_distance_int < \l__tongjithesis_best_int
+              {
+                \int_set_eq:NN \l__tongjithesis_best_int \l__tongjithesis_distance_int
+                \tl_set:Nn \l__tongjithesis_nearest_tl {##1}
+              }
+          }
+        \msg_error:nnee { tongjithesis } { setup-unknown-key }
+          { \l_keys_key_str } { \exp_not:V \l__tongjithesis_nearest_tl }
+      }
+  }
+
+\NewDocumentCommand \tjsetup { +m }
+  {
+    % 键与键之间的空行（顶层的 \par）去掉，花括号内的段落不受影响。
+    \tl_set:Nn \l__tongjithesis_setup_tl {#1}
+    \tl_remove_all:Nn \l__tongjithesis_setup_tl { \par }
+    \bool_gset_false:N \g__tongjithesis_period_bool
+    \keys_set:nV { tongjithesis / setup } \l__tongjithesis_setup_tl
+    \bool_if:NT \g__tongjithesis_period_bool { \tj@taskbookweeks }
+  }
+
+% 旧的信息命令（v1.6.0 及之前）仍然有效，各在首次使用时警告一次，提示改用的键。
+\cs_new_protected:Npn \__tongjithesis_deprecated:nn #1#2
+  {
+    \bool_if_exist:cF { g__tongjithesis_deprecated_#1_bool }
+      {
+        \bool_new:c { g__tongjithesis_deprecated_#1_bool }
+        \msg_warning:nnnn { tongjithesis } { deprecated-command } {#1} {#2}
+      }
+  }
+\NewDocumentCommand \school { m }
+  {
+    \__tongjithesis_deprecated:nn { school } { school~=~... }
+    \tjsetup { school = {#1} }
+  }
+\NewDocumentCommand \major { m }
+  {
+    \__tongjithesis_deprecated:nn { major } { major~=~... }
+    \tjsetup { major = {#1} }
+  }
+\NewDocumentCommand \student { m m }
+  {
+    \__tongjithesis_deprecated:nn { student } { student-id~=~...,~author~=~... }
+    \tjsetup { student-id = {#1}, author = {#2} }
+  }
+\NewDocumentCommand \thesistitle { m m }
+  {
+    \__tongjithesis_deprecated:nn { thesistitle } { title~=~...,~subtitle~=~... }
+    \tjsetup { title = {#1}, subtitle = {#2} }
+  }
+\NewDocumentCommand \thesistitleeng { m m }
+  {
+    \__tongjithesis_deprecated:nn { thesistitleeng } { title-en~=~...,~subtitle-en~=~... }
+    \tjsetup { title-en = {#1}, subtitle-en = {#2} }
+  }
+\NewDocumentCommand \abstracttitle { m m }
+  {
+    \__tongjithesis_deprecated:nn { abstracttitle }
+      { abstract-title~=~...,~abstract-subtitle~=~... }
+    \tjsetup { abstract-title = {#1}, abstract-subtitle = {#2} }
+  }
+\NewDocumentCommand \abstracttitleeng { m m }
+  {
+    \__tongjithesis_deprecated:nn { abstracttitleeng }
+      { abstract-title-en~=~...,~abstract-subtitle-en~=~... }
+    \tjsetup { abstract-title-en = {#1}, abstract-subtitle-en = {#2} }
+  }
+\NewDocumentCommand \thesisadvisor { m }
+  {
+    \__tongjithesis_deprecated:nn { thesisadvisor } { advisor~=~... }
+    \tjsetup { advisor = {#1} }
+  }
+% 旧命令的年、月、日原样保存（不要求数字），与 v1.6.0 的输出一致。
+\NewDocumentCommand \thesisdate { m m m }
+  {
+    \__tongjithesis_deprecated:nn { thesisdate } { date~=~YYYY-MM-DD }
+    \tl_gset:Nn \tongjithesisyear {#1}
+    \tl_gset:Nn \tongjithesismonth {#2}
+    \tl_gset:Nn \tongjithesisday {#3}
+  }
+\NewDocumentCommand \infotype { m }
+  {
+    \__tongjithesis_deprecated:nn { infotype } { info-type~=~... }
+    \tl_if_blank:nTF {#1}
+      { \tl_gclear:N \tongjiinfotype }
+      { \tjsetup { info-type = {#1} } }
+  }
+\NewDocumentCommand \infoabstract { +m }
+  {
+    \__tongjithesis_deprecated:nn { infoabstract } { info-abstract~=~... }
+    \tl_gset:Nn \tongjiinfoabstract {#1}
+  }
+\NewDocumentCommand \infodrawings { m }
+  {
+    \__tongjithesis_deprecated:nn { infodrawings } { info-drawings~=~... }
+    \tjsetup { info-drawings = {#1} }
+  }
+\NewDocumentCommand \infowordcount { m }
+  {
+    \__tongjithesis_deprecated:nn { infowordcount } { info-words~=~... }
+    \tl_gset:Nn \tongjiinfowordcount {#1}
+  }
+\NewDocumentCommand \infothesiswords { m }
+  {
+    \__tongjithesis_deprecated:nn { infothesiswords } { info-words~=~... }
+    \tl_gset:Nn \tongjiinfothesiswords {#1}
+  }
+\NewDocumentCommand \infomaterials { +m }
+  {
+    \__tongjithesis_deprecated:nn { infomaterials } { info-materials~=~... }
+    \tl_gset:Nn \tongjiinfomaterials {#1}
+  }
+\NewDocumentCommand \taskbookperiod { m m m m m m }
+  {
+    \__tongjithesis_deprecated:nn { taskbookperiod }
+      { start-date~=~YYYY-MM-DD,~end-date~=~YYYY-MM-DD }
+    \tl_gset:Nn \tongjitaskbookstartyear {#1}
+    \tl_gset:Nn \tongjitaskbookstartmonth {#2}
+    \tl_gset:Nn \tongjitaskbookstartday {#3}
+    \tl_gset:Nn \tongjitaskbookendyear {#4}
+    \tl_gset:Nn \tongjitaskbookendmonth {#5}
+    \tl_gset:Nn \tongjitaskbookendday {#6}
+    \tj@taskbookweeks
+  }
+\NewDocumentCommand \midtermdecision { m }
+  {
+    \__tongjithesis_deprecated:nn { midtermdecision } { midterm-decision~=~... }
+    \tl_if_blank:nTF {#1}
+      { \tjsetup { midterm-decision = none } }
+      { \tjsetup { midterm-decision = {#1} } }
+  }
+\ExplSyntaxOff
 
 % 设置封面
 \newcommand{\MakeCover}{
@@ -1557,7 +2130,7 @@
       \pagestyle{empty}% 防止多页封面在第二页出现页码（titlepage 只 \thispagestyle empty）
       \vfill
 
-      \includegraphics[height=2.5cm]{figures/tongji.pdf}\\
+      \includegraphics[height=2.5cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
 
       \tjfonttitle\MakeUppercase{\textbf{\tongjiuniversityeng}}\\
       % \vskip 20pt
@@ -1584,12 +2157,6 @@
 }
 
 % 设置信息说明页
-\newcommand{\infotype}[1]{\def\tongjiinfotype{#1}}
-\newcommand{\infoabstract}[1]{\def\tongjiinfoabstract{#1}}
-\newcommand{\infodrawings}[1]{\def\tongjiinfodrawings{#1}}
-\newcommand{\infowordcount}[1]{\def\tongjiinfowordcount{#1}}
-\newcommand{\infothesiswords}[1]{\def\tongjiinfothesiswords{#1}}
-\newcommand{\infomaterials}[1]{\def\tongjiinfomaterials{#1}}
 \newsavebox{\tj@titlebox}
 \newlength{\tj@titledp}
 \newcommand{\infoline}[2]{%
@@ -1771,7 +2338,7 @@
 \definecolor{tjnotegray}{HTML}{ADADAD}
 \definecolor{tjhintgray}{HTML}{747474}
 
-% 任务书专用信息：起讫时间（其余字段复用 \school/\major/\student/\thesistitle/…）
+% 任务书专用信息：起讫时间（\tjsetup 的 start-date、end-date；其余字段与论文共用）。
 % 周数由起讫日期自动换算（向上取整），无需手动填写。
 \RequirePackage{pgfcalendar}
 \newcount\tj@julianstart
@@ -1782,27 +2349,34 @@
 \newcommand{\tj@zeropad}[1]{%
   \ifnum\numexpr#1\relax<10 0\the\numexpr#1\relax\else\the\numexpr#1\relax\fi
 }
-\newcommand{\taskbookperiod}[6]{%
-  \def\tongjitaskbookstartyear{#1}\def\tongjitaskbookstartmonth{#2}\def\tongjitaskbookstartday{#3}%
-  \def\tongjitaskbookendyear{#4}\def\tongjitaskbookendmonth{#5}\def\tongjitaskbookendday{#6}%
-  \pgfcalendardatetojulian{#1-\tj@zeropad{#2}-\tj@zeropad{#3}}{\tj@julianstart}%
-  \pgfcalendardatetojulian{#4-\tj@zeropad{#5}-\tj@zeropad{#6}}{\tj@julianend}%
+% \tj@taskbookweeks：起讫日期都已填写时换算周数，否则周数留空。
+\newcommand{\tj@taskbookweeks}{%
+  \ifboolexpr{test {\ifdefempty{\tongjitaskbookstartyear}} or test {\ifdefempty{\tongjitaskbookstartmonth}}
+    or test {\ifdefempty{\tongjitaskbookstartday}} or test {\ifdefempty{\tongjitaskbookendyear}}
+    or test {\ifdefempty{\tongjitaskbookendmonth}} or test {\ifdefempty{\tongjitaskbookendday}}}
+    {\gdef\tongjitaskbookweeks{}}%
+    {\tj@taskbookweeks@compute}%
+}
+\newcommand{\tj@taskbookweeks@compute}{%
+  \pgfcalendardatetojulian{\tongjitaskbookstartyear-\tj@zeropad{\tongjitaskbookstartmonth}-\tj@zeropad{\tongjitaskbookstartday}}{\tj@julianstart}%
+  \pgfcalendardatetojulian{\tongjitaskbookendyear-\tj@zeropad{\tongjitaskbookendmonth}-\tj@zeropad{\tongjitaskbookendday}}{\tj@julianend}%
   \ifnum\tj@julianend<\tj@julianstart
-    \ClassError{tongjithesis}{\string\taskbookperiod: end date is before start date}{Swap the start/end date arguments of \string\taskbookperiod.}%
+    \ClassError{tongjithesis}{The task book's end-date is before its start-date}{Swap the values of start-date and end-date in \string\tjsetup.}%
+    \gdef\tongjitaskbookweeks{0}%
+  \else
+    % \numexpr's "/" rounds to nearest (ties away from zero), not truncates,
+    % so a plain (delta+7-1)/7 ceiling-division trick silently over-counts by
+    % one week for many date ranges. \divide truncates (unlike \numexpr's "/"),
+    % so compute the sum with \numexpr and only then \divide.
+    \tj@weeks=\numexpr\tj@julianend-\tj@julianstart+7\relax
+    \divide\tj@weeks by 7
+    \xdef\tongjitaskbookweeks{\the\tj@weeks}%
   \fi
-  % \numexpr's "/" rounds to nearest (ties away from zero), not truncates,
-  % so a plain (delta+7-1)/7 ceiling-division trick silently over-counts by
-  % one week for many date ranges. \divide truncates (unlike \numexpr's "/"),
-  % so compute the sum with \numexpr and only then \divide.
-  \tj@weeks=\numexpr\tj@julianend-\tj@julianstart+7\relax
-  \divide\tj@weeks by 7
-  \edef\tongjitaskbookweeks{\the\tj@weeks}%
 }
 
-% 中期报告专用信息：专业审核意见的“同意/不同意”复选框（可选，默认留空——
-% 该项通常由专业负责人在打印后手写勾选；若需要提前在电子版中标注，
-% 可调用 \midtermdecision{agree} 或 \midtermdecision{disagree}）。
-\newcommand{\midtermdecision}[1]{\def\tongjimidtermdecision{#1}}
+% 中期报告专用信息：专业审核意见的“同意/不同意”复选框由 \tjsetup 的 midterm-decision
+% 键设置（默认 none 两格留空，通常由专业负责人在打印后手写勾选；需要提前在电子版中
+% 标注时设为 agree 或 disagree），中期报告正文读取 \tongjimidtermdecision。
 
 % 表格环境：课题信息表 / 签字区专用，字段文字取四号宋体。
 % 字体显式声明为 \songti：三份行政表格的课题信息表为四号宋体，与论文封面
@@ -1824,7 +2398,7 @@
 % 课题信息表：任务书/开题报告/中期报告共用。沿用论文封面 \MakeCover 的版式——
 % 整体居中，每个字段独占一行，用 \ulinecentered 定宽下划线：下划线长度、位置
 % 不随是否填写而变化（空则为纯下划线，内容过长则在定宽内居中换行），与论文
-% 封面风格统一。
+% 封面风格统一。blind=true 时学生姓名与学号留空，与论文封面一致。
 \newcommand{\tj@formsubjecttable}{%
   \begin{center}
     \begin{tjformtable}{M{5em}M{22em}}
@@ -1832,8 +2406,8 @@
       副\enskip{}标\enskip{}题 & \ulinecentered{\tongjithesissubtitle} \\
       学\quad{}\quad{}院 & \ulinecentered{\tongjischool} \\
       专\quad{}\quad{}业 & \ulinecentered{\tongjimajor} \\
-      学生姓名 & \ulinecentered{\tongjiauthor} \\
-      学\quad{}\quad{}号 & \ulinecentered{\tongjiauthornumber} \\
+      学生姓名 & \ulinecentered{\tjblind{\tongjiauthor}{}} \\
+      学\quad{}\quad{}号 & \ulinecentered{\tjblind{\tongjiauthornumber}{}} \\
     \end{tjformtable}
   \end{center}%
 }
@@ -1929,7 +2503,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 任务书}\par
     \vspace{3\baselineskip}
@@ -1962,7 +2536,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 开题报告}\par
     \vspace{3\baselineskip}
@@ -1981,7 +2555,7 @@
   \global\tjbindinglinefalse
   \begin{center}
     \vspace*{2\baselineskip}
-    \includegraphics[height=1.7cm]{figures/tongji.pdf}\\
+    \includegraphics[height=1.7cm,alt={同济大学校名题字}]{figures/tongji.pdf}\\
     \vspace{1em}
     {\heiti\tjfontformtitle\selectfont \tjformheadertext 中期报告}\par
     \vspace{3\baselineskip}
@@ -2017,13 +2591,10 @@
 % 设置全角句号替换为全角点号
 % fullwidthstop=dot：将句号（。U+3002）替换为全角句点（．U+FF0E）
 % ctex/xeCJK 的 PunctStyle 仅控制标点间距，不做字符映射，故需 \catcode 方案
-% 兼容旧版 boolean 写法（v1.3.1 及之前），true 同 dot
+% （旧版布尔写法 fullwidthstop=true 在选项处理时已归为 dot）
+% 先设开关再判断：\catcode 须在读入后面的 。 之前生效，故不能写在宏参数中。
 \newif\iftongjithesis@fullwidth@active
-\tongjithesis@fullwidth@activefalse
-\expandafter\ifstrequal\expandafter{\tongjithesis@fullwidthstop}{dot}
-  {\tongjithesis@fullwidth@activetrue}{}
-\expandafter\ifstrequal\expandafter{\tongjithesis@fullwidthstop}{true}
-  {\tongjithesis@fullwidth@activetrue}{}
+\ifdefstring{\tongjithesis@fullwidthstop}{dot}{\tongjithesis@fullwidth@activetrue}{}
 \iftongjithesis@fullwidth@active
   \catcode`\。=\active
   \newcommand{。}{\ifmmode\text{．}\else ．\fi}%
