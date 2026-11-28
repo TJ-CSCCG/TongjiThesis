@@ -147,6 +147,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
   1. 下载最新 Release 中的 [`TongjiThesis-style.zip`][style-zip]，删除项目中原有的 `style/`，换成压缩包中的 `style/`（Overleaf 上先删除 `style` 文件夹，再上传新文件）。
   2. 阅读 [CHANGELOG](../CHANGELOG.md) 中自己所用版本之后的条目（v1.5.0 之前的版本见 Release 说明），按其中的变化修改 `main.tex`，例如 v1.6.0 起用 `fontset=auto` 代替 `fontset=fandol`。
   3. `make.bat`、`Makefile`、`latexmkrc` 有修正时一并替换，然后运行 `make cleanall` 再编译，核对输出的变化。
+  4. v1.6.0 及之前，写错的选项值以及 `\infotype`、`\midtermdecision` 写错的值会被静默接受；更新后它们会报错并列出可用的值，按提示修改 `\documentclass[...]` 与 `chapters/metadata.tex`。旧的信息命令（`\school`、`\thesistitle` 等）仍可使用，编译时提示应改用的 `\tjsetup` 键。
 - **相关**：[#58]、[#60]、[#143]
 
 ### 其他
@@ -308,6 +309,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
   1. Download [`TongjiThesis-style.zip`][style-zip] from the latest release, delete the project's old `style/` and put the one from the zip in its place (on Overleaf, delete the `style` folder first, then upload the new files).
   2. Read the [CHANGELOG](../CHANGELOG.md) entries after your version (for versions before v1.5.0, the release notes) and change `main.tex` to match, for example `fontset=auto` in place of `fontset=fandol` from v1.6.0.
   3. Replace `make.bat`, `Makefile` and `latexmkrc` too when they changed, then run `make cleanall`, build, and check what changed in the output.
+  4. Up to v1.6.0 a wrong option value, or a wrong value for `\infotype` or `\midtermdecision`, was accepted silently; after updating it is an error that lists the valid values, so fix `\documentclass[...]` and `chapters/metadata.tex` as it says. The old metadata commands (`\school`, `\thesistitle`, ...) still work and warn with the `\tjsetup` key to use instead.
 - **Issues**: [#58], [#60], [#143]
 
 ### Other

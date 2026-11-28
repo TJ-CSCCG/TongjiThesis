@@ -86,14 +86,14 @@
   { thesis, taskbook, proposal, midterm }
 
 % \__tongjithesis_option_choice:nNn {<选项>} {<可选值>} {<默认值>}：选中的值存入
-% \tongjithesis@<选项>；其他值报错并列出可选值。
+% \tongjithesis@<选项>；其他值报错并列出可选值。只写选项名时取默认值（同 kvoptions）。
 \cs_new_protected:Npn \__tongjithesis_option_choice:nNn #1#2#3
   {
     \keys_define:nn { tongjithesis / option }
       {
         #1 .choices:Vn = #2
           { \tl_set_eq:cN { tongjithesis@#1 } \l_keys_choice_tl } ,
-        #1 .value_required:n = true ,
+        #1 .default:n = #3 ,
         #1 .usage:n = load ,
         #1 .initial:n = #3 ,
         #1 / unknown .code:n =
