@@ -28,7 +28,7 @@ LaTeX template for Tongji University undergraduate thesis (design).
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Overleaf**       | [Open the latest version in Overleaf](https://www.overleaf.com/docs?engine=xelatex&main_document=main.tex&snip_uri=https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-overleaf.zip) to create a project in one click; see [Using Overleaf](#using-overleaf) |
 | **Local**          | Install [TeX Live 2026+](https://tug.org/texlive/quickinstall.html), clone the repo, run `make`                                                         |
-| **GitHub Actions** | [Build and download the thesis or forms](#compiling-in-github-actions) in your fork                                                                     |
+| **GitHub Actions** | Create a private repository from the template; each push [builds the thesis and forms for download](#compiling-in-github-actions) |
 
 > [!TIP]
 > This template is tested against **TeX Live 2026** in CI. If you encounter unexplained compilation errors locally, please check and upgrade your TeX Live to 2026 first.
@@ -60,23 +60,22 @@ The version in Overleaf's [template gallery](https://www.overleaf.com/latex/temp
 
 #### Compiling in GitHub Actions
 
-Open **Actions** in your fork and enable workflows if prompted. You can then compile in either of these ways:
+You can compile the thesis on GitHub without installing TeX:
 
-- Push a change to a thesis source file, such as `chapters/metadata.tex`, on `master` or `dev` to start the `CI` workflow automatically.
-- If you keep your thesis on another branch, open **Actions → CI → Run workflow**, select your thesis branch, then click **Run workflow**. This also works when you have only changed ignored files such as the README.
+1. On this repository's page, click **Use this template → Create a new repository** and choose **Private**. A fork cannot be made private, so a draft in a fork is visible to everyone; write your thesis in a private repository.
+2. Edit and push your sources in the new repository (for example `chapters/metadata.tex`) and the `Thesis` workflow compiles them. You can also run it from **Actions → Thesis → Run workflow** and choose the branch that holds your thesis.
+3. Open the run and download the PDFs under **Summary → Artifacts**. Each archive is named after the document it holds and is kept for 30 days:
 
-Open the run for your commit. Under **Summary → Artifacts**, each archive is named after the PDF inside it. The thesis and the three forms are built separately:
-
-| Document | Artifact |
+| File you need | Artifact |
 | --- | --- |
-| Thesis (`main.tex`, XeLaTeX on Linux) | `tongjithesis-linux-xelatex` |
-| Task book | `tongjithesis-taskbook` |
-| Proposal | `tongjithesis-proposal` |
-| Midterm report | `tongjithesis-midterm` |
+| Thesis (`main.tex`) | `thesis` |
+| Task book | `taskbook` |
+| Proposal | `proposal` |
+| Midterm report | `midterm` |
 
-These archives are kept for 30 days. `all-compiled-documents` holds every PDF of the run and is kept for 90 days.
+The `Thesis` workflow uses the Zhongyi fonts of the Word template (`make fonts`) and runs on one Linux machine, so a run takes a few minutes. In a private repository the runs count against your account's [free GitHub Actions minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions), which are ample for a thesis. When a build fails, open the **Show the errors** step of the `thesis` job and read the first error it lists.
 
-The `tongjithesis-linux-xelatex-*` and `tongjithesis-linux-lualatex-*` artifacts with a suffix exercise template options, and `tongjithesis-ctan-example` contains the distribution example. If no run appears, check the branch and the [workflow triggers](.github/workflows/ci.yml). If a run exists but your PDF is missing, open the corresponding `build` or `build-forms` job and check its compilation log.
+The repository's other workflows (`CI`, `Publish` and the rest) run only in TJ-CSCCG/TongjiThesis and skip themselves in your copy.
 
 ### Local Use
 
