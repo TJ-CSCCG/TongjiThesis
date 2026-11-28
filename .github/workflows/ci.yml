@@ -79,6 +79,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      # release-please writes one version into package.json and every
+      # \Provides* line under style/ (release-please-config.json's
+      # extra-files). A line it misses would ship a class, cfg or .def that
+      # names another version, so every commit, release commits included,
+      # checks them here. No TeX needed.
+      - name: Check every version line matches package.json
+        run: |
+          expected="v$(jq -r .version package.json)"
+          status=0
+          for f in $(git ls-files style | grep -E '\.(cls|cfg|def)$'); do
+            ver=$(sed -nE 's/.*\\Provides(Class|File|Package)\{[^}]*\}\[(v[^] ]+).*/\2/p' "$f" | head -n 1)
+            if [ "$ver" != "$expected" ]; then
+              echo "::error file=$f::$f says '${ver:-no version}', package.json says '$expected'"
+              status=1
+            fi
+          done
+          [ "$status" -eq 0 ] && echo "Every version line under style/ says $expected."
+          exit "$status"
+
       - name: Find a passed tree this commit only versions
         id: proven
         env:
