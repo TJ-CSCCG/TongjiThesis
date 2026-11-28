@@ -179,7 +179,7 @@ The information the cover, the info page and the 3 forms need is set with `\tjse
 }
 ```
 
-The compiled template guide (chapter 1, "填写论文信息") lists every key. The commands from before v1.7.0, such as `\school`, `\student` and `\thesistitle`, still work and warn with the key to use instead.
+The compiled template guide (chapter 1, "填写论文信息") lists every key. The commands of v1.6.0 and earlier, such as `\school`, `\student` and `\thesistitle`, still work and warn with the key to use instead.
 
 ### Task Book / Opening Report / Mid-term Report
 

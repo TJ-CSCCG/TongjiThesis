@@ -1695,7 +1695,7 @@
   }
 \msg_new:nnn { tongjithesis } { deprecated-command }
   {
-    \iow_char:N \\#1~is~deprecated~since~v1.7.0;~use~
+    \iow_char:N \\#1~is~deprecated;~use~
     \iow_char:N \\tjsetup \iow_char:N \{ #2 \iow_char:N \} ~instead~
     (\msg_line_context:).
   }
