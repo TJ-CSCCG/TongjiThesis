@@ -143,6 +143,11 @@
 \captionsetup{labelsep=tj@grad@space,font+=tj@grad@single}
 \captionsetup[figure]{skip=6bp}
 \captionsetup[table]{skip=6bp}
+% 续表（指南 3.4.2）：表格转页接排时，只需在续表上方居中注明“续表”，续表的表头重复排出；
+% 转页处的表尾只有底线，不写“续下页”。
+\renewcommand{\tjlongtablecont}[1]{%
+  \multicolumn{#1}{c}{\zihao{5}\songti\tj@lang{续表}{\tablename~\thetable\ (continued)}}\\}
+\renewcommand{\tjlongtablefoot}[1]{\bottomrule}
 
 % ------------------------------------------
 % 目录

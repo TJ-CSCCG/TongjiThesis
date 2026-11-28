@@ -126,8 +126,8 @@
 更复杂的表格可以借助 \href{https://www.tablesgenerator.com/}{Tables Generator} 生成 \LaTeX{} 代码。该工具可以设置表格的列数、行数、内容、格式、颜色等属性，支持常用的表格类型和样式，并能实时生成代码、预览效果，避免手写代码出错。
 
 
-如某个表需要转页接排，可以用 \pkg{longtable} 实现。接排时表题省略，表头应重复书
-写，并在右上方写“续表 X”，如\cref{tab:performance}。
+如某个表需要转页接排，可以用 \pkg{longtable} 实现。\tjifgraduate{接排时只需在续表上方居中注明“续表”，表头应重复排出}{接排时表题省略，表头应重复书
+写，并在右上方写“续表 X”}，如\cref{tab:performance}。
 
 \begin{ThreePartTable}
   \begin{TableNotes}
@@ -157,8 +157,7 @@
                            & {(s)}            & {(KB)}              \\
     \midrule
     \endhead
-    \hline
-    \multicolumn{7}{r}{续下页}
+    \tjlongtablefoot{7}
     \endfoot
     \insertTableNotes
     \endlastfoot

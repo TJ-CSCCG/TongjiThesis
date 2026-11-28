@@ -1491,6 +1491,13 @@
 \newcommand{\tjlongtablecont}[1]{%
   \multicolumn{#1}{r@{\hspace{2em}}}{\zihao{5}\songti\tj@lang{续表~\thetable}{\tablename~\thetable\ (continued)}}\\%
 }
+% 转页处的表尾：横线与右对齐的“续下页”。用法：在 longtable 的 \endfoot 之前调用
+% \tjlongtablefoot{列数}。研究生学位论文的续表与表尾见 tongji-graduate.def。
+\newcommand{\tjlongtablefoot}[1]{\hline\multicolumn{#1}{r}{\tj@lang{续下页}{continued on next page}}}
+% \tjifgraduate{<研究生>}{<本科>}：硕士、博士学位论文（degree=master|doctor）取第一个参数，本科取
+% 第二个；供本科与研究生共用的文字（如示例章节）写出各自的规定。
+\newcommand{\tjifgraduate}{%
+  \iftongjithesis@bachelor\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
 
 % 大段引文（撰写规范（十四））：超过 4 行的引文独立成段，不加引号，与正文上下各空一行，
 % 整体左缩进 4 个字符、右侧与正文对齐，字体与行距同正文；出处在下一行右对齐，

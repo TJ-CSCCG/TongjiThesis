@@ -362,6 +362,9 @@
     \verb|\cs{name}|              & 排版命令名称（如 \cs{section}） \\
     \verb|\TJCircled{n}|           & 带圈数字：\TJCircled{1} \TJCircled{2} \TJCircled{3}（0–50 Unicode，51+ TikZ 画圈） \\
     \verb|\TJCircledLetter{x}|     & 带圈字母：\TJCircledLetter{A} \TJCircledLetter{b}（A–Z / a–z，或计数器名自动检测） \\
+    \verb|\tjlongtablecont{n}|     & \pkg{longtable} 续表的表头行（\cs{endhead} 中，\texttt{n} 为列数）：本科右上方写“续表~X”，研究生居中写“续表” \\
+    \verb|\tjlongtablefoot{n}|     & \pkg{longtable} 转页处的表尾（\cs{endfoot} 前）：本科写“续下页”，研究生只有底线 \\
+    \verb|\tjifgraduate{A}{B}|     & 硕士、博士学位论文输出 \texttt{A}，本科输出 \texttt{B} \\
     \verb|\TongjiThesis|            & 项目 Logo：\TongjiThesis \\
     \verb|\dd|, \verb|\ee|, \verb|\ii|, \verb|\jj| & 直立体微分 $\dd$、自然对数底 $\ee$、虚数单位 $\ii$、$\jj$ \\
     \bottomrule
