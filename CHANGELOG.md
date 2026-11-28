@@ -4,6 +4,33 @@
 
 Maintained automatically from [Conventional Commits](https://www.conventionalcommits.org/) by [release-please](https://github.com/googleapis/release-please) starting with v1.5.0. Do not edit by hand — both the version numbers and the entries are written when the release PR on `master` is merged.
 
+## [1.7.0](https://github.com/TJ-CSCCG/TongjiThesis/compare/v1.6.0...v1.7.0) (2026-11-28)
+
+
+### 新增 | New Features
+
+* \tjsetup and checked options, l3build tests; old metadata commands deprecated ([#156](https://github.com/TJ-CSCCG/TongjiThesis/issues/156)) ([8c8d85b](https://github.com/TJ-CSCCG/TongjiThesis/commit/8c8d85b2dadce2b25e659f83e25d60cac4046bbf))
+* a light Thesis workflow for writers' private copies ([#153](https://github.com/TJ-CSCCG/TongjiThesis/issues/153)) ([056df15](https://github.com/TJ-CSCCG/TongjiThesis/commit/056df157c893323526b02cd341e379fc62c32160))
+* add a blind option for the blind-review version of the thesis ([#151](https://github.com/TJ-CSCCG/TongjiThesis/issues/151)) ([30bac43](https://github.com/TJ-CSCCG/TongjiThesis/commit/30bac43882fddfbdda63c4d6ac647bacdc0cf602))
+* an English thesis mode (language=english) ([#157](https://github.com/TJ-CSCCG/TongjiThesis/issues/157)) ([806d51b](https://github.com/TJ-CSCCG/TongjiThesis/commit/806d51bd72f6cf481ef2e6ed829208bc5b27d4b9))
+* master's and doctoral theses (degree=master|doctor) ([#159](https://github.com/TJ-CSCCG/TongjiThesis/issues/159)) ([ba02b99](https://github.com/TJ-CSCCG/TongjiThesis/commit/ba02b9970c43528a35f3340d7ad15d7b811b02c7)), closes [#140](https://github.com/TJ-CSCCG/TongjiThesis/issues/140)
+* open the latest release in Overleaf, update mid-thesis, ship guide ([#152](https://github.com/TJ-CSCCG/TongjiThesis/issues/152)) ([fb0c91a](https://github.com/TJ-CSCCG/TongjiThesis/commit/fb0c91a47459f3d650230847b7598e7cfbff0cea))
+* opt-in PDF/A-2b output (pdfa) ([#158](https://github.com/TJ-CSCCG/TongjiThesis/issues/158)) ([a080b47](https://github.com/TJ-CSCCG/TongjiThesis/commit/a080b477f5c27d1043322d7c96e92b5a7e722f44))
+
+
+### 修正 | Fixes
+
+* graduate theses follow the 2025-10-31 example ([#160](https://github.com/TJ-CSCCG/TongjiThesis/issues/160)) ([280d38c](https://github.com/TJ-CSCCG/TongjiThesis/commit/280d38cf91f1c677135495711498ffe94d515a6f))
+
+
+### 文档与维护 | Docs & Maintenance
+
+* a release checklist and handover of release credentials ([#155](https://github.com/TJ-CSCCG/TongjiThesis/issues/155)) ([9bef584](https://github.com/TJ-CSCCG/TongjiThesis/commit/9bef584214d90a37d0b0f5e08f4bd110917ff8e6))
+* add a troubleshooting FAQ and issue forms ([#154](https://github.com/TJ-CSCCG/TongjiThesis/issues/154)) ([1ed0544](https://github.com/TJ-CSCCG/TongjiThesis/commit/1ed0544aede757bdd37995188ea6aaf93e28ff98))
+* name workflows CI, Release PR, Publish, Pages, Promote, Sync dev ([#149](https://github.com/TJ-CSCCG/TongjiThesis/issues/149)) ([c24e22d](https://github.com/TJ-CSCCG/TongjiThesis/commit/c24e22dabc9f37b849ccfce0a446b430d62b24b9))
+* stop proposing the dissertation topic to CTAN ([#150](https://github.com/TJ-CSCCG/TongjiThesis/issues/150)) ([132fe54](https://github.com/TJ-CSCCG/TongjiThesis/commit/132fe546145d42d694dbb02b8bfeb503c2ef460d))
+* test each tree once; cancel only superseded PR runs ([#148](https://github.com/TJ-CSCCG/TongjiThesis/issues/148)) ([e9f61b1](https://github.com/TJ-CSCCG/TongjiThesis/commit/e9f61b1684b2de16fbf774d5d293d8718ea1e9de))
+
 ## [1.6.0](https://github.com/TJ-CSCCG/TongjiThesis/compare/v1.5.1...v1.6.0) (2026-11-27)
 
 

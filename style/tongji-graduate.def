@@ -1,4 +1,4 @@
-\ProvidesFile{tongji-graduate.def}[v1.6.0 Graduate thesis format (TongjiThesis)] %x-release-please-version
+\ProvidesFile{tongji-graduate.def}[v1.7.0 Graduate thesis format (TongjiThesis)] %x-release-please-version
 % 硕士、博士学位论文（degree=master|doctor）的版式。tongjithesis.cls 在本科版式之后读入本文件，
 % 本文件改写其中与学位有关的部分，并定义研究生论文特有的部分。
 %
