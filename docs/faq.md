@@ -154,7 +154,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 封面题目过长
 
 - **现象**：题目或副标题超出封面的下划线，或换行位置不理想。
-- **解决**：在 `chapters/metadata.tex` 的 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `\abstracttitle` 与 `\abstracttitleeng`。英文题名也在 `\thesistitleeng` 中修改。
+- **解决**：在 `chapters/metadata.tex` 中 `\tjsetup` 的 `title`、`subtitle` 与 `title-en`、`subtitle-en` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `abstract-title`、`abstract-title-en` 等键。英文题名也在 `title-en` 中修改。v1.7.0 之前的版本用 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}`。
 - **相关**：[#42]、[#46]、[#54]、[#55]、[#114]、[#116]
 
 ### 提交 Issue 前
@@ -315,7 +315,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### The cover title is too long
 
 - **Symptom**: the title or subtitle runs past the cover's underline, or breaks in the wrong place.
-- **Fix**: put `\\` where the cover should break the line, in `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `\abstracttitle` and `\abstracttitleeng`. The English title is also changed in `\thesistitleeng`.
+- **Fix**: put `\\` where the cover should break the line, in the `title`, `subtitle`, `title-en` and `subtitle-en` keys of `\tjsetup` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `abstract-title`, `abstract-title-en` and their subtitle keys. The English title is also changed in `title-en`. Versions before v1.7.0 use `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}`.
 - **Issues**: [#42], [#46], [#54], [#55], [#114], [#116]
 
 ### Before filing an issue

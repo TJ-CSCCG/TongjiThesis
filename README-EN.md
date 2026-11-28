@@ -166,6 +166,21 @@ Configure in `main.tex` via `\documentclass`:
 
 An option given a value it does not have stops the compilation with an error that lists the valid values.
 
+#### Thesis Information
+
+The information the cover, the info page and the 3 forms need is set with `\tjsetup` in `chapters/metadata.tex`:
+
+```latex
+\tjsetup{
+  school     = 计算机科学与技术学院,
+  student-id = 2654321,
+  author     = 张同舟,
+  date       = 2027-06-01,
+}
+```
+
+The compiled template guide (chapter 1, "填写论文信息") lists every key. The commands from before v1.7.0, such as `\school`, `\student` and `\thesistitle`, still work and warn with the key to use instead.
+
 ### Task Book / Opening Report / Mid-term Report
 
 Beyond the thesis body (`main.tex`), the template also provides 3 standalone, independently compilable official administrative documents, sharing the school/major/student/topic information in `chapters/metadata.tex` (the advisor is a handwritten signature slot on all 3 forms and is not prefilled):
@@ -176,7 +191,7 @@ Beyond the thesis body (`main.tex`), the template also provides 3 standalone, in
 | Opening report (开题报告)   | `proposal.tex`  | `make proposal` / `.\make.bat proposal`   |
 | Mid-term report (中期报告)  | `midterm.tex`   | `make midterm` / `.\make.bat midterm`     |
 
-Build all 3 at once: `make forms` / `.\make.bat forms`. The task book's duration (in weeks) is computed automatically from `\taskbookperiod{startYear}{startMonth}{startDay}{endYear}{endMonth}{endDay}` — no manual entry needed. See the compiled template guide for details.
+Build all 3 at once: `make forms` / `.\make.bat forms`. The task book's duration (in weeks) is computed automatically from the `start-date` and `end-date` keys of `\tjsetup` (such as `start-date = 2026-09-01`), so it needs no manual entry. See the compiled template guide for details.
 
 ### Font Selection
 

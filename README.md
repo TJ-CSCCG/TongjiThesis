@@ -166,6 +166,21 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 选项的值写错时，编译报错并列出全部可用的值。
 
+#### 论文信息
+
+封面、信息说明页与 3 份表格所需的信息在 `chapters/metadata.tex` 中用 `\tjsetup` 设置：
+
+```latex
+\tjsetup{
+  school     = 计算机科学与技术学院,
+  student-id = 2654321,
+  author     = 张同舟,
+  date       = 2027-06-01,
+}
+```
+
+全部的键见编译后的模板使用指南（第 1 章“填写论文信息”）。v1.7.0 之前的 `\school`、`\student`、`\thesistitle` 等命令仍然有效，编译时提示应改用的键。
+
 ### 任务书 / 开题报告 / 中期报告
 
 除正文 `main.tex` 外，模板还提供 3 份可独立编译的官方表格，与正文共用 `chapters/metadata.tex` 中的学院/专业/学生/课题信息（指导教师在 3 份表格中均为手写签字位，不预填）：
@@ -176,7 +191,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 | 开题报告 | `proposal.tex`  | `make proposal` / `.\make.bat proposal`  |
 | 中期报告 | `midterm.tex`   | `make midterm` / `.\make.bat midterm`    |
 
-一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\taskbookperiod{起始年}{起始月}{起始日}{截止年}{截止月}{截止日}` 自动换算，无需手动填写。详见编译后的模板使用指南。
+一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\tjsetup` 的 `start-date`、`end-date`（如 `start-date = 2026-09-01`）自动换算，无需手动填写。详见编译后的模板使用指南。
 
 ### 字体选择
 

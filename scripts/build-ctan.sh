@@ -124,13 +124,18 @@ cat > ctan/tongjithesis/README.md << 'HEREDOC'
 
 \tjbibresource{bib/note.bib}
 
-\school{计算机科学与技术学院}
-\major{计算机科学与技术}
-\student{1234567}{张三}
-\thesistitle{论文标题}{——副标题}
-\thesistitleeng{Thesis title}{--- Subtitle}
-\thesisadvisor{李四 教授}
-\thesisdate{2026}{6}{1}
+\tjsetup{
+  school      = 计算机科学与技术学院,
+  major       = 计算机科学与技术,
+  student-id  = 1234567,
+  author      = 张三,
+  title       = 论文标题,
+  subtitle    = ——副标题,
+  title-en    = Thesis title,
+  subtitle-en = --- Subtitle,
+  advisor     = 李四 教授,
+  date        = 2026-06-01,
+}
 
 \begin{document}
 \MakeCover
@@ -151,10 +156,16 @@ cat > ctan/tongjithesis/README.md << 'HEREDOC'
 \end{document}
 ```
 
+`\tjsetup` takes the thesis information as `key = value` pairs and may be
+called more than once, in the preamble or the document. The commands of
+v1.6.0 and earlier (`\school`, `\student`, `\thesistitle`, ...) still work and
+warn with the key to use instead. A class option or key given a value it does
+not have is an error that lists the valid values.
+
 ## Documentation
 
 `tongjithesis.pdf` (`texdoc tongjithesis`) is the compiled sample thesis: its
-first chapter is the user guide (class options, metadata, document structure,
+first chapter is the user guide (class options, every `\tjsetup` key, document structure,
 the task book, opening report and mid-term report forms, fonts, blind review),
 and the other chapters demonstrate headings, floats, mathematics, citations and
 the bibliography. The full template project, with Overleaf and local build
@@ -211,19 +222,26 @@ cat > ctan/tongjithesis/example/example.tex << 'HEREDOC'
 \tjbibresource{bib/note.bib}
 
 % Set thesis information
-\school{计算机科学与技术学院}
-\major{计算机科学与技术}
-\student{1234567}{张三}
-\thesistitle{基于机器学习的图像分类研究}{——以交通标志识别为例}
-\thesistitleeng{Research on image classification based on machine learning}{——Take traffic sign recognition as an example}
-\thesisadvisor{李四 教授}
-\thesisdate{2026}{4}{20}
+\tjsetup{
+  school      = 计算机科学与技术学院,
+  major       = 计算机科学与技术,
+  student-id  = 1234567,
+  author      = 张三,
+  title       = 基于机器学习的图像分类研究,
+  subtitle    = ——以交通标志识别为例,
+  title-en    = Research on image classification based on machine learning,
+  subtitle-en = ——Take traffic sign recognition as an example,
+  advisor     = 李四 教授,
+  date        = 2026-04-20,
+}
 
 % 信息说明页配置
-\infotype{thesis}
-\infoabstract{本文研究了基于机器学习的图像分类技术，并以交通标志识别为应用场景进行了实验验证。}
-\infothesiswords{10000}
-\infomaterials{\item 程序源代码}
+\tjsetup{
+  info-type      = thesis,
+  info-abstract  = {本文研究了基于机器学习的图像分类技术，并以交通标志识别为应用场景进行了实验验证。},
+  info-words     = 10000,
+  info-materials = {\item 程序源代码},
+}
 
 \begin{document}
 
