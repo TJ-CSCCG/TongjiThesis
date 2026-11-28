@@ -5,6 +5,7 @@
 % 依据：《同济大学研究生学位论文写作参考指南》（研究生院，2025 年 10 月，下称“指南”）及
 % 研究生院随指南发布的写作参考示例；示例只有版式说明的部分（封面、书脊）参照 2025 年 5 月版
 % 示例。各学位评定分委员会可根据学科专业特点自行制定格式（指南前言），学院另有规定的从其规定。
+% 盲审版本依据《同济大学研究生学位论文送盲审印刷格式的统一要求》。
 %
 % 字号用 ctex 的 \zihao；Word 的“磅”即 bp。固定行距写成 \setstretch 的倍数：
 % 目标磅数 ÷ (字号 × 1.2)，与本科的 \tjinfoabstractspread 同一算法。
@@ -285,6 +286,7 @@
 %   英文封面：校标；“A thesis submitted to …”三行 Times New Roman 四号；题目 Arial 小二号加粗；
 %     各栏目 Times New Roman 三号，缩进 4.5 字；日期 Times New Roman 三号。
 % 副导师（学术学位）或行业导师（专业学位）与联合培养单位非必填，未设置时不列出。
+% 盲审版本（blind=true）的姓名、学号、导师与联合培养单位留空，资助项目不列出。
 %
 % \tj@grad@coverline{<格式>}{<文字>}：封面上居中的一行；\tj@grad@field{<栏目>}{<内容>}：封面上
 % 的一个栏目。l3build 测试改写这两个命令来记录封面内容（testfiles/support/tjtest.tex）。
@@ -326,15 +328,15 @@
         \vspace{0.3\baselineskip}%
         \tj@grad@coverline{\heiti\bfseries\zihao{3}}{——\tongjithesissubtitle}%
       \fi
-      \ifx\tongjifunding\empty\else
+      \iftongjithesis@blind\else\ifx\tongjifunding\empty\else
         \vspace{0.3\baselineskip}%
         \tj@grad@coverline{\songti\zihao{3}}{\tongjifunding}%
-      \fi
+      \fi\fi
     \end{center}
     \vfill
     {\fangsong\zihao{3}\tj@grad@single
-      \tj@grad@field{姓\hspace{2em}名：}{\tongjiauthor}%
-      \tj@grad@field{学\hspace{2em}号：}{\tongjiauthornumber}%
+      \tj@grad@field{姓\hspace{2em}名：}{\tjblind{\tongjiauthor}{}}%
+      \tj@grad@field{学\hspace{2em}号：}{\tjblind{\tongjiauthornumber}{}}%
       \tj@grad@field{学\hspace{2em}院：}{\tongjischool}%
       \tj@grad@field{学科门类：}{\tongjicategory}%
       \tj@grad@ifprofessional
@@ -343,13 +345,13 @@
         {\tj@grad@field{一级学科：}{\tongjidiscipline}%
          \tj@grad@field{二级学科：}{\tongjisubdiscipline}}%
       \tj@grad@field{研究方向：}{\tongjiresearchdirection}%
-      \tj@grad@field{指导教师：}{\tongjithesisadvisor}%
+      \tj@grad@field{指导教师：}{\tjblind{\tongjithesisadvisor}{}}%
       \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
         {\tj@grad@ifprofessional
-          {\tj@grad@field{行业导师：}{\tongjicoadvisor}}%
-          {\tj@grad@field{副\hspace{0.5em}导\hspace{0.5em}师：}{\tongjicoadvisor}}}%
+          {\tj@grad@field{行业导师：}{\tjblind{\tongjicoadvisor}{}}}%
+          {\tj@grad@field{副\hspace{0.5em}导\hspace{0.5em}师：}{\tjblind{\tongjicoadvisor}{}}}}%
       \tj@grad@ifset\tongjijointunit\tongjijointuniteng
-        {\tj@grad@field{联合培养单位：}{\tongjijointunit}}%
+        {\tj@grad@field{联合培养单位：}{\tjblind{\tongjijointunit}{}}}%
     \par}
     \vspace{1.5cm}%
     \begin{center}
@@ -378,8 +380,8 @@
     \end{center}
     \vfill
     {\zihao{3}\tj@grad@single
-      \tj@grad@field{Candidate: }{\tongjiauthoreng}%
-      \tj@grad@field{Student Number: }{\tongjiauthornumber}%
+      \tj@grad@field{Candidate: }{\tjblind{\tongjiauthoreng}{}}%
+      \tj@grad@field{Student Number: }{\tjblind{\tongjiauthornumber}{}}%
       \tj@grad@field{School: }{\tongjischooleng}%
       \tj@grad@field{Categories: }{\tongjicategoryeng}%
       \tj@grad@ifprofessional
@@ -388,11 +390,11 @@
         {\tj@grad@field{First-level Discipline: }{\tongjidisciplineeng}%
          \tj@grad@field{Second-level Discipline: }{\tongjisubdisciplineeng}}%
       \tj@grad@field{Research Fields: }{\tongjiresearchdirectioneng}%
-      \tj@grad@field{Supervisor: }{\tongjithesisadvisoreng}%
+      \tj@grad@field{Supervisor: }{\tjblind{\tongjithesisadvisoreng}{}}%
       \tj@grad@ifset\tongjicoadvisor\tongjicoadvisoreng
-        {\tj@grad@field{Associate Supervisor: }{\tongjicoadvisoreng}}%
+        {\tj@grad@field{Associate Supervisor: }{\tjblind{\tongjicoadvisoreng}{}}}%
       \tj@grad@ifset\tongjijointunit\tongjijointuniteng
-        {\tj@grad@field{Joint Training Institution: }{\tongjijointuniteng}}%
+        {\tj@grad@field{Joint Training Institution: }{\tjblind{\tongjijointuniteng}{}}}%
     \par}
     \vspace{1.5cm}%
     \begin{center}
@@ -468,13 +470,14 @@
 % ------------------------------------------
 % 致谢
 % ------------------------------------------
-% 指南 2.10、4.7：标题同章标题，正文仿宋小四号，行距 20 磅；列入目录。
+% 指南 2.10、4.7：标题同章标题，正文仿宋小四号，行距 20 磅；列入目录。盲审版本只保留标题
+% （送盲审印刷格式：致谢页不能出现个人信息）。
 \NewDocumentEnvironment{acknowledgements}{+b}
   {%
     \chapter*{致谢}%
     \addcontentsline{toc}{chapter}{致谢}%
     \markboth{致谢}{致谢}%
-    {\fangsong #1\par}%
+    \tjblind{{\fangsong #1\par}}{}%
   }
   {}
 
@@ -491,6 +494,7 @@
 %       \item \tjblind{张三，李四. 论文题目[J]. 期刊名称，2026，…}{第一作者. 论文题目[J]. 期刊名称，2026，…}
 %     \end{publications}
 %   \end{resume}
+% 盲审版本的个人简历与成果中不能出现作者姓名等个人信息，用 \tjblind 给出盲审版的写法。
 \newcommand{\tj@grad@resumename}{个人简历、在读期间发表的学术成果}
 \NewDocumentEnvironment{resume}{}
   {%
@@ -520,7 +524,7 @@
 % 原创性声明与版权使用授权书
 % ------------------------------------------
 % 指南 2.12、2.13 的原文；按示例排在同一页，中间以虚线隔开。签名与日期留作横线，打印后亲笔
-% 签名。版权使用授权书的“保密/不保密”方框：
+% 签名；盲审版本同样不签名（送盲审印刷格式第 3、4 条）。版权使用授权书的“保密/不保密”方框：
 % 设置了 secret-level 时勾选“保密”，否则两格留空，由作者打印后勾选。
 \newcommand{\tj@grad@declarationtitle}[1]{%
   {\centering\heiti\bfseries\zihao{3}\tj@grad@single #1\par}%

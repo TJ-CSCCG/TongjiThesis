@@ -2644,7 +2644,7 @@
 % 上方写论文题目，中间写研究生姓名，下方写“同济大学”，距上下边界均为 5cm 左右。
 % 文字竖排，每个汉字占一行，排在页面的竖直中线上：题目上端与“同济大学”下端各距页边 5cm，
 % 姓名居于两者之间。题目过长或含西文时，在 spine.tex 中用 \tjsetup{title = ...} 另写书脊上的题目。
-% 不画装订线。
+% 盲审版本不写姓名。不画装订线。
 \newcommand{\tj@spinecolumn}[1]{%
   \parbox[t]{1.2em}{\centering\fangsong\fontsize{14bp}{16bp}\linespread{1}\selectfont #1}}
 \newcommand{\MakeSpine}{%
@@ -2655,7 +2655,7 @@
       \makebox(0,0)[t]{\vbox to\dimexpr\paperheight-10cm\relax{%
         \hbox{\tj@spinecolumn{\tjtitlecninline{\tongjithesistitle}}}%
         \vfill
-        \hbox{\tj@spinecolumn{\tongjiauthor}}%
+        \hbox{\tj@spinecolumn{\tjblind{\tongjiauthor}{}}}%
         \vfill
         \hbox{\tj@spinecolumn{\tongjiuniversity}}}}}}%
   }%
