@@ -291,7 +291,7 @@
   \def\tongjithesis@fontset{texlive}}}}%
   \ifdefstring{\tongjithesis@fontset}{windows}
     {\ClassInfo{tongjithesis}{fontset=auto chose windows}}
-    {\ClassWarningNoLine{tongjithesis}{fontset=auto chose \tongjithesis@fontset:
+    {\ClassWarningNoLine{tongjithesis}{fontset=auto chose \tongjithesis@fontset:\MessageBreak
       the Zhongyi fonts of the official Word template\MessageBreak
       (SimSun, SimHei, KaiTi, FangSong) were not found.\MessageBreak
       To use them, run `make fonts' locally, or upload\MessageBreak
@@ -300,18 +300,25 @@
 \IfFileExists{tongji-cjk-font-\tongjithesis@fontset.def}
   {\input{tongji-cjk-font-\tongjithesis@fontset.def}}
   {\tj@fontsetmissing}
-% 版本与选项摘要：一行写入编译日志，报告问题时附上的日志据此说明所用的版本与选项。
-\ClassInfo{tongjithesis}{TongjiThesis \tj@version:
-  fontset=\tongjithesis@fontset\iftj@fontsetauto\space(auto)\fi,
-  doctype=\tongjithesis@doctype,
-  degree=\tongjithesis@degree,
-  field=\tongjithesis@field,
-  blind=\iftongjithesis@blind true\else false\fi,
-  biblatex=\iftongjithesis@biblatex true\else false\fi,
-  minted=\iftongjithesis@minted true\else false\fi,
-  algo=\tongjithesis@algo,
-  times=\iftongjithesis@times true\else false\fi,
-  fullwidthstop=\tongjithesis@fullwidthstop}
+% 版本与选项摘要：写入编译日志，报告问题时附上的日志据此说明所用的版本与选项。
+% 在选项之间换行，日志中每行不超过 79 列，不会在词中间折断。
+\ExplSyntaxOn
+\msg_new:nnn { tongjithesis } { summary }
+  {
+    TongjiThesis~\c__tongjithesis_version_tl :~
+    fontset=\tongjithesis@fontset \legacy_if:nT { tj@fontsetauto } { ~(auto) } ,
+    \\ doctype=\tongjithesis@doctype ,~
+    degree=\tongjithesis@degree ,~
+    field=\tongjithesis@field ,
+    \\ blind=\legacy_if:nTF { tongjithesis@blind } { true } { false } ,~
+    biblatex=\legacy_if:nTF { tongjithesis@biblatex } { true } { false } ,~
+    minted=\legacy_if:nTF { tongjithesis@minted } { true } { false } ,
+    \\ algo=\tongjithesis@algo ,~
+    times=\legacy_if:nTF { tongjithesis@times } { true } { false } ,
+    \\ fullwidthstop=\tongjithesis@fullwidthstop
+  }
+\msg_info:nn { tongjithesis } { summary }
+\ExplSyntaxOff
 
 % ==========================================
 % Formatting Constants (官方规范)
