@@ -1,0 +1,15 @@
+% \MakeDeclarations typesets the originality declaration and the copyright
+% authorization of a graduate thesis, or, when declarations-file names the
+% signed pages, inserts that file in their place.
+\input{tjtest}
+\documentclass[degree=master, fontset=fandol]{tongjithesis}
+\begin{document}
+\makeatletter
+\renewcommand\tj@grad@declarationspage{\TYPE{declarations: the generated page}}
+\renewcommand\tj@grad@insertpdf[1]{\TYPE{declarations: the pages of #1}}
+\makeatother
+\START
+\MakeDeclarations
+\tjsetup{declarations-file = signed-declarations.pdf}
+\MakeDeclarations
+\END

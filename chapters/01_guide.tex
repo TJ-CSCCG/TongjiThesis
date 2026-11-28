@@ -199,7 +199,7 @@
     附录 & \cs{appendix} & 每个附录一章，标题为“附录A ×××”，其中的图、表、公式编号为 A1、A2 \\
     致谢 & \texttt{acknowledgements} & 环境，仿宋小四号（\verb|ack.tex|） \\
     个人简历与学术成果 & \texttt{resume} & 环境，标题为“个人简历、在读期间发表的学术成果”（\verb|resume.tex|） \\
-    声明与授权书 & \cs{MakeDeclarations} & 原创性声明与版权使用授权书（指南原文），两者排在同一页；签名与日期留空，打印后亲笔签名 \\
+    声明与授权书 & \cs{MakeDeclarations} & 原创性声明与版权使用授权书（指南原文），两者排在同一页；签名与日期留空，打印后亲笔签名，或用 \texttt{declarations-file} 插入签名后扫描的页面 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -231,6 +231,8 @@
     \texttt{funding} & 资助项目，在中文封面题目的下一行注明，建议不超过一项 \\
     \texttt{secret-level} & 涉密学位论文的密级：\texttt{none}（默认）、\texttt{secret}（秘密）或 \texttt{confidential}（机密）。设置后封面左上角标注“秘密\ensuremath{\bigstar}2年”，版权使用授权书勾选“保密”；未设置时两格留空，打印后勾选 \\
     \texttt{secret-years} & 保密期限（年），与 \texttt{secret-level} 一起设置 \\
+    \texttt{declarations-file} & 作者与导师签名后扫描的原创性声明与版权使用授权书（PDF 文件的路径），\cs{MakeDeclarations} 插入它的每一页，代替生成的一页；盲审版本不用 \\
+    \texttt{declarations} & 盲审版本的声明与授权书：\texttt{keep}（默认，排出未签名的一页）或 \texttt{omit}（不排，有的学院要求删去） \\
     \texttt{...-en} & 英文封面的各项：\texttt{school-en}（School）、\texttt{author-en}（Candidate）、\texttt{advisor-en}（Supervisor）、\texttt{category-en}、\texttt{discipline-en}、\texttt{subdiscipline-en}、\texttt{research-direction-en}、\texttt{co-advisor-en}、\texttt{joint-unit-en}。英文封面写明所申请的学位：学术学位与同等学力取学科门类（如 Master of Engineering），专业学位取专业学位类别（如 Master of Finance） \\
     \bottomrule
   \end{tabularx}

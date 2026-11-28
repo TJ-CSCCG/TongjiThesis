@@ -568,19 +568,28 @@
 % ------------------------------------------
 % 原创性声明与版权使用授权书
 % ------------------------------------------
-% 指南 2.12、2.13 的原文；按示例排在同一页，中间以虚线隔开。签名与日期留作横线，打印后亲笔
-% 签名；盲审版本同样不签名（送盲审印刷格式第 3、4 条）。版权使用授权书的“保密/不保密”方框：
-% 设置了 secret-level 时勾选“保密”，否则两格留空，由作者打印后勾选。
+% 指南 2.12、2.13 的原文，格式按示例：标题黑体小二号加粗居中，正文宋体四号，签名、日期与
+% “保密/不保密”一栏加粗；签名与日期留作横线，打印后亲笔签名。示例中两者以虚线隔开，按其
+% 28～30 磅的行距排不下一页，签名延至次页；本模板取行距 26 磅，两者排在同一页。版权使用
+% 授权书的“保密/不保密”方框：设置了 secret-level 时勾选“保密”，否则两格留空，由作者打印后
+% 勾选。
+%
+% \MakeDeclarations 排出这一页；设置了 declarations-file（作者与导师签名后扫描的 PDF）时
+% 改为把该文件的每一页整页插入（\tj@grad@insertpdf，不另用宏包）。盲审版本（blind=true）
+% 不签名（送盲审印刷格式第 3、4 条）：declarations-file 不用，declarations = keep（默认）排出
+% 未签名的一页，omit 不排（有的学院要求删去这两页）。
 \newcommand{\tj@grad@declarationtitle}[1]{%
-  {\centering\heiti\bfseries\zihao{3}\tj@grad@single #1\par}%
-  \vspace{18bp}}
+  {\centering\heiti\bfseries\zihao{-2}\tj@grad@single #1\par}%
+  \vspace{12bp}}
 \newcommand{\tj@grad@cutline}{%
   \par\noindent\hbox to\linewidth{\leaders\hbox to 6pt{\hss\rule[0.5ex]{3pt}{0.4pt}\hss}\hfill}\par}
-\newcommand{\MakeDeclarations}{%
+\newcommand{\tj@grad@declarationspage}{%
   \cleardoublepage
   \thispagestyle{tj@gradplain}%
   \markboth{}{}%
   \begingroup
+  \fontsize{14bp}{26bp}\linespread{1}\selectfont
+  \setlength{\parindent}{2em}%
   \tj@grad@declarationtitle{同济大学学位论文原创性声明}%
   本人郑重声明：所呈交的学位论文《\tjtitlecninline{\tongjithesistitle}%
   \ifx\tongjithesissubtitle\empty\else——\tjtitlecninline{\tongjithesissubtitle}\fi》，
@@ -588,25 +597,27 @@
   研究成果不包含任何他人创作的、已公开发表或者没有公开发表的作品的内容。对本论文所涉及的
   研究工作做出贡献的其他个人和集体，均已在文中以明确方式标明。本学位论文原创性声明的法律
   责任由本人承担。\par
-  \vspace{\baselineskip}%
-  {\raggedleft
+  \vspace{0.5\baselineskip}%
+  {\raggedleft\bfseries
     学位论文作者签名：\ulinebox{8em}\par
     日期：\tjdateblank\par}%
-  \vspace{\baselineskip}%
+  \vspace{0.5\baselineskip}%
   \tj@grad@cutline
-  \vspace{\baselineskip}%
+  \vspace{0.5\baselineskip}%
   \tj@grad@declarationtitle{同济大学学位论文版权使用授权书}%
   本人完全了解同济大学关于收集、保存、使用学位论文的规定，同意如下各项内容：按照学校要求
   提交学位论文的印刷本和电子版；学校有权保存论文的印刷本和电子版，并采用影印、缩印、扫描、
   数字化或其它手段保存论文；学校有权提供目录检索以及提供本论文全文或部分的阅览服务；学校
   有权按有关规定向国家有关部门或机构送交论文的复印件和电子版；允许论文被查阅和借阅。学校
   有权将本论文的全部或部分内容授权编入有关数据库出版传播。\par
-  本学位论文属于（在以下方框内打“√”）：\par
-  \ifx\tongjisecretlevel\empty\tjunchecked\else\tjchecked\fi
-  \enspace 保密，在\ulinebox{3em}年解密后适用本授权书。\par
-  \tjunchecked\enspace 不保密。\par
-  \vspace{\baselineskip}%
+  {\bfseries
+    本学位论文属于（在以下方框内打“√”）：\par
+    \ifx\tongjisecretlevel\empty\tjunchecked\else\tjchecked\fi
+    \enspace 保密，在\ulinebox{3em}年解密后适用本授权书。\par
+    \tjunchecked\enspace 不保密。\par}%
+  \vspace{0.5\baselineskip}%
   \noindent
+  {\bfseries
   \begin{minipage}[t]{0.5\linewidth}
     学位论文作者签名：\ulinebox{6em}\par
     日期：\tjdateblank
@@ -615,5 +626,58 @@
     \raggedleft
     指导教师签名：\ulinebox{6em}\par
     日期：\tjdateblank
-  \end{minipage}\par
+  \end{minipage}\par}%
   \endgroup}
+\ExplSyntaxOn
+\msg_new:nnnn { tongjithesis } { declarations-file }
+  { declarations-file~'#1'~was~not~found~or~has~no~pages. }
+  { Give~the~path~of~the~signed~PDF~from~the~folder~of~the~main~.tex~file. }
+\int_new:N \l__tongjithesis_pdfpages_int
+% \tj@grad@insertpdf{<文件>}：把 PDF 文件的每一页缩放到整页，各占一页，无页眉页码。
+\cs_new_protected:Npn \tj@grad@insertpdf #1 { \__tongjithesis_insert_pdf:n {#1} }
+\cs_new_protected:Npn \__tongjithesis_insert_pdf:n #1
+  {
+    \sys_if_engine_xetex:TF
+      { \int_set:Nn \l__tongjithesis_pdfpages_int { \XeTeXpdfpagecount "#1" \scan_stop: } }
+      {
+        \file_if_exist:nTF {#1}
+          {
+            \saveimageresource {#1}
+            \int_set:Nn \l__tongjithesis_pdfpages_int { \lastsavedimageresourcepages }
+          }
+          { \int_zero:N \l__tongjithesis_pdfpages_int }
+      }
+    \int_compare:nNnTF \l__tongjithesis_pdfpages_int < { 1 }
+      { \msg_error:nnn { tongjithesis } { declarations-file } {#1} }
+      {
+        \int_step_inline:nn { \l__tongjithesis_pdfpages_int }
+          {
+            \clearpage
+            \thispagestyle { empty }
+            \AddToShipoutPictureFG*
+              {
+                \AtPageLowerLeft
+                  {
+                    \includegraphics
+                      [ page = ##1 , width = \paperwidth , height = \paperheight ] {#1}
+                  }
+              }
+            \null
+          }
+        \clearpage
+      }
+  }
+\NewDocumentCommand \MakeDeclarations { }
+  {
+    \iftongjithesis@blind
+      \str_if_eq:VnF \tongjideclarations { omit } { \tj@grad@declarationspage }
+    \else
+      \tl_if_blank:VTF \tongjideclarationsfile
+        { \tj@grad@declarationspage }
+        {
+          \cleardoublepage
+          \exp_args:NV \tj@grad@insertpdf \tongjideclarationsfile
+        }
+    \fi
+  }
+\ExplSyntaxOff

@@ -2137,12 +2137,13 @@
     school-en, author-en, advisor-en, co-advisor, co-advisor-en, category,
     category-en, discipline, discipline-en, subdiscipline, subdiscipline-en,
     research-direction, research-direction-en, joint-unit, joint-unit-en,
-    funding, secret-level, secret-years
+    funding, secret-level, secret-years, declarations-file, declarations
   }
 \clist_const:Nn \c__tongjithesis_info_type_clist { thesis, design, engineering }
 \clist_const:Nn \c__tongjithesis_degree_type_clist
   { academic, professional, equivalent-academic, equivalent-professional }
 \clist_const:Nn \c__tongjithesis_secret_level_clist { none, secret, confidential }
+\clist_const:Nn \c__tongjithesis_declarations_clist { keep, omit }
 \clist_const:Nn \c__tongjithesis_midterm_decision_clist { none, agree, disagree }
 
 \tl_new:N \l__tongjithesis_setup_tl
@@ -2325,6 +2326,9 @@
     joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
     funding              .tl_gset:N = \tongjifunding ,
     secret-years         .tl_gset:N = \tongjisecretyears ,
+    % 研究生学位论文的原创性声明与版权使用授权书：签名后扫描的 PDF，\MakeDeclarations 插入
+    % 它的全部页面代替生成的一页（盲审版本不用）。
+    declarations-file    .tl_gset:N = \tongjideclarationsfile ,
     unknown              .code:n    = \__tongjithesis_setup_unknown: ,
   }
 % 成果类型：thesis（毕业论文）、design（毕业设计）、engineering（工程设计类毕业设计，
@@ -2352,6 +2356,10 @@
       { \tl_gclear:N \tongjisecretlevel }
       { \tl_gset_eq:NN \tongjisecretlevel \l_keys_choice_tl }
   }
+% 研究生学位论文盲审版本的原创性声明与版权使用授权书：keep（默认，排出未签名的一页）或
+% omit（不排）。
+\__tongjithesis_setup_choice:nNn { declarations } \c__tongjithesis_declarations_clist
+  { \tl_gset_eq:NN \tongjideclarations \l_keys_choice_tl }
 % 未设置的字段为空。
 \clist_map_inline:nn
   {
@@ -2364,6 +2372,8 @@
   { \tl_if_exist:NF #1 { \tl_new:N #1 } }
 \tl_new:N \tongjidegreetype
 \tl_gset:Nn \tongjidegreetype { academic }
+\tl_new:N \tongjideclarations
+\tl_gset:Nn \tongjideclarations { keep }
 
 % 未知的键：类选项提示写到 \documentclass；否则给出编辑距离最近的键（相差不超过
 % 键长的三分之一，至少 1）。
