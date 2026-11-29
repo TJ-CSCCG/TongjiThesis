@@ -4,7 +4,10 @@
 # installed; this script checks what a writer meets before that:
 #
 #   no-tex    No TeX on PATH. `help` works, each target names the one
-#             tool it is missing, and `fonts` downloads the windows font set.
+#             tool it is missing, `fonts` downloads the windows font set, and
+#             `update` installs a release built here into a copy of the
+#             template: from a local zip, and from a local server that stands
+#             in for GitHub's API, whose digest it must check.
 #   texcount  TeXcount on PATH, latexmk still absent. Build targets still
 #             refuse, and `wordcount` prints the counts TeXcount itself gives,
 #             for the multi-file thesis and for one-file documents.
@@ -21,7 +24,8 @@ esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+server=''
+trap '[[ -z $server ]] || { kill "$server"; wait "$server"; } 2>/dev/null; rm -rf "$work"' EXIT
 failures=0
 
 is_windows() { [[ ${RUNNER_OS:-} == Windows || $OSTYPE == msys* || $OSTYPE == cygwin* ]]; }
@@ -36,6 +40,31 @@ run_make() {
     out=$(make -C "$dir" --no-print-directory "$target" </dev/null 2>&1)
   fi
   status=$?
+}
+
+# run_update DIR [force] [VERSION]: `make update` (make.bat update on Windows) in DIR.
+run_update() {
+  local dir=$1 force='' version='' arg
+  shift
+  for arg in "$@"; do
+    if [[ $arg == force ]]; then force=force; else version=$arg; fi
+  done
+  if is_windows; then
+    out=$(cd "$dir" && MSYS_NO_PATHCONV=1 cmd /d /c "call make.bat update $version $force" </dev/null 2>&1)
+  else
+    out=$(make -C "$dir" --no-print-directory update ${force:+FORCE=1} ${version:+VERSION=$version} </dev/null 2>&1)
+  fi
+  status=$?
+}
+
+# native_path PATH: PATH as the platform's own programs read it.
+native_path() {
+  if is_windows; then cygpath -w "$1"; else echo "$1"; fi
+}
+
+# sha256: the SHA-256 of standard input, in hexadecimal.
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d ' ' -f 1; else shasum -a 256 | cut -d ' ' -f 1; fi
 }
 
 pass() { echo "ok   - $1"; }
@@ -55,6 +84,13 @@ expect_ok() {
 expect_error() {
   if ((status != 0)) && grep -q -- "$2" <<<"$out"; then pass "$1"
   else fail "$1 (exit $status; expected non-zero and output matching '$2')"; fi
+}
+
+# check NAME COMMAND...: COMMAND succeeds.
+check() {
+  local name=$1
+  shift
+  if "$@"; then pass "$name"; else fail "$name"; fi
 }
 
 # count_of LABEL: the number the last run printed after LABEL. The labels'
@@ -88,6 +124,185 @@ fixture() {
   echo "$dir"
 }
 
+# template_copy DIR: a writer's project as this checkout would make it, the
+# files its scripts/template-files.sha256 lists, that manifest and main.tex.
+template_copy() {
+  local dir=$1 path
+  while read -r _ path; do
+    mkdir -p "$dir/$(dirname "$path")"
+    cp "$root/$path" "$dir/$path"
+  done <"$root/scripts/template-files.sha256"
+  cp "$root/scripts/template-files.sha256" "$dir/scripts/"
+  cp "$root/main.tex" "$dir/"
+}
+
+# release_json FILE DIGEST: a release v9.9.9 as GitHub's API gives it, whose
+# update zip, listed after another asset, has DIGEST.
+release_json() {
+  mkdir -p "$(dirname "$1")"
+  cat >"$1" <<EOF
+{
+  "tag_name": "v9.9.9",
+  "assets": [
+    {
+      "name": "TongjiThesis-style.zip",
+      "uploader": { "login": "github-actions[bot]", "type": "Bot" },
+      "digest": "sha256:$(printf 'another asset' | sha256)",
+      "browser_download_url": "$base/download/TongjiThesis-style.zip"
+    },
+    {
+      "name": "TongjiThesis-update.zip",
+      "uploader": { "login": "github-actions[bot]", "type": "Bot" },
+      "digest": "sha256:$2",
+      "browser_download_url": "$base/download/TongjiThesis-update.zip"
+    }
+  ]
+}
+EOF
+}
+
+# `make update` (make.bat update) to v9.9.9, a release built here from this
+# checkout: it changes the class, adds a font set and drops the mac one.
+test_update() {
+  local old release zip dir file candidate python
+  old=$(sed -n '/\\ProvidesClass{tongjithesis}/{s/.*\[\(v[^] ]*\).*/\1/p;q;}' "$root/style/tongjithesis.cls")
+  release=$work/release
+  zip=$work/TongjiThesis-update.zip
+  template_copy "$release"
+  sed '/\\ProvidesClass{tongjithesis}/s/\[v[0-9.]*/[v9.9.9/' "$release/style/tongjithesis.cls" >"$work/cls"
+  printf '%s\n' '% A change in v9.9.9.' >>"$work/cls"
+  mv "$work/cls" "$release/style/tongjithesis.cls"
+  printf '%s\n' '% A font set new in v9.9.9.' >"$release/style/font/tongji-cjk-font-new.def"
+  rm "$release/style/font/tongji-cjk-font-mac.def"
+  # The zip Publish builds: every path of the list, from git, with the new hashes.
+  if ! (
+    cd "$release" || exit 1
+    git init -q . 2>/dev/null || exit 1
+    git -c core.autocrlf=false add -A || exit 1
+    bash scripts/update.sh --manifest >/dev/null || exit 1
+    git -c core.autocrlf=false add -A || exit 1
+    # shellcheck disable=SC2046 # the list holds one path per line
+    git -c core.autocrlf=false archive --format=zip -o "$zip" "$(git write-tree)" $(cat scripts/template-files.txt)
+  ); then
+    out=''
+    fail "build the v9.9.9 update zip"
+    return
+  fi
+
+  dir=$work/update-clean
+  template_copy "$dir"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "update installs a release and names both versions" "$old → v9.9.9"
+  check "update prints the compare link" grep -qF "compare/$old...v9.9.9" <<<"$out"
+  check "update replaces the class" grep -qF 'A change in v9.9.9' "$dir/style/tongjithesis.cls"
+  check "update adds a file new in the release" test -f "$dir/style/font/tongji-cjk-font-new.def"
+  check "update removes a file the release no longer has" test ! -e "$dir/style/font/tongji-cjk-font-mac.def"
+  check "update backs up the class it replaced" cmp -s "$dir/.template-backup/$old/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
+  check "update backs up the file it removed" cmp -s "$dir/.template-backup/$old/style/font/tongji-cjk-font-mac.def" "$root/style/font/tongji-cjk-font-mac.def"
+  check "git ignores the backups" grep -qxF '*' "$dir/.template-backup/.gitignore"
+  check "update installs the release's hashes" cmp -s "$dir/scripts/template-files.sha256" "$release/scripts/template-files.sha256"
+  check "update leaves main.tex alone" cmp -s "$dir/main.tex" "$root/main.tex"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "a second update finds nothing to do" "up to date"
+
+  dir=$work/update-edited
+  template_copy "$dir"
+  printf '%s\n' '% My change.' >>"$dir/style/tongjithesis.cls"
+  cp "$dir/style/tongjithesis.cls" "$work/edited.cls"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_error "update refuses to replace a class the writer changed" "style/tongjithesis.cls"
+  check "the refused update changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$work/edited.cls"
+  check "the refused update makes no backup" test ! -e "$dir/.template-backup"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir" force
+  expect_ok "FORCE replaces the changed class" "$old → v9.9.9"
+  check "FORCE backs up the changed class" cmp -s "$dir/.template-backup/$old/style/tongjithesis.cls" "$work/edited.cls"
+
+  dir=$work/update-kept
+  template_copy "$dir"
+  printf '%s\n' '# My setting.' >>"$dir/latexmkrc"
+  cp "$dir/latexmkrc" "$work/latexmkrc"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "update keeps a change to a file the release leaves as it was" "latexmkrc (you changed it"
+  check "the kept file is the writer's" cmp -s "$dir/latexmkrc" "$work/latexmkrc"
+
+  # Git for Windows checks text files out with CRLF line endings, the manifest too.
+  dir=$work/update-crlf
+  template_copy "$dir"
+  for file in style/tongjithesis.cls scripts/template-files.sha256; do
+    awk '{ printf "%s\r\n", $0 }' "$dir/$file" >"$work/crlf"
+    mv "$work/crlf" "$dir/$file"
+  done
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "a CRLF checkout is not a change" "$old → v9.9.9"
+  check "a CRLF manifest still names the files to remove" test ! -e "$dir/style/font/tongji-cjk-font-mac.def"
+
+  # The download path: a local server answers for GitHub's API and the release.
+  python=''
+  for candidate in python3 python; do
+    if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 7))' >/dev/null 2>&1; then
+      python=$candidate
+      break
+    fi
+  done
+  if [[ -z $python ]]; then
+    out=''
+    fail "the download tests need Python 3.7 or later on PATH"
+    return
+  fi
+  mkdir -p "$work/www/download"
+  cp "$zip" "$work/www/download/"
+  cat >"$work/serve.py" <<'EOF'
+import http.server, pathlib, sys, threading
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=sys.argv[1], **kwargs)
+
+    def guess_type(self, path):
+        return "application/zip" if path.endswith(".zip") else "application/json"
+
+    def log_message(self, *args):
+        pass
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+pathlib.Path(sys.argv[2]).write_text(str(server.server_address[1]))
+threading.Timer(300, server.shutdown).start()
+server.serve_forever()
+EOF
+  "$python" "$(native_path "$work/serve.py")" "$(native_path "$work/www")" "$(native_path "$work/port")" \
+    </dev/null >"$work/serve.log" 2>&1 &
+  server=$!
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    [[ -s $work/port ]] && break
+    sleep 0.5
+  done
+  if [[ ! -s $work/port ]]; then
+    out=$(cat "$work/serve.log")
+    fail "start the local release server"
+    return
+  fi
+  base=http://127.0.0.1:$(cat "$work/port")
+  release_json "$work/www/releases/latest" "$(sha256 <"$zip")"
+  release_json "$work/www/releases/tags/v9.9.9" "$(printf 'another file' | sha256)"
+
+  dir=$work/update-download
+  template_copy "$dir"
+  TONGJI_UPDATE_API=$base/releases run_update "$dir"
+  expect_ok "update downloads the latest release and checks its digest" "$old → v9.9.9"
+
+  dir=$work/update-digest
+  template_copy "$dir"
+  TONGJI_UPDATE_API=$base/releases run_update "$dir" v9.9.9
+  expect_error "update refuses a download whose digest differs" "SHA-256 of the download"
+  check "the refused download changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
+
+  dir=$work/update-offline
+  template_copy "$dir"
+  TONGJI_UPDATE_API=http://127.0.0.1:1/releases run_update "$dir"
+  expect_error "update stops when it cannot read the API" "cannot be checked"
+  check "the stopped update changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
+}
+
 if [[ $stage == no-tex ]]; then
   for tool in latexmk texcount; do
     if command -v "$tool" >/dev/null 2>&1; then
@@ -114,6 +329,8 @@ if [[ $stage == no-tex ]]; then
   else
     fail "fonts downloads the windows set into fonts/ (exit $status)"
   fi
+
+  test_update
 
   # Omit just one summary so a successful first count also exercises the total.
   mkdir "$work/bin"

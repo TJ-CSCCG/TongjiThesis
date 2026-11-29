@@ -735,8 +735,10 @@ jobs:
   # The build entry points themselves (Makefile; make.bat on Windows), which the
   # jobs above only run on the success path with every tool installed. Runs
   # scripts/test-make.sh twice: before TeX is installed (help works, each target
-  # names the tool it lacks), then with TeXcount alone (build targets still refuse,
-  # and wordcount prints what TeXcount itself counts, one-file documents included).
+  # names the tool it lacks, and update installs a release built from this
+  # commit, through scripts/update.ps1 on Windows), then with TeXcount alone
+  # (build targets still refuse, and wordcount prints what TeXcount itself
+  # counts, one-file documents included).
   entry-points:
     needs: scope
     if: needs.scope.outputs.skip != 'true'
