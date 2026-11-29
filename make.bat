@@ -21,10 +21,11 @@ REM Parse command line arguments
 set TARGET=%1
 if "%TARGET%"=="" set TARGET=all
 
-REM Engine handling (the fonts target takes a font set as its second argument instead)
+REM Engine handling (the fonts target takes a font set as its second argument
+REM instead, and the update target a version)
 set ENGINES=-xelatex -lualatex
 set ENGINE=-xelatex
-if not "%TARGET%"=="fonts" if not "%~2"=="" (
+if not "%TARGET%"=="fonts" if not "%TARGET%"=="update" if not "%~2"=="" (
     if "%~2"=="-xelatex" (
         set ENGINE=-xelatex
     ) else if "%~2"=="-lualatex" (
@@ -46,6 +47,7 @@ if "%TARGET%"=="help" goto :help
 if "%TARGET%"=="view" goto :view
 if "%TARGET%"=="wordcount" goto :wordcount
 if "%TARGET%"=="fonts" goto :fonts
+if "%TARGET%"=="update" goto :update
 for %%T in (all thesis pvc taskbook proposal midterm forms graduate spine english clean cleanall) do if "%TARGET%"=="%%T" goto :buildtarget
 
 echo Unknown target: %TARGET%
@@ -187,6 +189,14 @@ goto :help
     dir /b fonts
     goto :EOF
 
+:update
+    REM Update the template's own files (scripts\template-files.txt) to the latest
+    REM release, or to the version given as the second parameter; "force" also
+    REM replaces the ones you changed. update.ps1 may replace this very file, and
+    REM cmd reads a running batch file from where it left off, so the call and the
+    REM exit share one line: cmd has read the whole line before update.ps1 runs.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\update.ps1" %2 %3 & exit /b
+
 :clean
     echo Cleaning auxiliary files...
     latexmk -c -bibtex -silent %THESIS%.tex 2>nul
@@ -233,6 +243,7 @@ goto :help
     echo   spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)
     echo   english   - Build main-en.pdf (英文论文, the thesis written in English)
     echo   fonts     - Download the Word template's fonts into fonts\ (second parameter: windows, founder, adobe or fandol)
+    echo   update    - Update the template's files to the latest release (parameters: a version vX.Y.Z, force)
     echo   help      - Show this help message
     echo   thesis    - Legacy alias for 'all'
     echo.

@@ -2,8 +2,8 @@ name: Publish
 
 # Runs when the draft release that release-please.yml (Release PR) created is
 # published. It compiles the release PDFs, builds the CTAN package (with the
-# science PDF as its user guide), the Overleaf project zip and the class-only
-# zip, attaches them to the release, moves the floating vX.Y tag, and sends the
+# science PDF as its user guide), the Overleaf project zip and the update zips,
+# attaches them to the release, moves the floating vX.Y tag, and sends the
 # package to CTAN. A manual run builds everything from the ref it runs on and
 # validates or uploads the CTAN package (input ctan); it attaches nothing.
 on:
@@ -69,11 +69,15 @@ jobs:
           retention-days: 90
 
   # The CTAN package, built by scripts/build-ctan.sh as ci.yml's build-ctan job
-  # builds and compiles it on every push and pull request, plus two zips of the
+  # builds and compiles it on every push and pull request, plus three zips of the
   # template at this version, attached under fixed names so the README can link
   # releases/latest/download/<name>:
   #   TongjiThesis-overleaf.zip  the project for Overleaf's "Open in Overleaf" link
-  #   TongjiThesis-style.zip     the style/ folder alone, to update a thesis in progress
+  #   TongjiThesis-update.zip    every file the template owns (scripts/template-files.txt)
+  #                              and their hashes, which `make update` installs in a
+  #                              thesis in progress
+  #   TongjiThesis-style.zip     the style/ folder alone, which the READMEs of copies
+  #                              made before the update zip still link
   package:
     needs: pdfs
     runs-on: ubuntu-latest
@@ -110,14 +114,22 @@ jobs:
           zip -q -r "tongjithesis-ctan-v${PACKAGE_VERSION}.zip" tongjithesis/
           ls -la tongjithesis-ctan-v"${PACKAGE_VERSION}".*
 
+      # The update zip's hashes are the ones the next `make update` compares the
+      # writer's files with, so they must describe this commit (ci.yml's scope
+      # job checks the same on every commit).
       - name: Create the template zips
         run: |
+          bash scripts/update.sh --manifest
+          git diff --exit-code -- scripts/template-files.sha256
+          mapfile -t template_files < <(grep -v '^#' scripts/template-files.txt)
           git archive --format=zip -o TongjiThesis-overleaf.zip HEAD \
             main.tex main-en.tex taskbook.tex proposal.tex midterm.tex graduate.tex spine.tex latexmkrc \
             chapters style figures bib
+          git archive --format=zip -o TongjiThesis-update.zip HEAD "${template_files[@]}"
           git archive --format=zip -o TongjiThesis-style.zip HEAD style
-          unzip -l TongjiThesis-overleaf.zip | tail -1
-          unzip -l TongjiThesis-style.zip | tail -1
+          for zip in TongjiThesis-overleaf.zip TongjiThesis-update.zip TongjiThesis-style.zip; do
+            unzip -l "$zip" | tail -1
+          done
 
       - name: Upload the CTAN package
         uses: actions/upload-artifact@v7
@@ -134,6 +146,7 @@ jobs:
           name: template-zips
           path: |
             TongjiThesis-overleaf.zip
+            TongjiThesis-update.zip
             TongjiThesis-style.zip
           retention-days: 90
 

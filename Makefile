@@ -78,7 +78,7 @@ endif
 # Targets
 ###################
 
-.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm graduate spine english fonts check-latexmk check-texcount
+.PHONY: all thesis pvc view wordcount clean cleanall help FORCE_MAKE forms taskbook proposal midterm graduate spine english fonts update check-latexmk check-texcount
 
 # Legacy alias
 thesis: all
@@ -133,6 +133,14 @@ FONTSET ?= windows
 fonts:
 	@bash scripts/fetch-fonts.sh $(FONTSET) fonts
 
+# Update the template's own files (scripts/template-files.txt) to the latest
+# release, or to VERSION=vX.Y.Z; FORCE=1 also replaces the ones you changed.
+# Both are read only from the command line: make also imports the environment,
+# where a VERSION or FORCE set for something else must not choose or force an update.
+cli = $(if $(filter command line,$(origin $(1))),$($(1)))
+update:
+	@bash scripts/update.sh $(if $(filter 1,$(call cli,FORCE)),--force) $(call cli,VERSION)
+
 # Clean auxiliary files
 clean: | check-latexmk
 	@echo "Cleaning auxiliary files..."
@@ -164,6 +172,7 @@ help:
 	@echo "  spine     - Build spine.pdf (研究生学位论文书脊, the graduate thesis's spine)"
 	@echo "  english   - Build main-en.pdf (英文论文, the thesis written in English)"
 	@echo "  fonts     - Download the Word template's fonts into fonts/ (FONTSET=windows|founder|adobe|fandol)"
+	@echo "  update    - Update the template's files to the latest release (VERSION=vX.Y.Z, FORCE=1)"
 	@echo "  thesis    - Legacy alias for 'all'"
 	@echo "  help      - Show this help message"
 	@echo ""

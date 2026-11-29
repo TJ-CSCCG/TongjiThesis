@@ -1,0 +1,26 @@
+# The files the template owns and a writer never edits: `make update` replaces
+# them, Publish zips them into TongjiThesis-update.zip, and the README's git
+# command restores them. One path per line, a folder standing for every file
+# git tracks in it; a line starting with # is a comment.
+#
+# `bash scripts/update.sh --manifest` records the hash of each file in
+# scripts/template-files.sha256, with which an update tells a writer's edits
+# from the template. A workflow under .github/workflows/ is listed there
+# without a hash: Dependabot rewrites its action versions every month, and its
+# pull requests cannot regenerate the manifest. An update replaces it with no
+# edit check, keeping the old copy in .template-backup/.
+style/
+figures/tongji.pdf
+figures/tongji-header.pdf
+figures/tongji-emblem.pdf
+latexmkrc
+Makefile
+make.bat
+scripts/fetch-fonts.sh
+scripts/template-files.txt
+scripts/template-files.sha256
+scripts/update.ps1
+scripts/update.sh
+.github/tl-packages.txt
+.github/workflows/thesis.yml
+.vscode/settings.json

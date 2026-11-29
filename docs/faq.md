@@ -143,11 +143,12 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 写作中途更新模板
 
 - **问题**：论文写到一半，如何换用新版本？
-- **解决**：只替换 `style/` 文件夹，自己的 `main.tex`、`chapters/`、`bib/`、`figures/` 保持不动（另见 README 的[更新模板](../README.md#更新模板)）：
-  1. 下载最新 Release 中的 [`TongjiThesis-style.zip`][style-zip]，删除项目中原有的 `style/`，换成压缩包中的 `style/`（Overleaf 上先删除 `style` 文件夹，再上传新文件）。
-  2. 阅读 [CHANGELOG](../CHANGELOG.md) 中自己所用版本之后的条目（v1.5.0 之前的版本见 Release 说明），按其中的变化修改 `main.tex`，例如 v1.6.0 起用 `fontset=auto` 代替 `fontset=fandol`。
-  3. `make.bat`、`Makefile`、`latexmkrc` 有修正时一并替换，然后运行 `make cleanall` 再编译，核对输出的变化。
-  4. v1.6.0 及之前，写错的选项值以及 `\infotype`、`\midtermdecision` 写错的值会被静默接受；更新后它们会报错并列出可用的值，按提示修改 `\documentclass[...]` 与 `chapters/metadata.tex`。旧的信息命令（`\school`、`\thesistitle` 等）仍可使用，编译时提示应改用的 `\tjsetup` 键。
+- **解决**：只替换模板自带的文件（[`scripts/template-files.txt`](../scripts/template-files.txt) 中的 `style/`、`latexmkrc`、`Makefile`、`make.bat` 等），自己的 `main.tex`、`chapters/`、`bib/` 与 `figures/` 中自己的图片保持不动（`figures/` 中的校标属于模板，随更新替换）。各种使用方式的步骤见 README 的[更新模板](../README.md#更新模板)：
+  1. 本地运行 `make update`（Windows：`.\make.bat update`）；Overleaf 上传 [`TongjiThesis-update.zip`][update-zip] 解压后的文件，覆盖同名文件；用 git 管理的仓库也可以用 `git restore --source=vX.Y.Z`。v1.7.0 及更早版本的项目还没有 `make update`，第一次的做法见 README。
+  2. `make update` 发现你改过的模板文件在新版本中也有改动时，会列出这些文件并停止：把改动移到自己的文件中（例如 `main.tex` 的导言区），或用 `make update FORCE=1`（`.\make.bat update force`）替换，原来的文件保存在 `.template-backup/` 中。
+  3. 阅读 [CHANGELOG](../CHANGELOG.md) 中自己所用版本之后的条目（v1.5.0 之前的版本见 Release 说明），按其中的变化修改 `main.tex`，例如 v1.6.0 起用 `fontset=auto` 代替 `fontset=fandol`；然后运行 `make cleanall` 再编译，核对输出的变化。
+  4. 更新改动了 `.github/workflows/thesis.yml` 时，推送可能报 `refusing to allow a Personal Access Token to create or update workflow`：推送所用的令牌需要 `workflow` 权限。
+  5. v1.6.0 及之前，写错的选项值以及 `\infotype`、`\midtermdecision` 写错的值会被静默接受；更新后它们会报错并列出可用的值，按提示修改 `\documentclass[...]` 与 `chapters/metadata.tex`。旧的信息命令（`\school`、`\thesistitle` 等）仍可使用，编译时提示应改用的 `\tjsetup` 键。
 - **相关**：[#58]、[#60]、[#143]
 
 ### 其他
@@ -162,7 +163,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 1. 先运行 `make cleanall` 再 `make`，并在未修改的最新 Release 上编译一次，确认问题仍在。
 2. 在 `main.log` 中找到第一条错误（以 `!` 开头，或形如 `./chapters/02_intro.tex:12:`），连同前后几行一起贴出。
-3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行（写明版本与生效的选项；v1.6.0 及之前的版本没有这几行，请找以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。
+3. 记下 `tex --version` 的第一行与模板版本：`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行（写明版本与生效的选项；v1.6.0 及之前的版本没有这几行，请找以 `Document Class: tongjithesis` 开头的一行），或 `style/tongjithesis.cls` 开头 `\ProvidesClass` 一行中的版本号。
 
 使用问题请到 [Discussions][qa] 提问；确认是 Bug 时，用 [Bug 反馈表单][bug-form]提交。
 
@@ -305,11 +306,12 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### Updating the template mid-thesis
 
 - **Question**: how do I move a half-written thesis to a new version?
-- **Fix**: replace only the `style/` folder and leave your own `main.tex`, `chapters/`, `bib/` and `figures/` as they are (see also the README's [Updating the Template](../README-EN.md#updating-the-template)):
-  1. Download [`TongjiThesis-style.zip`][style-zip] from the latest release, delete the project's old `style/` and put the one from the zip in its place (on Overleaf, delete the `style` folder first, then upload the new files).
-  2. Read the [CHANGELOG](../CHANGELOG.md) entries after your version (for versions before v1.5.0, the release notes) and change `main.tex` to match, for example `fontset=auto` in place of `fontset=fandol` from v1.6.0.
-  3. Replace `make.bat`, `Makefile` and `latexmkrc` too when they changed, then run `make cleanall`, build, and check what changed in the output.
-  4. Up to v1.6.0 a wrong option value, or a wrong value for `\infotype` or `\midtermdecision`, was accepted silently; after updating it is an error that lists the valid values, so fix `\documentclass[...]` and `chapters/metadata.tex` as it says. The old metadata commands (`\school`, `\thesistitle`, ...) still work and warn with the `\tjsetup` key to use instead.
+- **Fix**: replace only the files the template brings (`style/`, `latexmkrc`, `Makefile`, `make.bat` and the others in [`scripts/template-files.txt`](../scripts/template-files.txt)) and leave your own `main.tex`, `chapters/`, `bib/` and your own images in `figures/` as they are (the university marks in `figures/` belong to the template and are replaced). The steps for each setup are in the README's [Updating the Template](../README-EN.md#updating-the-template):
+  1. Locally, run `make update` (Windows: `.\make.bat update`); on Overleaf, upload the unzipped files of [`TongjiThesis-update.zip`][update-zip] over the project's; a repository kept with git can also use `git restore --source=vX.Y.Z`. Projects made from v1.7.0 or earlier do not have `make update` yet; the README says what to do the first time.
+  2. When you changed a template file that the new version also changes, `make update` lists those files and stops: move your changes into your own files (the preamble of `main.tex`, for example), or replace them with `make update FORCE=1` (`.\make.bat update force`), which keeps the old files in `.template-backup/`.
+  3. Read the [CHANGELOG](../CHANGELOG.md) entries after your version (for versions before v1.5.0, the release notes) and change `main.tex` to match, for example `fontset=auto` in place of `fontset=fandol` from v1.6.0; then run `make cleanall`, build, and check what changed in the output.
+  4. When the update changes `.github/workflows/thesis.yml`, a push may report `refusing to allow a Personal Access Token to create or update workflow`: the token you push with needs the `workflow` scope.
+  5. Up to v1.6.0 a wrong option value, or a wrong value for `\infotype` or `\midtermdecision`, was accepted silently; after updating it is an error that lists the valid values, so fix `\documentclass[...]` and `chapters/metadata.tex` as it says. The old metadata commands (`\school`, `\thesistitle`, ...) still work and warn with the `\tjsetup` key to use instead.
 - **Issues**: [#58], [#60], [#143]
 
 ### Other
@@ -324,14 +326,14 @@ Problems writers run into again and again, each with the symptom (the exact erro
 
 1. Run `make cleanall`, then `make`, and compile the unmodified latest release once to check that the problem remains.
 2. Find the first error in `main.log` (it starts with `!` or looks like `./chapters/02_intro.tex:12:`) and paste it with a few lines around it.
-3. Note the first line of `tex --version` and the template version: the lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which also name the options in effect (v1.6.0 and earlier lack them; use the line starting `Document Class: tongjithesis`), or `version` in `package.json`.
+3. Note the first line of `tex --version` and the template version: the lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which also name the options in effect (v1.6.0 and earlier lack them; use the line starting `Document Class: tongjithesis`), or the version on the `\ProvidesClass` line at the top of `style/tongjithesis.cls`.
 
 Ask usage questions in [Discussions][qa]; for a confirmed bug, use the [bug report form][bug-form].
 
 [qa]: https://github.com/TJ-CSCCG/TongjiThesis/discussions/categories/q-a
 [new-issue]: https://github.com/TJ-CSCCG/TongjiThesis/issues/new/choose
 [bug-form]: https://github.com/TJ-CSCCG/TongjiThesis/issues/new?template=bug_report.yml
-[style-zip]: https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-style.zip
+[update-zip]: https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip
 [d48]: https://github.com/TJ-CSCCG/TongjiThesis/discussions/48
 [#10]: https://github.com/TJ-CSCCG/TongjiThesis/issues/10
 [#24]: https://github.com/TJ-CSCCG/TongjiThesis/issues/24
