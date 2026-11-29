@@ -14,7 +14,9 @@
 #     scripts/template-files.sha256, the hashes of the version the project
 #     holds. A changed file the new version also changes stops the update,
 #     unless --force; one the new version leaves as it was is kept, and so is
-#     the deletion of a file the new version does not change.
+#     the deletion of a file the new version does not change. A file the
+#     manifest lists as unhashed (the workflows, see scripts/template-files.txt)
+#     is replaced with no such check.
 #  3. Back up each file it replaces or removes in .template-backup/<version>/,
 #     install the new files, and remove the template files the new version no
 #     longer has.
@@ -92,17 +94,21 @@ report() {
 }
 
 write_manifest() {
-  local files file hash
-  # The list holds one path per line, which Publish and the README's git
-  # command pass on as they are; git expands each folder to its files.
-  ! LC_ALL=C grep -q -e '^[[:space:]]*$' -e $'\r' -e ' ' "$list" ||
+  local paths files file hash
+  # Past its comments, the list holds one path per line, which Publish and the
+  # README's git command pass on as they are; git expands each folder to its files.
+  paths=$(grep -v '^#' "$list") || die "$list names no path"
+  ! LC_ALL=C grep -q -e '^[[:space:]]*$' -e $'\r' -e ' ' <<<"$paths" ||
     die "$list must hold one path per line, with no blank line, space or CR"
-  # shellcheck disable=SC2046
-  files=$(git ls-files --error-unmatch -- $(cat "$list")) ||
+  # shellcheck disable=SC2086
+  files=$(git ls-files --error-unmatch -- $paths) ||
     die "$list names a path that git does not track"
   while IFS= read -r file; do
     [[ $file != "$manifest" ]] || continue
-    hash=$(hash_of "$file")
+    case $file in
+      .github/workflows/*) hash=unhashed ;; # Dependabot rewrites them: see the list
+      *) hash=$(hash_of "$file") ;;
+    esac
     printf '%s  %s\n' "$hash" "$file"
   done <<<"$files" >"$manifest.update"
   mv -f "$manifest.update" "$manifest"
@@ -167,7 +173,7 @@ update() {
     path=${path%$'\r'}
     [[ -n $hash ]] || continue
     inside "$path" || die "$asset names a path outside the project: $path. Nothing was changed."
-    [[ -f $new_dir/$path && $(hash_of "$new_dir/$path") == "$hash" ]] ||
+    [[ -f $new_dir/$path && ($hash == unhashed || $(hash_of "$new_dir/$path") == "$hash") ]] ||
       die "$path in $asset does not match its $manifest. Nothing was changed."
   done <"$new_manifest"
 
@@ -175,6 +181,14 @@ update() {
   while read -r hash path; do
     path=${path%$'\r'}
     [[ -n $hash ]] || continue
+    if [[ $hash == unhashed ]]; then
+      if [[ ! -f $path ]]; then
+        add+="$path"$'\n'
+      elif ! cmp -s "$path" "$new_dir/$path"; then
+        replace+="$path"$'\n'
+      fi
+      continue
+    fi
     if [[ ! -f $path ]]; then
       before=$(recorded "$manifest" "$path")
       if [[ $force == yes || -z $before || $before != "$hash" ]]; then
@@ -200,7 +214,7 @@ update() {
     while read -r hash path; do
       path=${path%$'\r'}
       inside "$path" && [[ -f $path && -z $(recorded "$new_manifest" "$path") ]] || continue
-      if [[ $force == yes || $(hash_of "$path") == "$hash" ]]; then
+      if [[ $force == yes || $hash == unhashed || $(hash_of "$path") == "$hash" ]]; then
         remove+="$path"$'\n'
       else
         keep+="$path (you changed it; $new no longer has it)"$'\n'

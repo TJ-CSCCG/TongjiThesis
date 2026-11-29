@@ -145,7 +145,7 @@ An update replaces only the files the template brings and a writer has no need t
   ```bash
   git remote add upstream https://github.com/TJ-CSCCG/TongjiThesis.git
   git fetch upstream --tags
-  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt)
+  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt | grep -v '^#')
   git commit -m "chore: update TongjiThesis to vX.Y.Z"
   ```
 

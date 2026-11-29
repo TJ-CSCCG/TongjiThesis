@@ -45,7 +45,7 @@ function Read-Manifest([string]$Path) {
   if (Test-Path -LiteralPath $Path -PathType Leaf) {
     foreach ($line in [IO.File]::ReadAllLines($Path)) {
       if (-not $line) { continue }
-      if ($line -notmatch '^([0-9a-f]{64})  (\S+)$') { throw "$Path has a line that is not a hash and a path: $line" }
+      if ($line -notmatch '^([0-9a-f]{64}|unhashed)  (\S+)$') { throw "$Path has a line that is not a hash and a path: $line" }
       $entries[$Matches[2]] = $Matches[1]
     }
   }
@@ -122,7 +122,7 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   foreach ($path in $newEntries.Keys) {
     if (-not (Test-Inside $path)) { throw "$Asset names a path outside the project: $path. Nothing was changed." }
     $file = Join-Path $newDir $path
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-TemplateHash $file) -ne $newEntries[$path]) {
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or ($newEntries[$path] -ne 'unhashed' -and (Get-TemplateHash $file) -ne $newEntries[$path])) {
       throw "$path in $Asset does not match its $Manifest. Nothing was changed."
     }
   }
@@ -137,6 +137,12 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   # What to do with each file of the new version.
   foreach ($path in $newEntries.Keys) {
     $file = Get-ProjectPath $path
+    # A file listed without a hash (the workflows, see scripts/template-files.txt) has no edit check.
+    if ($newEntries[$path] -eq 'unhashed') {
+      if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $add.Add($path) }
+      elseif (-not (Test-SameFile $file (Join-Path $newDir $path))) { $replace.Add($path) }
+      continue
+    }
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
       $before = $oldEntries[$path]
       if ($Force -or -not $before -or $before -ne $newEntries[$path]) { $add.Add($path) }
@@ -154,7 +160,7 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   foreach ($path in $oldEntries.Keys) {
     $file = Get-ProjectPath $path
     if (-not (Test-Inside $path) -or $newEntries.Contains($path) -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
-    if ($Force -or (Get-TemplateHash $file) -eq $oldEntries[$path]) { $remove.Add($path) }
+    if ($Force -or $oldEntries[$path] -eq 'unhashed' -or (Get-TemplateHash $file) -eq $oldEntries[$path]) { $remove.Add($path) }
     else { $keep.Add("$path (you changed it; $new no longer has it)") }
   }
 

@@ -145,7 +145,7 @@ make update             # update the template's files to the latest release (see
   ```bash
   git remote add upstream https://github.com/TJ-CSCCG/TongjiThesis.git
   git fetch upstream --tags
-  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt)
+  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt | grep -v '^#')
   git commit -m "chore: update TongjiThesis to vX.Y.Z"
   ```
 

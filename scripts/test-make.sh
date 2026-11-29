@@ -169,8 +169,8 @@ release_zip() {
     rm -rf .git
     git init -q . 2>/dev/null || exit 1
     git -c core.autocrlf=false add -A || exit 1
-    # shellcheck disable=SC2046 # the list holds one path per line
-    git -c core.autocrlf=false archive --format=zip -o "$2" "$(git write-tree)" $(cat scripts/template-files.txt)
+    # shellcheck disable=SC2046 # past its comments, the list holds one path per line
+    git -c core.autocrlf=false archive --format=zip -o "$2" "$(git write-tree)" $(grep -v '^#' scripts/template-files.txt)
   )
 }
 
@@ -179,10 +179,16 @@ insert_line() {
   { head -n 1 "$1" && printf '%s' "$2" && tail -n +2 "$1"; } >"$1.new" && mv "$1.new" "$1"
 }
 
+# bump_checkout FILE: FILE with a newer actions/checkout, as Dependabot bumps it.
+bump_checkout() {
+  sed 's|\(actions/checkout@\)v[0-9][0-9]*|\1v99|' "$1" >"$1.new" && mv "$1.new" "$1"
+}
+
 # `make update` (make.bat update) to v9.9.9, a release built here from this
-# checkout. It changes the class, adds a font set, drops the mac one, and
-# changes the update scripts and make.bat near their top, so a script that
-# kept reading the file it replaced would read the wrong text.
+# checkout. It changes the class, adds a font set, drops the mac one, bumps
+# thesis.yml as Dependabot would, and changes the update scripts and make.bat
+# near their top, so a script that kept reading the file it replaced would
+# read the wrong text.
 test_update() {
   local old release zip dir file candidate python
   old=$(sed -n '/\\ProvidesClass{tongjithesis}/{s/.*\[\(v[^] ]*\).*/\1/p;q;}' "$root/style/tongjithesis.cls")
@@ -197,6 +203,7 @@ test_update() {
   insert_line "$release/scripts/update.sh" $'# A change in v9.9.9.\n'
   insert_line "$release/scripts/update.ps1" $'# A change in v9.9.9.\n'
   insert_line "$release/make.bat" $'REM A change in v9.9.9.\r\n'
+  bump_checkout "$release/.github/workflows/thesis.yml"
   # The new hashes, then the zip; and a zip whose latexmkrc its hashes do not describe.
   if ! (cd "$release" && git init -q . 2>/dev/null && git add -A && bash scripts/update.sh --manifest >/dev/null) ||
     ! release_zip "$release" "$zip" ||
@@ -207,6 +214,14 @@ test_update() {
     fail "build the v9.9.9 update zips"
     return
   fi
+
+  # A Dependabot pull request changes thesis.yml alone and cannot rewrite the
+  # hashes, so the hashes must not depend on it.
+  dir=$work/dependabot
+  template_copy "$dir"
+  bump_checkout "$dir/.github/workflows/thesis.yml"
+  out=$(cd "$dir" && git init -q . 2>/dev/null && git add -A && bash scripts/update.sh --manifest 2>&1)
+  check "a bump of thesis.yml leaves the hashes as they were" cmp -s "$dir/scripts/template-files.sha256" "$root/scripts/template-files.sha256"
 
   dir=$work/update-clean
   template_copy "$dir"
@@ -221,6 +236,7 @@ test_update() {
   check "git ignores the backups" grep -qxF '*' "$dir/.template-backup/.gitignore"
   check "update installs the release's hashes" cmp -s "$dir/scripts/template-files.sha256" "$release/scripts/template-files.sha256"
   check "update leaves main.tex alone" cmp -s "$dir/main.tex" "$root/main.tex"
+  check "update replaces thesis.yml" grep -qF 'actions/checkout@v99' "$dir/.github/workflows/thesis.yml"
   for file in scripts/update.sh scripts/update.ps1 make.bat; do
     check "update replaces $file, which runs it" grep -qF 'A change in v9.9.9' "$dir/$file"
   done
@@ -261,6 +277,16 @@ test_update() {
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
   expect_ok "update keeps a change to a file the release leaves as it was" "latexmkrc (you changed it"
   check "the kept file is the writer's" cmp -s "$dir/latexmkrc" "$work/latexmkrc"
+
+  # thesis.yml has no hash, so a changed one is replaced without a question.
+  dir=$work/update-workflow
+  template_copy "$dir"
+  printf '%s\n' '# My change.' >>"$dir/.github/workflows/thesis.yml"
+  cp "$dir/.github/workflows/thesis.yml" "$work/thesis.yml"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "update replaces a changed thesis.yml without an edit check" "replaced  .github/workflows/thesis.yml"
+  check "the replaced thesis.yml is the release's" cmp -s "$dir/.github/workflows/thesis.yml" "$release/.github/workflows/thesis.yml"
+  check "the backup keeps the changed thesis.yml" cmp -s "$dir/.template-backup/$old/.github/workflows/thesis.yml" "$work/thesis.yml"
 
   dir=$work/update-deleted
   template_copy "$dir"

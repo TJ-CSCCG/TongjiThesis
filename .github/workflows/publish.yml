@@ -121,7 +121,7 @@ jobs:
         run: |
           bash scripts/update.sh --manifest
           git diff --exit-code -- scripts/template-files.sha256
-          mapfile -t template_files < scripts/template-files.txt
+          mapfile -t template_files < <(grep -v '^#' scripts/template-files.txt)
           git archive --format=zip -o TongjiThesis-overleaf.zip HEAD \
             main.tex main-en.tex taskbook.tex proposal.tex midterm.tex graduate.tex spine.tex latexmkrc \
             chapters style figures bib
