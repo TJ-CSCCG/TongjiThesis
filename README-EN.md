@@ -105,6 +105,7 @@ make midterm            # compile midterm.pdf (mid-term report)
 make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 make graduate           # compile graduate.pdf (master's or doctoral thesis)
 make spine              # compile spine.pdf (the thesis's spine)
+make update             # update the template's files to the latest release (see below)
 ```
 
 ###### Batchfile (Windows)
@@ -122,6 +123,7 @@ make spine              # compile spine.pdf (the thesis's spine)
 .\make.bat forms          # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 .\make.bat graduate       # compile graduate.pdf (master's or doctoral thesis)
 .\make.bat spine          # compile spine.pdf (the thesis's spine)
+.\make.bat update         # update the template's files to the latest release (see below)
 .\make.bat help           # read the manual
 ```
 
@@ -135,11 +137,22 @@ For detailed usage, see [TongjiThesis-env](https://github.com/TJ-CSCCG/TongjiThe
 
 ### Updating the Template
 
-To update the template in the middle of writing, replace only the `style/` folder; your own `main.tex`, `chapters/` and other content stay as they are:
+An update replaces only the files the template brings and a writer has no need to edit: `style/`, `latexmkrc`, `Makefile`, `make.bat` and the others in [`scripts/template-files.txt`](scripts/template-files.txt). Your own `main.tex`, `chapters/`, `bib/` and the rest stay as they are. Choose the way that matches your setup:
 
-1. Download [`TongjiThesis-style.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-style.zip) from the latest release;
-2. Delete the project's `style/` folder and put the archive's `style/` in its place (on Overleaf, delete the `style` folder first, then upload the files in the archive);
-3. Check the "Note" and new items in the [CHANGELOG](CHANGELOG.md) for changes to the output (for example fonts or bold text).
+- **Locally**: run `make update` in the project's root folder (Windows: `.\make.bat update`). It downloads `TongjiThesis-update.zip` from the latest release, checks it against the SHA-256 GitHub gives for it, backs up each file it replaces or removes in `.template-backup/<old version>/`, and then prints the change of version and a link to the release notes. When you changed a template file that the new version also changes, it lists those files and stops without changing anything; to replace them anyway, run `make update FORCE=1` (`.\make.bat update force`). To update to a given version: `make update VERSION=vX.Y.Z` (`.\make.bat update vX.Y.Z`).
+- **A private copy made with "Use this template", or a fork**: `make update` works here too; commit the result. With git alone:
+
+  ```bash
+  git remote add upstream https://github.com/TJ-CSCCG/TongjiThesis.git
+  git fetch upstream --tags
+  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt)
+  git commit -m "chore: update TongjiThesis to vX.Y.Z"
+  ```
+
+  `git restore` makes these paths match vX.Y.Z exactly, so it also deletes the files in them that the new version does not have, your own files in `style/` (a custom font set, for example) among them; bring those back with `git restore --source=HEAD --staged --worktree -- <file>` before you commit. Do not `git merge` upstream: a copy made from the template shares no history with it, so a merge conflicts on every example file (`main.tex`, `chapters/` and the rest), and in a fork a merge brings upstream's edits to the example chapters into your thesis.
+- **Overleaf**: download [`TongjiThesis-update.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip) from the latest release, unzip it, and upload its files and folders to the project's root, keeping the folder structure and replacing the files of the same name.
+
+Projects made from v1.7.0 or earlier do not have `make update` yet: the first time, unzip `TongjiThesis-update.zip` over the project, replacing the files of the same name (or use the git commands above); `make update` works from then on. After updating, read the notes of each version after yours in the [CHANGELOG](CHANGELOG.md) (the "Note" items above all), run `make cleanall`, compile again, and check what changed in the output.
 
 TeX Live 2026 and later also carry the class (`tlmgr update tongjithesis`). The project's `style/` folder takes precedence over the TeX Live copy, so a thesis always uses the copy in its project and cannot change by surprise when the system updates.
 

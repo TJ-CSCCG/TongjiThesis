@@ -63,7 +63,7 @@ body:
     id: version
     attributes:
       label: 模板版本 | Template version
-      description: "`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行，写明版本与生效的选项（v1.6.0 及之前的版本：以 `Document Class: tongjithesis` 开头的一行），或 `package.json` 中的 `version`。| The lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which name the version and the options in effect (v1.6.0 and earlier: the line starting `Document Class: tongjithesis`), or `version` in `package.json`."
+      description: "`main.log` 中以 `Class tongjithesis Info: TongjiThesis v` 开头的几行，写明版本与生效的选项（v1.6.0 及之前的版本：以 `Document Class: tongjithesis` 开头的一行），或 `style/tongjithesis.cls` 开头 `\\ProvidesClass` 一行中的版本号。| The lines that start with `Class tongjithesis Info: TongjiThesis v` in `main.log`, which name the version and the options in effect (v1.6.0 and earlier: the line starting `Document Class: tongjithesis`), or the version on the `\\ProvidesClass` line at the top of `style/tongjithesis.cls`."
       render: text
       placeholder: |
         Class tongjithesis Info: TongjiThesis vX.Y.Z: fontset=windows (auto),

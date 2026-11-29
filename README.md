@@ -105,6 +105,7 @@ make midterm            # compile midterm.pdf (中期报告)
 make forms              # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 make graduate           # compile graduate.pdf (硕士、博士学位论文)
 make spine              # compile spine.pdf (学位论文书脊)
+make update             # update the template's files to the latest release (see below)
 ```
 
 ###### Batchfile (Windows)
@@ -122,6 +123,7 @@ make spine              # compile spine.pdf (学位论文书脊)
 .\make.bat forms          # compile taskbook.pdf, proposal.pdf, and midterm.pdf
 .\make.bat graduate       # compile graduate.pdf (硕士、博士学位论文)
 .\make.bat spine          # compile spine.pdf (学位论文书脊)
+.\make.bat update         # update the template's files to the latest release (see below)
 .\make.bat help           # read the manual
 ```
 
@@ -135,11 +137,22 @@ make spine              # compile spine.pdf (学位论文书脊)
 
 ### 更新模板
 
-写作中途更新模板，只需替换 `style/` 文件夹，`main.tex`、`chapters/` 等自己的内容不受影响：
+更新只替换模板自带、写作者无需修改的文件：`style/`、`latexmkrc`、`Makefile`、`make.bat` 等，完整列表见 [`scripts/template-files.txt`](scripts/template-files.txt)。`main.tex`、`chapters/`、`bib/` 等自己写的内容不受影响。按使用方式选择一种：
 
-1. 下载最新 Release 中的 [`TongjiThesis-style.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-style.zip)；
-2. 删除项目中原有的 `style/` 文件夹，把压缩包中的 `style/` 放到原处（Overleaf 中先删除 `style` 文件夹，再上传压缩包内的文件）；
-3. 对照 [CHANGELOG](CHANGELOG.md) 中的“注意”与新增内容，确认输出的变化（例如字体或粗体的变化）。
+- **本地**：在项目根目录运行 `make update`（Windows：`.\make.bat update`）。它下载最新 Release 中的 `TongjiThesis-update.zip`，用 GitHub 给出的 SHA-256 校验，把要替换或删除的文件备份到 `.template-backup/<原版本>/` 后再更新，最后打印版本的变化与更新说明的链接。改过的模板文件在新版本中也有改动时，它列出这些文件并停止，什么也不改；确认后用 `make update FORCE=1`（`.\make.bat update force`）替换。更新到指定版本：`make update VERSION=vX.Y.Z`（`.\make.bat update vX.Y.Z`）。
+- **用“Use this template”创建的私有仓库或 fork**：同样可以 `make update`，然后提交。也可以只用 git：
+
+  ```bash
+  git remote add upstream https://github.com/TJ-CSCCG/TongjiThesis.git
+  git fetch upstream --tags
+  git restore --source=vX.Y.Z --staged --worktree -- $(git show vX.Y.Z:scripts/template-files.txt)
+  git commit -m "chore: update TongjiThesis to vX.Y.Z"
+  ```
+
+  `git restore` 让这些路径与 vX.Y.Z 完全一致，也会删除其中新版本已没有的文件，包括你自己放进 `style/` 的文件（例如自定义字体集），提交前用 `git restore --source=HEAD --staged --worktree -- <文件>` 找回。不要 `git merge` 上游：用模板创建的仓库与上游没有共同的历史，合并会在每个示例文件（`main.tex`、`chapters/` 等）上冲突；fork 合并则会把上游对示例章节的修改带进你的论文。
+- **Overleaf**：下载最新 Release 中的 [`TongjiThesis-update.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip) 并解压，把其中的文件与文件夹上传到项目根目录，保持原有的文件夹结构，覆盖同名文件。
+
+v1.7.0 及更早版本的项目还没有 `make update`，第一次请把 `TongjiThesis-update.zip` 解压到项目中、覆盖同名文件（或用上面的 git 命令），之后即可 `make update`。更新后阅读 [CHANGELOG](CHANGELOG.md) 中原版本之后各版本的说明（尤其是“注意”），运行 `make cleanall` 后重新编译，核对输出的变化。
 
 TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis` 更新）；项目中的 `style/` 文件夹优先于 TeX Live 中的版本，所以论文始终使用项目中这一份，不会因系统更新而意外改变。
 
