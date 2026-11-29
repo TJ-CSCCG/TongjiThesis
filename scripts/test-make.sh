@@ -137,7 +137,7 @@ template_copy() {
 }
 
 # release_json FILE DIGEST: a release v9.9.9 as GitHub's API gives it, whose
-# update zip, listed after another asset, has DIGEST.
+# update zip, listed after another asset, has the digest DIGEST, a JSON value.
 release_json() {
   mkdir -p "$(dirname "$1")"
   cat >"$1" <<EOF
@@ -153,7 +153,7 @@ release_json() {
     {
       "name": "TongjiThesis-update.zip",
       "uploader": { "login": "github-actions[bot]", "type": "Bot" },
-      "digest": "sha256:$2",
+      "digest": $2,
       "browser_download_url": "$base/download/TongjiThesis-update.zip"
     }
   ]
@@ -161,8 +161,28 @@ release_json() {
 EOF
 }
 
+# release_zip DIR ZIP: the zip Publish builds from DIR, every path of its list,
+# from git.
+release_zip() {
+  (
+    cd "$1" || exit 1
+    rm -rf .git
+    git init -q . 2>/dev/null || exit 1
+    git -c core.autocrlf=false add -A || exit 1
+    # shellcheck disable=SC2046 # the list holds one path per line
+    git -c core.autocrlf=false archive --format=zip -o "$2" "$(git write-tree)" $(cat scripts/template-files.txt)
+  )
+}
+
+# insert_line FILE LINE: FILE with LINE after its first line.
+insert_line() {
+  { head -n 1 "$1" && printf '%s' "$2" && tail -n +2 "$1"; } >"$1.new" && mv "$1.new" "$1"
+}
+
 # `make update` (make.bat update) to v9.9.9, a release built here from this
-# checkout: it changes the class, adds a font set and drops the mac one.
+# checkout. It changes the class, adds a font set, drops the mac one, and
+# changes the update scripts and make.bat near their top, so a script that
+# kept reading the file it replaced would read the wrong text.
 test_update() {
   local old release zip dir file candidate python
   old=$(sed -n '/\\ProvidesClass{tongjithesis}/{s/.*\[\(v[^] ]*\).*/\1/p;q;}' "$root/style/tongjithesis.cls")
@@ -174,18 +194,17 @@ test_update() {
   mv "$work/cls" "$release/style/tongjithesis.cls"
   printf '%s\n' '% A font set new in v9.9.9.' >"$release/style/font/tongji-cjk-font-new.def"
   rm "$release/style/font/tongji-cjk-font-mac.def"
-  # The zip Publish builds: every path of the list, from git, with the new hashes.
-  if ! (
-    cd "$release" || exit 1
-    git init -q . 2>/dev/null || exit 1
-    git -c core.autocrlf=false add -A || exit 1
-    bash scripts/update.sh --manifest >/dev/null || exit 1
-    git -c core.autocrlf=false add -A || exit 1
-    # shellcheck disable=SC2046 # the list holds one path per line
-    git -c core.autocrlf=false archive --format=zip -o "$zip" "$(git write-tree)" $(cat scripts/template-files.txt)
-  ); then
+  insert_line "$release/scripts/update.sh" $'# A change in v9.9.9.\n'
+  insert_line "$release/scripts/update.ps1" $'# A change in v9.9.9.\n'
+  insert_line "$release/make.bat" $'REM A change in v9.9.9.\r\n'
+  # The new hashes, then the zip; and a zip whose latexmkrc its hashes do not describe.
+  if ! (cd "$release" && git init -q . 2>/dev/null && git add -A && bash scripts/update.sh --manifest >/dev/null) ||
+    ! release_zip "$release" "$zip" ||
+    ! cp -R "$release" "$work/tampered" ||
+    ! printf '%s\n' '# Not in the hashes.' >>"$work/tampered/latexmkrc" ||
+    ! release_zip "$work/tampered" "$work/tampered.zip"; then
     out=''
-    fail "build the v9.9.9 update zip"
+    fail "build the v9.9.9 update zips"
     return
   fi
 
@@ -202,15 +221,33 @@ test_update() {
   check "git ignores the backups" grep -qxF '*' "$dir/.template-backup/.gitignore"
   check "update installs the release's hashes" cmp -s "$dir/scripts/template-files.sha256" "$release/scripts/template-files.sha256"
   check "update leaves main.tex alone" cmp -s "$dir/main.tex" "$root/main.tex"
+  for file in scripts/update.sh scripts/update.ps1 make.bat; do
+    check "update replaces $file, which runs it" grep -qF 'A change in v9.9.9' "$dir/$file"
+  done
+  check "the replaced scripts finish the update" grep -qF 'compile again' <<<"$out"
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
   expect_ok "a second update finds nothing to do" "up to date"
+
+  dir=$work/update-again
+  template_copy "$dir"
+  mkdir -p "$dir/.template-backup/$old"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "update keeps an earlier backup of the same version" ".template-backup/$old-2/"
+  check "the second backup holds the class" test -f "$dir/.template-backup/$old-2/style/tongjithesis.cls"
+
+  dir=$work/update-tampered
+  template_copy "$dir"
+  TONGJI_UPDATE_ZIP=$(native_path "$work/tampered.zip") run_update "$dir"
+  expect_error "update refuses a zip its hashes do not describe" "latexmkrc in TongjiThesis-update.zip does not match"
+  check "the refused zip changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
 
   dir=$work/update-edited
   template_copy "$dir"
   printf '%s\n' '% My change.' >>"$dir/style/tongjithesis.cls"
   cp "$dir/style/tongjithesis.cls" "$work/edited.cls"
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
-  expect_error "update refuses to replace a class the writer changed" "style/tongjithesis.cls"
+  expect_error "update refuses to replace a class the writer changed" "and v9.9.9 changes them too"
+  check "the refusal names the class" grep -qx '  style/tongjithesis.cls' <<<"$out"
   check "the refused update changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$work/edited.cls"
   check "the refused update makes no backup" test ! -e "$dir/.template-backup"
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir" force
@@ -224,6 +261,35 @@ test_update() {
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
   expect_ok "update keeps a change to a file the release leaves as it was" "latexmkrc (you changed it"
   check "the kept file is the writer's" cmp -s "$dir/latexmkrc" "$work/latexmkrc"
+
+  dir=$work/update-deleted
+  template_copy "$dir"
+  rm "$dir/.vscode/settings.json"
+  printf '%s\n' '% My change.' >>"$dir/style/font/tongji-cjk-font-mac.def"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_ok "update keeps the deletion of a file the release leaves as it was" ".vscode/settings.json (you deleted it"
+  check "the deleted file stays deleted" test ! -e "$dir/.vscode/settings.json"
+  check "update keeps a changed file the release drops" grep -qF 'tongji-cjk-font-mac.def (you changed it' <<<"$out"
+  check "the changed file the release drops is the writer's" grep -qF '% My change.' "$dir/style/font/tongji-cjk-font-mac.def"
+
+  dir=$work/update-unlisted
+  template_copy "$dir"
+  rm "$dir/scripts/template-files.sha256"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
+  expect_error "update without hashes cannot tell the writer's changes" "template-files.sha256 is missing"
+  TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir" force
+  expect_ok "FORCE updates a project without hashes" "$old → v9.9.9"
+
+  # make reads VERSION and FORCE from the environment too; update takes them
+  # only from its command line. make.bat has no such variables.
+  if ! is_windows; then
+    dir=$work/update-environment
+    template_copy "$dir"
+    printf '%s\n' '% My change.' >>"$dir/style/tongjithesis.cls"
+    out=$(cd "$dir" && TONGJI_UPDATE_ZIP=$zip VERSION=22.04 FORCE=1 make --no-print-directory update </dev/null 2>&1)
+    status=$?
+    expect_error "update ignores VERSION and FORCE in the environment" "and v9.9.9 changes them too"
+  fi
 
   # Git for Windows checks text files out with CRLF line endings, the manifest too.
   dir=$work/update-crlf
@@ -282,8 +348,9 @@ EOF
     return
   fi
   base=http://127.0.0.1:$(cat "$work/port")
-  release_json "$work/www/releases/latest" "$(sha256 <"$zip")"
-  release_json "$work/www/releases/tags/v9.9.9" "$(printf 'another file' | sha256)"
+  release_json "$work/www/releases/latest" "\"sha256:$(sha256 <"$zip")\""
+  release_json "$work/www/releases/tags/v9.9.9" "\"sha256:$(printf 'another file' | sha256)\""
+  release_json "$work/www/releases/tags/v9.9.8" null
 
   dir=$work/update-download
   template_copy "$dir"
@@ -295,6 +362,12 @@ EOF
   TONGJI_UPDATE_API=$base/releases run_update "$dir" v9.9.9
   expect_error "update refuses a download whose digest differs" "SHA-256 of the download"
   check "the refused download changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
+
+  dir=$work/update-no-digest
+  template_copy "$dir"
+  TONGJI_UPDATE_API=$base/releases run_update "$dir" v9.9.8
+  expect_error "update refuses a release that gives no digest" "no SHA-256 digest"
+  check "the release without a digest changes nothing" cmp -s "$dir/style/tongjithesis.cls" "$root/style/tongjithesis.cls"
 
   dir=$work/update-offline
   template_copy "$dir"

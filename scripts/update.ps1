@@ -44,6 +44,7 @@ function Read-Manifest([string]$Path) {
   $entries = [ordered]@{}
   if (Test-Path -LiteralPath $Path -PathType Leaf) {
     foreach ($line in [IO.File]::ReadAllLines($Path)) {
+      if (-not $line) { continue }
       if ($line -notmatch '^([0-9a-f]{64})  (\S+)$') { throw "$Path has a line that is not a hash and a path: $line" }
       $entries[$Matches[2]] = $Matches[1]
     }
@@ -75,7 +76,7 @@ function Get-Update([string]$Version, [string]$Zip) {
   $api = if ($env:TONGJI_UPDATE_API) { $env:TONGJI_UPDATE_API } else { "https://api.github.com/repos/$Repo/releases" }
   $url = if ($Version) { "$api/tags/$Version" } else { "$api/latest" }
   try {
-    $release = (Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{ Accept = 'application/vnd.github+json' }).Content | ConvertFrom-Json
+    $release = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 60 -Uri $url -Headers @{ Accept = 'application/vnd.github+json' }).Content | ConvertFrom-Json
   } catch {
     $hint = if ($Version) { ", is there a release ${Version}?" } else { '' }
     throw "could not read $url ($($_.Exception.Message)$hint), so the download cannot be checked. Nothing was changed."
@@ -91,7 +92,7 @@ function Get-Update([string]$Version, [string]$Zip) {
   $digest = $Matches[1]
   Say "Downloading $Asset of $tag ..."
   try {
-    Invoke-WebRequest -UseBasicParsing -Uri $entry[0].browser_download_url -OutFile $Zip
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 300 -Uri $entry[0].browser_download_url -OutFile $Zip
   } catch {
     throw "could not download $($entry[0].browser_download_url) ($($_.Exception.Message)). Nothing was changed."
   }
@@ -115,8 +116,8 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
     throw "$Asset holds no TongjiThesis update. Nothing was changed."
   }
   $new = Get-ClassVersion (Join-Path $newDir 'style/tongjithesis.cls')
-  if (-not $new) { throw "$Asset holds a class with no version. Nothing was changed." }
   $newEntries = Read-Manifest $newManifestPath
+  if (-not $new -or -not $newEntries.Contains('style/tongjithesis.cls')) { throw "$Asset holds no class with a version in its $Manifest. Nothing was changed." }
   # The next update compares the project with this manifest, so it must describe the zip.
   foreach ($path in $newEntries.Keys) {
     if (-not (Test-Inside $path)) { throw "$Asset names a path outside the project: $path. Nothing was changed." }
@@ -136,7 +137,12 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   # What to do with each file of the new version.
   foreach ($path in $newEntries.Keys) {
     $file = Get-ProjectPath $path
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $add.Add($path); continue }
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+      $before = $oldEntries[$path]
+      if ($Force -or -not $before -or $before -ne $newEntries[$path]) { $add.Add($path) }
+      else { $keep.Add("$path (you deleted it; $new does not change it)") }
+      continue
+    }
     if (Test-SameFile $file (Join-Path $newDir $path)) { continue }
     $hash = Get-TemplateHash $file
     $before = $oldEntries[$path]
@@ -153,11 +159,11 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   }
 
   if ($conflict.Count -gt 0) {
-    $why = if ($oldEntries.Count -gt 0) { "you changed these template files, and $new changes them too:" } else { "$Manifest is missing, so these files may hold your changes:" }
+    $why = if (Test-Path -LiteralPath $manifestPath -PathType Leaf) { "you changed these template files, and $new changes them too:" } else { "$Manifest is missing, so these files may hold your changes:" }
     throw ((@($why) + @($conflict | ForEach-Object { "  $_" }) + @(
       'Nothing was changed. Move your changes into your own files (the preamble of main.tex,',
-      "for example), or replace these files with '.\make.bat update force'; it keeps a copy of",
-      'each in .template-backup\.')) -join [Environment]::NewLine)
+      "for example), or replace these files with '.\make.bat update force', which keeps a copy",
+      'of each in .template-backup\.')) -join [Environment]::NewLine)
   }
 
   if ($replace.Count + $add.Count + $remove.Count -eq 0) {
@@ -206,7 +212,7 @@ try {
   $version = ''
   foreach ($arg in $args) {
     if ($arg -eq 'force') { $force = $true }
-    elseif ($arg -match '^v?[0-9]+\.[0-9]+\.[0-9]+$') { $version = 'v' + $arg.TrimStart('v') }
+    elseif ($arg -cmatch '^v?[0-9]+\.[0-9]+\.[0-9]+$') { $version = 'v' + $arg.TrimStart('v') }
     else { throw "usage: .\make.bat update [vX.Y.Z] [force] (got '$arg')" }
   }
   New-Item -ItemType Directory -Path $tmp | Out-Null

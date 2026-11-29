@@ -13,7 +13,8 @@
 #  2. Find the template files the writer changed: those whose hash differs from
 #     scripts/template-files.sha256, the hashes of the version the project
 #     holds. A changed file the new version also changes stops the update,
-#     unless --force; one the new version leaves as it was is kept.
+#     unless --force; one the new version leaves as it was is kept, and so is
+#     the deletion of a file the new version does not change.
 #  3. Back up each file it replaces or removes in .template-backup/<version>/,
 #     install the new files, and remove the template files the new version no
 #     longer has.
@@ -79,7 +80,7 @@ class_version() {
 # inside PATH: PATH is relative and stays inside the project.
 inside() {
   case $1 in
-    '' | /* | *..* | *\\*) return 1 ;;
+    '' | /* | *..* | *\\* | *:*) return 1 ;;
   esac
 }
 
@@ -91,13 +92,18 @@ report() {
 }
 
 write_manifest() {
-  local files file
-  # The list holds one path per line; git expands each folder to its files.
+  local files file hash
+  # The list holds one path per line, which Publish and the README's git
+  # command pass on as they are; git expands each folder to its files.
+  ! LC_ALL=C grep -q -e '^[[:space:]]*$' -e $'\r' -e ' ' "$list" ||
+    die "$list must hold one path per line, with no blank line, space or CR"
   # shellcheck disable=SC2046
   files=$(git ls-files --error-unmatch -- $(cat "$list")) ||
     die "$list names a path that git does not track"
   while IFS= read -r file; do
-    [[ $file == "$manifest" ]] || printf '%s  %s\n' "$(hash_of "$file")" "$file"
+    [[ $file != "$manifest" ]] || continue
+    hash=$(hash_of "$file")
+    printf '%s  %s\n' "$hash" "$file"
   done <<<"$files" >"$manifest.update"
   mv -f "$manifest.update" "$manifest"
   echo "Wrote $manifest."
@@ -115,14 +121,15 @@ fetch() {
   command -v curl >/dev/null 2>&1 || die "curl not found in PATH"
   api=${TONGJI_UPDATE_API:-https://api.github.com/repos/$repo/releases}
   if [[ -n $version ]]; then url=$api/tags/$version; else url=$api/latest; fi
-  json=$(curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' "$url") ||
+  json=$(curl -fsSL --retry 3 --connect-timeout 20 -H 'Accept: application/vnd.github+json' "$url") ||
     die "could not read $url${version:+ (is there a release $version?)}, so the download cannot be checked. Nothing was changed."
   # One line, with no space around the colons, so each field reads "key":value.
   flat=$(printf '%s' "$json" | tr -d '\r\n' | sed 's/"[[:space:]]*:[[:space:]]*/":/g')
   tag=$(sed -n 's/.*"tag_name":"\([^"]*\)".*/\1/p' <<<"$flat")
   [[ $flat == *"\"name\":\"$asset\""* ]] ||
     die "release ${tag:-$version} has no $asset: older releases have none, and a release published minutes ago may still be attaching it. Nothing was changed."
-  # The asset's own fields run from its name to its download URL, which GitHub lists last.
+  # The asset's own fields run from its name to its download URL, which GitHub
+  # lists last; were that order to change, no digest is found and nothing is installed.
   rest=${flat#*\"name\":\""$asset"\"}
   [[ $rest == *'"browser_download_url":"'* ]] || die "GitHub gives no download URL for $asset. Nothing was changed."
   fields=${rest%%\"browser_download_url\":*}
@@ -132,7 +139,7 @@ fetch() {
   [[ -n $digest ]] ||
     die "GitHub gives no SHA-256 digest for $asset of $tag, so the download cannot be checked. Nothing was changed."
   echo "Downloading $asset of $tag ..."
-  curl -fsSL --retry 3 -o "$zip" "$download" || die "could not download $download. Nothing was changed."
+  curl -fsSL --retry 3 --connect-timeout 20 -o "$zip" "$download" || die "could not download $download. Nothing was changed."
   [[ $(sha256 <"$zip") == "$digest" ]] ||
     die "the SHA-256 of the download is not the digest GitHub gives for $asset ($digest). Nothing was changed."
 }
@@ -153,10 +160,12 @@ update() {
   new_manifest=$new_dir/$manifest
   [[ -f $new_manifest && -f $new_dir/style/tongjithesis.cls ]] || die "$asset holds no TongjiThesis update. Nothing was changed."
   new=$(class_version "$new_dir/style/tongjithesis.cls")
-  [[ -n $new ]] || die "$asset holds a class with no version. Nothing was changed."
+  [[ -n $new && -n $(recorded "$new_manifest" style/tongjithesis.cls) ]] ||
+    die "$asset holds no class with a version in its $manifest. Nothing was changed."
   # The next update compares the project with this manifest, so it must describe the zip.
   while read -r hash path; do
     path=${path%$'\r'}
+    [[ -n $hash ]] || continue
     inside "$path" || die "$asset names a path outside the project: $path. Nothing was changed."
     [[ -f $new_dir/$path && $(hash_of "$new_dir/$path") == "$hash" ]] ||
       die "$path in $asset does not match its $manifest. Nothing was changed."
@@ -165,8 +174,14 @@ update() {
   # What to do with each file of the new version.
   while read -r hash path; do
     path=${path%$'\r'}
+    [[ -n $hash ]] || continue
     if [[ ! -f $path ]]; then
-      add+="$path"$'\n'
+      before=$(recorded "$manifest" "$path")
+      if [[ $force == yes || -z $before || $before != "$hash" ]]; then
+        add+="$path"$'\n'
+      else
+        keep+="$path (you deleted it; $new does not change it)"$'\n'
+      fi
       continue
     fi
     cmp -s "$path" "$new_dir/$path" && continue
@@ -202,8 +217,8 @@ update() {
       fi
       report '' "$conflict"
       echo "Nothing was changed. Move your changes into your own files (the preamble of main.tex,"
-      echo "for example), or replace these files with 'make update FORCE=1'; it keeps a copy of each"
-      echo "in .template-backup/."
+      echo "for example), or replace these files with 'make update FORCE=1' (scripts/update.sh --force),"
+      echo "which keeps a copy of each in .template-backup/."
     } >&2
     exit 1
   fi
@@ -255,6 +270,9 @@ update() {
 
 main() {
   local force=no version='' semver='^v?[0-9]+\.[0-9]+\.[0-9]+$'
+  if [[ -n ${TONGJI_UPDATE_ZIP:-} && $TONGJI_UPDATE_ZIP != /* ]]; then
+    TONGJI_UPDATE_ZIP=$PWD/$TONGJI_UPDATE_ZIP
+  fi
   cd "$(dirname "$0")/.."
   while (($#)); do
     if [[ $1 == --manifest ]]; then

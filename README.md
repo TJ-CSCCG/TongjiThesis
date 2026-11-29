@@ -139,7 +139,7 @@ make update             # update the template's files to the latest release (see
 
 更新只替换模板自带、写作者无需修改的文件：`style/`、`latexmkrc`、`Makefile`、`make.bat` 等，完整列表见 [`scripts/template-files.txt`](scripts/template-files.txt)。`main.tex`、`chapters/`、`bib/` 等自己写的内容不受影响。按使用方式选择一种：
 
-- **本地**：在项目根目录运行 `make update`（Windows：`.\make.bat update`）。它下载最新 Release 中的 `TongjiThesis-update.zip`，用 GitHub 给出的 SHA-256 校验，把要替换或删除的文件备份到 `.template-backup/<原版本>/` 后再更新，最后打印版本的变化与更新说明的链接。改过的模板文件在新版本中也有改动时，它列出这些文件并停止，什么也不改；确认后用 `make update FORCE=1`（`.\make.bat update force`）替换。更新到指定版本：`make update VERSION=vX.Y.Z`（`.\make.bat update vX.Y.Z`）。
+- **本地**：在项目根目录运行 `make update`（Windows：`.\make.bat update`）。它下载最新 Release 中的 `TongjiThesis-update.zip`，用 GitHub 给出的 SHA-256 校验，把要替换或删除的文件备份到 `.template-backup/<原版本>/` 后再更新，最后打印版本的变化与更新说明的链接（需要 `curl` 与 `unzip`，Windows 使用系统自带的 PowerShell）。改过的模板文件在新版本中也有改动时，它列出这些文件并停止，什么也不改；确认后用 `make update FORCE=1`（`.\make.bat update force`）替换。更新到指定版本：`make update VERSION=vX.Y.Z`（`.\make.bat update vX.Y.Z`）。
 - **用“Use this template”创建的私有仓库或 fork**：同样可以 `make update`，然后提交。也可以只用 git：
 
   ```bash
@@ -149,10 +149,10 @@ make update             # update the template's files to the latest release (see
   git commit -m "chore: update TongjiThesis to vX.Y.Z"
   ```
 
-  `git restore` 让这些路径与 vX.Y.Z 完全一致，也会删除其中新版本已没有的文件，包括你自己放进 `style/` 的文件（例如自定义字体集），提交前用 `git restore --source=HEAD --staged --worktree -- <文件>` 找回。不要 `git merge` 上游：用模板创建的仓库与上游没有共同的历史，合并会在每个示例文件（`main.tex`、`chapters/` 等）上冲突；fork 合并则会把上游对示例章节的修改带进你的论文。
+  `git restore` 让这些路径与 vX.Y.Z 完全一致，也会删除其中新版本已没有的文件，包括你自己提交到 `style/` 中的文件（例如自定义字体集），提交前用 `git restore --source=HEAD --staged --worktree -- <文件>` 找回。不要 `git merge` 上游：用模板创建的仓库与上游没有共同的历史，合并会在每个示例文件（`main.tex`、`chapters/` 等）上冲突；fork 合并则会把上游对示例章节的修改带进你的论文。
 - **Overleaf**：下载最新 Release 中的 [`TongjiThesis-update.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip) 并解压，把其中的文件与文件夹上传到项目根目录，保持原有的文件夹结构，覆盖同名文件。
 
-v1.7.0 及更早版本的项目还没有 `make update`，第一次请把 `TongjiThesis-update.zip` 解压到项目中、覆盖同名文件（或用上面的 git 命令），之后即可 `make update`。更新后阅读 [CHANGELOG](CHANGELOG.md) 中原版本之后各版本的说明（尤其是“注意”），运行 `make cleanall` 后重新编译，核对输出的变化。
+v1.7.0 及更早版本的项目还没有 `make update`，也没有记录模板文件的哈希值。第一次请从 `TongjiThesis-update.zip` 中取出 `scripts/update.sh`（Windows：`scripts/update.ps1`）放进项目的 `scripts/` 文件夹，在项目根目录运行 `bash scripts/update.sh --force`（Windows：`powershell -ExecutionPolicy Bypass -File scripts\update.ps1 force`），被替换的文件同样备份在 `.template-backup/` 中；也可以用上面的 git 命令。之后即可 `make update`。更新后阅读 [CHANGELOG](CHANGELOG.md) 中原版本之后各版本的说明（尤其是“注意”），运行 `make cleanall` 后重新编译，核对输出的变化。
 
 TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis` 更新）；项目中的 `style/` 文件夹优先于 TeX Live 中的版本，所以论文始终使用项目中这一份，不会因系统更新而意外改变。
 

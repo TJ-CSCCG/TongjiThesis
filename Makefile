@@ -135,8 +135,11 @@ fonts:
 
 # Update the template's own files (scripts/template-files.txt) to the latest
 # release, or to VERSION=vX.Y.Z; FORCE=1 also replaces the ones you changed.
+# Both are read only from the command line: make also imports the environment,
+# where a VERSION or FORCE set for something else must not choose or force an update.
+cli = $(if $(filter command line,$(origin $(1))),$($(1)))
 update:
-	@bash scripts/update.sh $(if $(filter 1,$(FORCE)),--force) $(VERSION)
+	@bash scripts/update.sh $(if $(filter 1,$(call cli,FORCE)),--force) $(call cli,VERSION)
 
 # Clean auxiliary files
 clean: | check-latexmk
