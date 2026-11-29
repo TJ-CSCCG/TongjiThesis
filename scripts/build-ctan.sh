@@ -30,7 +30,7 @@ for f in style/tongjithesis.cls style/tongjithesis.cfg \
          style/font/tongji-cjk-font-adobe.def \
          style/font/tongji-cjk-font-founder.def \
          style/font/tongji-cjk-font-texlive.def \
-         figures/tongji.pdf figures/tongji-header.pdf; do
+         figures/tongji.pdf figures/tongji-header.pdf figures/tongji-emblem.pdf; do
   [ -f "$f" ] || { echo "Error: $f not found"; exit 1; }
 done
 echo "All required source files present"
@@ -42,7 +42,7 @@ mkdir -p ctan/tongjithesis/example/figures ctan/tongjithesis/example/bib
 # texmf directory the user installs the class into.
 cp style/tongjithesis.cls style/tongjithesis.cfg ctan/tongjithesis/
 cp style/tongji-circled.def style/tongji-graduate.def style/font/tongji-cjk-font-*.def ctan/tongjithesis/
-cp figures/tongji.pdf figures/tongji-header.pdf ctan/tongjithesis/example/figures/
+cp figures/tongji.pdf figures/tongji-header.pdf figures/tongji-emblem.pdf ctan/tongjithesis/example/figures/
 # example.tex calls \tjbibresource{bib/note.bib} + \makereferences, so the
 # bibliography database has to ship with it or the example cannot compile.
 cp bib/note.bib ctan/tongjithesis/example/bib/
@@ -214,6 +214,7 @@ example/                      # Example directory
   figures/                    # Figures directory
     tongji.pdf               # Tongji University logo for cover
     tongji-header.pdf        # Tongji University logo for page header
+    tongji-emblem.pdf        # Tongji University emblem for the graduate cover
 HEREDOC
 
 # Generate example
@@ -362,6 +363,7 @@ required_files=(
   "ctan/tongjithesis/example/bib/note.bib"
   "ctan/tongjithesis/example/figures/tongji.pdf"
   "ctan/tongjithesis/example/figures/tongji-header.pdf"
+  "ctan/tongjithesis/example/figures/tongji-emblem.pdf"
 )
 if [ -n "$DOC_PDF" ]; then
   required_files+=("ctan/tongjithesis/tongjithesis.pdf")
