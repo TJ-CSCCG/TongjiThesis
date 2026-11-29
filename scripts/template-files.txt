@@ -12,6 +12,7 @@
 style/
 figures/tongji.pdf
 figures/tongji-header.pdf
+figures/tongji-emblem.pdf
 latexmkrc
 Makefile
 make.bat

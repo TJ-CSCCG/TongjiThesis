@@ -208,7 +208,7 @@
 
 论文自中文摘要起双面印刷，之前部分单面印刷：使用 \texttt{twoside} 选项时，\cs{MakeCover} 在中文封面与英文封面之后各留一个空白页，中文摘要从新的一张纸开始；封面用布纹纸，各章与摘要、目录等各部分从奇数页开始；文档类选项再加 \texttt{openany} 时改为从下一页开始，空白页较少（两张封面之后的空白页不变）。印刷本的书脊由 \verb|spine.tex|（\texttt{doctype=spine}）生成，构建命令为 \verb|make spine|：仿宋四号竖排，上方写题目，中间写姓名，下方写“同济大学”，距上下边界各 5cm；题目过长或含西文时，在 \verb|spine.tex| 中用 \cs{tjsetup}\verb|{title = ...}| 另写书脊上的题目。提交电子版时不需要书脊。
 
-封面的“硕士学位论文”与“（学术学位）”用隶书，字体集中没有隶书时（如 \texttt{fandol}、\texttt{texlive}）改用楷体（楷体没有粗体，不加粗），并在编译日志中给出警告；英文封面的题名与英文摘要的标题“ABSTRACT”用 Arial，系统没有时用 TeX Gyre Heros。模板不附带校徽，封面的校标默认为“同济大学”字样与英文校名，可用 \texttt{logo} 键换成正式校标的图片。使用外国语言接受学历教育的国际学生可用相应外国文字撰写，但须有中文摘要（指南 3.1）。
+封面的“硕士学位论文”与“（学术学位）”用隶书，字体集中没有隶书时（如 \texttt{fandol}、\texttt{texlive}）改用楷体（楷体没有粗体，不加粗），并在编译日志中给出警告；英文封面的题名与英文摘要的标题“ABSTRACT”用 Arial，系统没有时用 TeX Gyre Heros。封面的校标按示例排在 10cm×2.6cm 的框中：左为校徽（\verb|figures/tongji-emblem.pdf|），右为“同济大学”题字（\verb|figures/tongji.pdf|），题字下为英文校名 TONGJI UNIVERSITY（TeX Gyre Termes，各字体集相同），均为矢量图；可用 \texttt{logo} 键换成学院提供的正式校标图片。使用外国语言接受学历教育的国际学生可用相应外国文字撰写，但须有中文摘要（指南 3.1）。
 
 \subsection{研究生学位论文的信息}
 
@@ -229,7 +229,7 @@
     \texttt{co-advisor} & 经正式批准备案的副导师（学术学位）或行业导师（专业学位），限一位，后附职称；没有时不设置，封面不列出该栏目 \\
     \texttt{joint-unit} & 联合培养单位，没有时不设置 \\
     \texttt{funding} & 资助项目，在中文封面题目的下一行注明，建议不超过一项；英文封面的写 \texttt{funding-en} \\
-    \texttt{logo} & 封面校标的图片文件，如学院提供的含校徽的正式校标，按 2.6cm×10cm 排入（保持比例）；不设置时用“同济大学”字样与英文校名 \\
+    \texttt{logo} & 封面校标的图片文件，如学院提供的正式校标，按 2.6cm×10cm 排入（保持比例）；不设置时用模板按示例排出的校标（校徽、“同济大学”题字与英文校名） \\
     \texttt{secret-level} & 涉密学位论文的密级：\texttt{none}（默认）、\texttt{secret}（秘密）或 \texttt{confidential}（机密）。设置后封面左上角标注“秘密\ensuremath{\bigstar}2年”，版权使用授权书勾选“保密”；未设置时两格留空，打印后勾选 \\
     \texttt{secret-years} & 保密期限（年），与 \texttt{secret-level} 一起设置 \\
     \texttt{declarations-file} & 作者与导师签名后扫描的原创性声明与版权使用授权书（PDF 文件的路径），\cs{MakeDeclarations} 插入它的每一页，代替生成的一页；盲审版本不用 \\

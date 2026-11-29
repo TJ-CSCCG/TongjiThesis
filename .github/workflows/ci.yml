@@ -259,8 +259,9 @@ jobs:
           - variant: english-master
             pygments: false
             doc: main-en
-          # PDF/A-2b (pdfa=true) under both engines, and for the English sample,
-          # validated with veraPDF.
+          # PDF/A-2b (pdfa=true) under both engines, and for the English sample
+          # and the master's thesis (whose cover mark draws the emblem's PDF and
+          # TeX Gyre Termes), validated with veraPDF.
           - variant: pdfa
             pygments: false
           - variant: pdfa
@@ -269,6 +270,9 @@ jobs:
           - variant: pdfa-english
             pygments: false
             doc: main-en
+          - variant: pdfa-graduate
+            pygments: false
+            doc: graduate
     runs-on: ubuntu-latest
     env:
       ENGINE: ${{ matrix.engine || '-xelatex' }}
@@ -353,6 +357,11 @@ jobs:
         run: |
           sed -i 's/pdfa=false/pdfa=true/' main-en.tex
 
+      - name: Configure pdfa-graduate variant
+        if: matrix.variant == 'pdfa-graduate'
+        run: |
+          sed -i 's/pdfa=false/pdfa=true/' graduate.tex
+
       - name: Configure english-bibtex variant
         if: matrix.variant == 'english-bibtex'
         run: |
@@ -426,6 +435,9 @@ jobs:
           fi
           if [ "${{ matrix.variant }}" = "pdfa-english" ]; then
             grep -q 'pdfa=true' main-en.tex || { echo "ERROR: pdfa=true not set in main-en.tex"; exit 1; }
+          fi
+          if [ "${{ matrix.variant }}" = "pdfa-graduate" ]; then
+            grep -q 'pdfa=true' graduate.tex || { echo "ERROR: pdfa=true not set in graduate.tex"; exit 1; }
           fi
           if [ "${{ matrix.variant }}" = "english-bibtex" ]; then
             grep -q 'biblatex=false' main-en.tex || { echo "ERROR: biblatex=false not set in main-en.tex"; exit 1; }

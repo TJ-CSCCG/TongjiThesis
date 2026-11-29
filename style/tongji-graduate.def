@@ -384,16 +384,32 @@
   \hangindent=\dimexpr4.5em+\tj@grad@labelwidth\relax
   \hangafter=\@ne
   \noindent\hspace*{4.5em}#1#2\par}
-% 校标：示例的校标含校徽，为 2.6cm×10cm。模板不附带校徽：logo 键给出正式校标的图片时，按
-% 2.6cm×10cm 排入（保持比例）；不设置时用校名“同济大学”与“TONGJI UNIVERSITY”，高 2.6cm，
-% 宽度相应较窄。
+% 校标：示例的校标是 10cm×2.6cm 的图片，左为校徽，右为“同济大学”题字，题字下为 Times 体的
+% “TONGJI UNIVERSITY”。不设置 logo 键时，模板在同样大小的框中用矢量图排出这三部分：校徽
+% figures/tongji-emblem.pdf（TJ-CSCCG/tongji-visual 的 pdf/tongji-logo-black.pdf，即黑色校徽）、
+% 题字 figures/tongji.pdf 与 TeX Gyre Termes 的英文校名（排校标时才按文件名加载，各字体集的结果
+% 相同）。校标是固定的图形，英文校名不随 \tongjiuniversityeng 改变；要换校标用 logo 键。
+% 位置量自示例的图片（1950×500 像素对应 10cm×2.6cm），单位 mm，原点为框的左下角：
+%   校徽：示例 21.10 宽、21.64 高，中心 (14.34, 12.12)；矢量校徽近于正圆，取 21.32×21.41，
+%     左下角 (3.68, 1.41)，四边各差 0.11。
+%   题字：示例 61.98×15.40，左下角 (33.64, 8.84)；figures/tongji.pdf 的宽高比为 4.31，示例为
+%     4.02，不变形时按两向误差相等取 62.82×14.56，左下角 (33.22, 9.26)，四边各差 0.42。
+%   英文校名：基线高 1.78，大写字母高 4.57（字号 4.57/0.662=6.90）；“TONGJI”字迹从 34.00 到
+%     55.41，“UNIVERSITY”从 57.46 到 94.44。示例的字形较 Times 窄，两词各自横向压缩到这一宽度
+%     （\tj@grad@markword{<左端>}{<宽>}{<词>}，左端与宽含字形两侧的空白）。
+% logo 键给出正式校标的图片时，按 2.6cm×10cm 排入（保持比例）。
+\newcommand{\tj@grad@markword}[3]{%
+  \put(#1,1.78){\fontspec{texgyretermes-regular}[Extension = .otf]%
+    \fontsize{6.90mm}{6.90mm}\selectfont\resizebox{#2}{\height}{#3}}}
 \newcommand{\tj@grad@logo}{%
   \ifx\tongjilogo\empty
-    \resizebox*{!}{2.6cm}{%
-      \begin{tabular}{@{}c@{}}
-        \includegraphics[width=10cm]{figures/tongji.pdf}\\[2mm]
-        \resizebox{10cm}{!}{\rmfamily\MakeUppercase{\tongjiuniversityeng}}
-      \end{tabular}}%
+    {\setlength{\unitlength}{1mm}%
+     \begin{picture}(100,26)
+       \put(3.68,1.41){\includegraphics[height=21.41mm,alt={同济大学校徽}]{figures/tongji-emblem.pdf}}
+       \put(33.22,9.26){\includegraphics[width=62.82mm,alt={同济大学校名题字}]{figures/tongji.pdf}}
+       \tj@grad@markword{33.90}{21.63mm}{TONGJI}%
+       \tj@grad@markword{57.35}{37.20mm}{UNIVERSITY}%
+     \end{picture}}%
   \else
     \includegraphics[width=10cm,height=2.6cm,keepaspectratio]{\tongjilogo}%
   \fi}

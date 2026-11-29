@@ -143,7 +143,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 写作中途更新模板
 
 - **问题**：论文写到一半，如何换用新版本？
-- **解决**：只替换模板自带的文件（[`scripts/template-files.txt`](../scripts/template-files.txt) 中的 `style/`、`latexmkrc`、`Makefile`、`make.bat` 等），自己的 `main.tex`、`chapters/`、`bib/`、`figures/` 保持不动。各种使用方式的步骤见 README 的[更新模板](../README.md#更新模板)：
+- **解决**：只替换模板自带的文件（[`scripts/template-files.txt`](../scripts/template-files.txt) 中的 `style/`、`latexmkrc`、`Makefile`、`make.bat` 等），自己的 `main.tex`、`chapters/`、`bib/` 与 `figures/` 中自己的图片保持不动（`figures/` 中的校标属于模板，随更新替换）。各种使用方式的步骤见 README 的[更新模板](../README.md#更新模板)：
   1. 本地运行 `make update`（Windows：`.\make.bat update`）；Overleaf 上传 [`TongjiThesis-update.zip`][update-zip] 解压后的文件，覆盖同名文件；用 git 管理的仓库也可以用 `git restore --source=vX.Y.Z`。v1.7.0 及更早版本的项目还没有 `make update`，第一次的做法见 README。
   2. `make update` 发现你改过的模板文件在新版本中也有改动时，会列出这些文件并停止：把改动移到自己的文件中（例如 `main.tex` 的导言区），或用 `make update FORCE=1`（`.\make.bat update force`）替换，原来的文件保存在 `.template-backup/` 中。
   3. 阅读 [CHANGELOG](../CHANGELOG.md) 中自己所用版本之后的条目（v1.5.0 之前的版本见 Release 说明），按其中的变化修改 `main.tex`，例如 v1.6.0 起用 `fontset=auto` 代替 `fontset=fandol`；然后运行 `make cleanall` 再编译，核对输出的变化。
@@ -306,7 +306,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### Updating the template mid-thesis
 
 - **Question**: how do I move a half-written thesis to a new version?
-- **Fix**: replace only the files the template brings (`style/`, `latexmkrc`, `Makefile`, `make.bat` and the others in [`scripts/template-files.txt`](../scripts/template-files.txt)) and leave your own `main.tex`, `chapters/`, `bib/` and `figures/` as they are. The steps for each setup are in the README's [Updating the Template](../README-EN.md#updating-the-template):
+- **Fix**: replace only the files the template brings (`style/`, `latexmkrc`, `Makefile`, `make.bat` and the others in [`scripts/template-files.txt`](../scripts/template-files.txt)) and leave your own `main.tex`, `chapters/`, `bib/` and your own images in `figures/` as they are (the university marks in `figures/` belong to the template and are replaced). The steps for each setup are in the README's [Updating the Template](../README-EN.md#updating-the-template):
   1. Locally, run `make update` (Windows: `.\make.bat update`); on Overleaf, upload the unzipped files of [`TongjiThesis-update.zip`][update-zip] over the project's; a repository kept with git can also use `git restore --source=vX.Y.Z`. Projects made from v1.7.0 or earlier do not have `make update` yet; the README says what to do the first time.
   2. When you changed a template file that the new version also changes, `make update` lists those files and stops: move your changes into your own files (the preamble of `main.tex`, for example), or replace them with `make update FORCE=1` (`.\make.bat update force`), which keeps the old files in `.template-backup/`.
   3. Read the [CHANGELOG](../CHANGELOG.md) entries after your version (for versions before v1.5.0, the release notes) and change `main.tex` to match, for example `fontset=auto` in place of `fontset=fandol` from v1.6.0; then run `make cleanall`, build, and check what changed in the output.
