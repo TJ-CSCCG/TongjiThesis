@@ -206,7 +206,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 `graduate.tex` 排版硕士学位论文（`degree=master`），改为 `degree=doctor` 即为博士学位论文。格式依据研究生院[《同济大学研究生学位论文写作参考指南》](https://gs.tongji.edu.cn/info/1063/1754.htm)（2025 年 10 月）及研究生院随之发布的写作参考示例（2025 年 10 月 31 日）；各学位评定分委员会可自行制定格式，学院另有规定时以学院的规定为准。
 
-- 论文信息写在 `chapters/graduate/metadata.tex` 中：除题目、姓名、导师等外，还有学位类型 `degree-type`（`academic` 学术学位、`professional` 专业学位、`equivalent-academic` 同等学力学术型、`equivalent-professional` 同等学力专业型）、学科门类、一级学科或专业学位类别、二级学科或专业领域、研究方向、副导师或行业导师、联合培养单位、资助项目（英文封面为 `funding-en`）、密级、封面校标的图片（`logo`，如学院提供的含校徽的正式校标），以及英文封面的各项。两位指导教师都写在 `advisor` 中。
+- 论文信息写在 `chapters/graduate/metadata.tex` 中：除题目、姓名、导师等外，还有学位类型 `degree-type`（`academic` 学术学位、`professional` 专业学位、`equivalent-academic` 同等学力学术型、`equivalent-professional` 同等学力专业型）、学科门类、一级学科或专业学位类别、二级学科或专业领域、研究方向、副导师或行业导师、联合培养单位、资助项目（英文封面为 `funding-en`）、密级、封面校标的图片（`logo`，不设置时用模板按示例排出的矢量校标：校徽、“同济大学”题字与英文校名），以及英文封面的各项。两位指导教师都写在 `advisor` 中。
 - 论文依次为中文封面、英文封面、摘要、Abstract、目录、符号说明（可选）、正文、参考文献、附录、致谢、个人简历及在读期间发表的学术成果、原创性声明与版权使用授权书；符号说明、致谢与个人简历的示例在 `chapters/graduate/` 中。
 - 自中文摘要起双面印刷：使用 `twoside` 时，两张封面之后各留一个空白页，各部分从奇数页开始；再加 `openany` 时各部分从下一页开始，空白页较少。
 - 原创性声明与版权使用授权书由 `\MakeDeclarations` 生成，也可以用 `declarations-file` 插入签名后扫描的 PDF；本人的学术成果可以用 `\tjpublications` 从 `.bib` 中按参考文献的格式列出（`biblatex=true`），盲审版本自动隐去作者。

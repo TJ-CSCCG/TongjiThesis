@@ -1,4 +1,6 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
-\includegraphics[width=10cm]{figures/tongji.pdf}
+\includegraphics[height=21.41mm,alt={同济大学校徽}]{figures/tongji-emblem.pdf}
+\includegraphics[width=62.82mm,alt={同济大学校名题字}]{figures/tongji.pdf}
+mark: 284.52606pt x 73.97678pt + 0.0pt
 \includegraphics[width=10cm,height=2.6cm,keepaspectratio]{emblem-logo.pdf}

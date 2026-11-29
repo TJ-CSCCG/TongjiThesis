@@ -1,6 +1,7 @@
-% The graduate covers show the logo key's image, the official 2.6 cm x 10 cm
-% mark with the emblem, fitted into that box; without the key, the wordmark
-% from figures/tongji.pdf.
+% The graduate covers show the logo key's image, fitted into the official
+% 10 cm x 2.6 cm box; without the key, the template's vector mark in that box:
+% the emblem from figures/tongji-emblem.pdf, the wordmark from
+% figures/tongji.pdf and the English name.
 \input{tjtest}
 \documentclass[degree=master, fontset=fandol]{tongjithesis}
 \begin{document}
@@ -10,6 +11,7 @@
 \begingroup
 \renewcommand\includegraphics[2][]{\TYPE{\string\includegraphics[#1]{#2}}\mbox{}}
 \setbox0\hbox{\tj@grad@logo}
+\TYPE{mark: \the\wd0 \space x \the\ht0 \space + \the\dp0}
 \tjsetup{logo = emblem-logo.pdf}
 \setbox0\hbox{\tj@grad@logo}
 \endgroup

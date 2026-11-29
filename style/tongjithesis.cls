@@ -2327,7 +2327,7 @@
     joint-unit-en        .tl_gset:N = \tongjijointuniteng ,
     funding              .tl_gset:N = \tongjifunding ,
     funding-en           .tl_gset:N = \tongjifundingeng ,
-    % 封面校标的图片文件（含校徽的 2.6cm×10cm 正式校标），不设置时用校名字样。
+    % 封面校标的图片文件（2.6cm×10cm 的正式校标），不设置时用模板按示例排出的校标。
     logo                 .tl_gset:N = \tongjilogo ,
     secret-years         .tl_gset:N = \tongjisecretyears ,
     % 研究生学位论文的原创性声明与版权使用授权书：签名后扫描的 PDF，\MakeDeclarations 插入
