@@ -1,0 +1,13 @@
+style/
+figures/tongji.pdf
+figures/tongji-header.pdf
+latexmkrc
+Makefile
+make.bat
+scripts/fetch-fonts.sh
+scripts/template-files.txt
+scripts/template-files.sha256
+scripts/update.sh
+.github/tl-packages.txt
+.github/workflows/thesis.yml
+.vscode/settings.json

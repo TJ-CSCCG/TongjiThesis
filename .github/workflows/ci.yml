@@ -98,6 +98,19 @@ jobs:
           [ "$status" -eq 0 ] && echo "Every version line under style/ says $expected."
           exit "$status"
 
+      # scripts/template-files.sha256 holds the hash of every file the template
+      # owns (scripts/template-files.txt), the version a writer's copy holds:
+      # `make update` reads it to tell their edits from the template. A stale
+      # one would report files nobody touched as edited, so every commit
+      # rewrites it and fails when that changes it. No TeX needed.
+      - name: Check the template files' hashes are current
+        run: |
+          bash scripts/update.sh --manifest
+          if ! git diff --exit-code -- scripts/template-files.sha256; then
+            echo "::error file=scripts/template-files.sha256::A template file changed: run 'bash scripts/update.sh --manifest' and commit scripts/template-files.sha256."
+            exit 1
+          fi
+
       - name: Find a passed tree this commit only versions
         id: proven
         env:
