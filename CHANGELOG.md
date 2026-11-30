@@ -4,6 +4,19 @@
 
 Maintained automatically from [Conventional Commits](https://www.conventionalcommits.org/) by [release-please](https://github.com/googleapis/release-please) starting with v1.5.0. Do not edit by hand — both the version numbers and the entries are written when the release PR on `master` is merged.
 
+## [1.8.0](https://github.com/TJ-CSCCG/TongjiThesis/compare/v1.7.0...v1.8.0) (2026-11-30)
+
+
+### 新增 | New Features
+
+* the graduate cover carries the official mark with the emblem ([#164](https://github.com/TJ-CSCCG/TongjiThesis/issues/164)) ([9e9490f](https://github.com/TJ-CSCCG/TongjiThesis/commit/9e9490f0988f9d7fdcda94b0f642585e5829a36e))
+* update a thesis in progress with make update ([#163](https://github.com/TJ-CSCCG/TongjiThesis/issues/163)) ([23e4832](https://github.com/TJ-CSCCG/TongjiThesis/commit/23e4832e57b84c7867fb8338847ed53fc30f414d))
+
+
+### 修正 | Fixes
+
+* describe graduate and English theses to CTAN ([#162](https://github.com/TJ-CSCCG/TongjiThesis/issues/162)) ([8cdf8b4](https://github.com/TJ-CSCCG/TongjiThesis/commit/8cdf8b403ee8b8adb80181941b85b2a666ff78bd))
+
 ## [1.7.0](https://github.com/TJ-CSCCG/TongjiThesis/compare/v1.6.0...v1.7.0) (2026-11-28)
 
 
