@@ -225,6 +225,9 @@ jobs:
             exit 1
           fi
           zip="ctan/tongjithesis-ctan-v${PACKAGE_VERSION}.zip"
+          # ctanPath is where the package lives on CTAN. CTAN files classes that need
+          # XeTeX or LuaTeX under macros/unicodetex and moved this one there when it
+          # installed 1.8.0; an update must name the current path.
           fields=(
             --form-string "pkg=tongjithesis"
             --form-string "version=${PACKAGE_VERSION}"
@@ -232,7 +235,7 @@ jobs:
             --form-string "uploader=${UPLOADER}"
             --form-string "email=${EMAIL}"
             --form-string "update=${UPDATE}"
-            --form-string "ctanPath=/macros/latex/contrib/tongjithesis"
+            --form-string "ctanPath=/macros/unicodetex/latex/tongjithesis"
             --form-string "license=lppl1.3c"
             --form-string "summary=LaTeX thesis template for Tongji University"
             --form-string "description=tongjithesis is a LaTeX document class for theses at Tongji University, Shanghai: undergraduate theses (毕业设计/论文) with their task book, opening report and mid-term report forms, and master's and doctoral theses with their covers, declarations and spine, following the university's newest formatting rules. It typesets Chinese and English theses, a blind-review version and optional PDF/A-2b output. It builds on ctex and supports XeLaTeX and LuaLaTeX."
