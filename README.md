@@ -74,6 +74,7 @@ Overleaf [模板库](https://www.overleaf.com/latex/templates/tongjithesis-tongj
 | 中期报告 | `midterm` |
 | 硕士、博士学位论文（`graduate.tex`） | `graduate` |
 | 学位论文书脊（`spine.tex`） | `spine` |
+| 英文论文（`main-en.tex`） | `thesis-en` |
 
 `Thesis` 工作流使用与 Word 模板相同的中易字体（`make fonts`），一次运行只用一台 Linux 机器，几分钟即可完成。私有仓库的运行时间计入账户的 [GitHub Actions 免费额度](https://docs.github.com/en/billing/concepts/product-billing/github-actions)，写论文绰绰有余。编译失败时，打开 `thesis` 任务的 **Show the errors** 步骤，先看列出的第一条错误。
 
@@ -183,11 +184,6 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 \tjbibresource{bib/note.bib}  % 参考文献数据库（支持多文件，逗号分隔）；样式遵循 GB/T 7714-2025
 ```
 
-> [!NOTE]
-> 经管类属社科类。26 届为过渡期，可选 `field=science`（推荐）或 `field=humanities`；自 27 届起统一使用 `field=science`。
-
-选项的值写错时，编译报错并列出全部可用的值。
-
 #### 论文信息
 
 封面、信息说明页与 3 份表格所需的信息在 `chapters/metadata.tex` 中用 `\tjsetup` 设置：
@@ -201,11 +197,11 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 }
 ```
 
-全部的键见编译后的模板使用指南（第 1 章“填写论文信息”）。v1.6.0 及之前的 `\school`、`\student`、`\thesistitle` 等命令仍然有效，编译时提示应改用的键。
+全部的键见编译后的模板使用指南（第 1 章“填写论文信息”）。
 
 ### 任务书 / 开题报告 / 中期报告
 
-除正文 `main.tex` 外，模板还提供 3 份可独立编译的官方表格，与正文共用 `chapters/metadata.tex` 中的学院/专业/学生/课题信息（指导教师在 3 份表格中均为手写签字位，不预填）：
+除论文 `main.tex` 外，模板还提供 3 份可独立编译的表格，与论文共用 `chapters/metadata.tex` 中的信息：
 
 | 文档     | 入口文件        | 构建命令                                |
 | -------- | --------------- | --------------------------------------- |
@@ -213,26 +209,17 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 | 开题报告 | `proposal.tex`  | `make proposal` / `.\make.bat proposal`  |
 | 中期报告 | `midterm.tex`   | `make midterm` / `.\make.bat midterm`    |
 
-一次性构建全部 3 个文档：`make forms` / `.\make.bat forms`。任务书的起讫周数由 `\tjsetup` 的 `start-date`、`end-date`（如 `start-date = 2026-09-01`）自动换算，无需手动填写。详见编译后的模板使用指南。
+一次构建 3 份：`make forms` / `.\make.bat forms`。用法见编译后的模板使用指南（第 1 章“任务书 / 开题报告 / 中期报告”）。
 
 ### 研究生学位论文
 
-`graduate.tex` 排版硕士学位论文（`degree=master`），改为 `degree=doctor` 即为博士学位论文。格式依据研究生院[《同济大学研究生学位论文写作参考指南》](https://gs.tongji.edu.cn/info/1063/1754.htm)（2025 年 10 月）及研究生院随之发布的写作参考示例（2025 年 10 月 31 日）；各学位评定分委员会可自行制定格式，学院另有规定时以学院的规定为准。
+`graduate.tex` 排版硕士学位论文（`degree=master`），改为 `degree=doctor` 即为博士学位论文，格式依据研究生院[《同济大学研究生学位论文写作参考指南》](https://gs.tongji.edu.cn/info/1063/1754.htm)（2025 年 10 月）及随之发布的写作参考示例；学院另有规定时以学院的规定为准。论文信息写在 `chapters/graduate/metadata.tex` 中，印刷本的书脊由 `spine.tex` 生成。
 
-- 论文信息写在 `chapters/graduate/metadata.tex` 中：除题目、姓名、导师等外，还有学位类型 `degree-type`（`academic` 学术学位、`professional` 专业学位、`equivalent-academic` 同等学力学术型、`equivalent-professional` 同等学力专业型）、学科门类、一级学科或专业学位类别、二级学科或专业领域、研究方向、副导师或行业导师、联合培养单位、资助项目（英文封面为 `funding-en`）、密级、封面校标的图片（`logo`，不设置时用模板按示例排出的矢量校标：校徽、“同济大学”题字与英文校名），以及英文封面的各项。两位指导教师都写在 `advisor` 中。
-- 论文依次为中文封面、英文封面、摘要、Abstract、目录、符号说明（可选）、正文、参考文献、附录、致谢、个人简历及在读期间发表的学术成果、原创性声明与版权使用授权书；符号说明、致谢与个人简历的示例在 `chapters/graduate/` 中。
-- 自中文摘要起双面印刷：使用 `twoside` 时，两张封面之后各留一个空白页，各部分从奇数页开始；再加 `openany` 时各部分从下一页开始，空白页较少。
-- 原创性声明与版权使用授权书由 `\MakeDeclarations` 生成，也可以用 `declarations-file` 插入签名后扫描的 PDF；本人的学术成果可以用 `\tjpublications` 从 `.bib` 中按参考文献的格式列出（`biblatex=true`），盲审版本自动隐去作者。
-- 印刷本的书脊由 `spine.tex`（`doctype=spine`）生成。
-- 构建：`make graduate` / `.\make.bat graduate`，书脊为 `make spine` / `.\make.bat spine`。在 Overleaf 中，在菜单的“主文档”中选择 `graduate.tex`。
-
-详见编译后的模板使用指南（第 1 章“研究生学位论文”）。
+构建：`make graduate` / `.\make.bat graduate`，书脊为 `make spine` / `.\make.bat spine`；在 Overleaf 中，在菜单的“主文档”中选择 `graduate.tex`。封面的各项、论文的组成部分、双面印刷、声明与授权书和盲审版本见编译后的模板使用指南（第 1 章“研究生学位论文”）。
 
 ### 英文论文
 
-按授课语言用英文撰写的论文（如外语授课专业），以及参加国境外合作双学位项目、在国外完成论文的中国学生，可以用英文撰写；中文授课专业的国际学生须用中文撰写（撰写规范（一））。设置 `language=english`，模板按撰写规范（十四）“英文撰写毕业设计（论文）规范参考”排版：西文用 Times New Roman，目录、各级标题、摘要、图表题注与交叉引用为英文格式，参考文献以“Bibliography”为题、按著者-出版年制中英文混排；封面、信息说明页与中文摘要仍为中文。
-
-`main-en.tex` 是一篇完整的英文论文示例（正文在 `chapters/en/`，参考文献在 `bib/note-en.bib`），构建：`make english` / `.\make.bat english`；在 Overleaf 中，在菜单的“主文档”中选择 `main-en.tex`。示例同时演示了大段引文环境 `tjquote` 与双学位论文须附的中文综述环境 `tjsummary`。需要顺序编码制的参考文献时设置 `bibstyle=numeric`。任务书等 3 份表格与书脊仍为中文；与 `degree=master|doctor` 同用时保留研究生学位论文的版式，只把名称换成英文。详见编译后的模板使用指南（第 1 章“英文论文”）。
+设置 `language=english`，模板按撰写规范中的“英文撰写毕业设计（论文）规范参考”排版英文论文，封面、信息说明页与中文摘要仍为中文。`main-en.tex` 是一篇完整的英文论文示例（正文在 `chapters/en/`，参考文献在 `bib/note-en.bib`），构建：`make english` / `.\make.bat english`；在 Overleaf 中，在菜单的“主文档”中选择 `main-en.tex`。撰写语言的规定、格式、著者-出版年制的参考文献与中文综述见编译后的模板使用指南（第 1 章“英文论文”）。
 
 ### 字体选择
 
@@ -257,15 +244,7 @@ TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis`
 
 ### 盲审版本
 
-需要提交匿名论文（如学院组织的盲审）时，把 `blind=false` 改为 `blind=true` 重新编译，不必手工删改内容：
-
-- 封面保留各栏目，但学生姓名、学号、指导教师留空；任务书、开题报告、中期报告上的学生姓名与学号同样留空；
-- 不输出谢辞（`main.tex` 中的 `\tjblind{\input{chapters/ack}}{}`）；
-- PDF 文档属性中不写作者。
-
-正文中其他能识别身份的内容用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记，例如 `\tjblind{国家自然科学基金（12345678）}{某项目}`，本人已发表成果可写作“第一作者”等。本科毕业设计（论文）的查重上传与抽检要求提交正式版（同济本〔2021〕33号；上海市抽检要求提交归档原文），不要使用盲审版本。
-
-研究生学位论文的盲审版本按《同济大学研究生学位论文送盲审印刷格式的统一要求》：中英文封面的姓名、学号、导师、副导师或行业导师与联合培养单位留空，不显示资助项目；致谢只保留标题；原创性声明与版权使用授权书不签名。书脊是单独的文档：在 `spine.tex` 中同样设置 `blind=true`，书脊即不写姓名。个人简历与学术成果用 `\tjblind` 写出盲审版（见 `chapters/graduate/resume.tex`）。研究生送查重的版本与送盲审的版本相同，即盲审版本。
+需要匿名的论文（如学院组织的盲审）时，把 `blind=false` 改为 `blind=true` 重新编译：封面、表格与 PDF 文档属性中不写学生与指导教师，正文中其他能识别身份的内容用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记。本科毕业设计（论文）的查重上传与抽检须提交正式版，不要使用盲审版本；研究生学位论文送查重的即盲审版本。详见编译后的模板使用指南（第 1 章“盲审版本”与“研究生学位论文的盲审版本”）。
 
 ### 代码高亮与算法排版
 
