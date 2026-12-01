@@ -136,7 +136,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 盲审版本
 
 - **问题**：如何生成匿名的盲审版本？查重上传哪个版本？
-- **解决**：在 `main.tex` 中把 `blind=false` 改为 `blind=true` 后重新编译：封面上的学生姓名、学号、指导教师留空，不输出谢辞，PDF 文档属性中不写作者。正文中其他能识别身份的内容（项目名称、本人成果等）用 `\tjblind{<正式版内容>}{<盲审版内容>}` 标记。查重上传与本科毕业论文抽检要求提交正式版（同济本〔2021〕33号），提交前改回 `blind=false` 重新编译。
+- **解决**：在 `main.tex` 中把 `blind=false` 改为 `blind=true` 后重新编译；各项变化与 `\tjblind` 的用法见模板使用指南（第 1 章“盲审版本”）。本科的查重上传与抽检要求提交正式版，提交前改回 `blind=false` 重新编译。
 - **注意**：`blind` 选项在 v1.6.0 之后的版本中提供。从旧版本更新而来的 `main.tex` 没有这一选项，请在 `\documentclass` 的选项中加上 `blind=true`，并把 `\input{chapters/ack}` 改为 `\tjblind{\input{chapters/ack}}{}`。
 - **相关**：[#151]
 
@@ -156,7 +156,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### 封面题目过长
 
 - **现象**：题目或副标题超出封面的下划线，或换行位置不理想。
-- **解决**：在 `chapters/metadata.tex` 中 `\tjsetup` 的 `title`、`subtitle` 与 `title-en`、`subtitle-en` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `abstract-title`、`abstract-title-en` 等键。英文题名也在 `title-en` 中修改。v1.6.0 及之前的版本用 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}`。
+- **解决**：在 `chapters/metadata.tex` 中 `\tjsetup` 的 `title`、`subtitle` 与 `title-en`、`subtitle-en` 中用 `\\` 指定封面上的换行位置，信息说明页与摘要页会自动去掉这些换行；摘要页需要不同的换行时，另设 `abstract-title`、`abstract-title-en` 等键。v1.6.0 及之前的版本用 `\thesistitle{...}{...}` 与 `\thesistitleeng{...}{...}`。
 - **相关**：[#42]、[#46]、[#54]、[#55]、[#114]、[#116]
 
 ### 提交 Issue 前
@@ -299,7 +299,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### The blind-review version
 
 - **Question**: how do I make the anonymized version for blind review, and which version goes to the plagiarism check?
-- **Fix**: change `blind=false` to `blind=true` in `main.tex` and recompile: the cover leaves the student's name, student ID and advisor blank, the acknowledgements are left out, and the PDF's document properties name no author. Mark other identifying text (project names, your own publications) with `\tjblind{<official text>}{<blind text>}`. The plagiarism-check upload and the undergraduate thesis spot checks require the official version (同济本〔2021〕33号), so switch back to `blind=false` and recompile before submitting.
+- **Fix**: change `blind=false` to `blind=true` in `main.tex` and recompile; what changes and how to use `\tjblind` are in the template guide (chapter 1, "盲审版本"). The undergraduate plagiarism-check upload and spot checks require the official version, so switch back to `blind=false` and recompile before submitting.
 - **Note**: the `blind` option comes in the versions after v1.6.0. A `main.tex` carried over from an older version lacks the option: add `blind=true` to the `\documentclass` options, and change `\input{chapters/ack}` to `\tjblind{\input{chapters/ack}}{}`.
 - **Issues**: [#151]
 
@@ -319,7 +319,7 @@ Problems writers run into again and again, each with the symptom (the exact erro
 #### The cover title is too long
 
 - **Symptom**: the title or subtitle runs past the cover's underline, or breaks in the wrong place.
-- **Fix**: put `\\` where the cover should break the line, in the `title`, `subtitle`, `title-en` and `subtitle-en` keys of `\tjsetup` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `abstract-title`, `abstract-title-en` and their subtitle keys. The English title is also changed in `title-en`. v1.6.0 and earlier use `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}`.
+- **Fix**: put `\\` where the cover should break the line, in the `title`, `subtitle`, `title-en` and `subtitle-en` keys of `\tjsetup` in `chapters/metadata.tex`; the info page and the abstracts drop those breaks. For different breaks on the abstract pages, set `abstract-title`, `abstract-title-en` and their subtitle keys. v1.6.0 and earlier use `\thesistitle{...}{...}` and `\thesistitleeng{...}{...}`.
 - **Issues**: [#42], [#46], [#54], [#55], [#114], [#116]
 
 ### Before filing an issue

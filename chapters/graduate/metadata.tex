@@ -1,9 +1,5 @@
-% ============================================================
-%  研究生学位论文信息（graduate.tex 与 spine.tex 共用）
-%  学位在 graduate.tex 的 \documentclass 中设置：degree=master（硕士）或 degree=doctor（博士）。
-%  各键的说明见模板使用指南（第 1 章）“研究生学位论文”一节。值中有西文逗号或等号时用
-%  花括号括起；可以多次调用 \tjsetup，后设的值覆盖先设的值。
-% ============================================================
+% 研究生学位论文信息，graduate.tex 与 spine.tex 共用。各键的说明见模板使用指南
+% （第 1 章“研究生学位论文”）；值中有西文逗号或等号时用花括号括起。
 
 % ============================================================
 %  中英文封面
@@ -22,10 +18,10 @@
   student-id    = 2632101,
   school        = 计算机科学与技术学院,
   school-en     = {School of Computer Science and Technology},
-  % 学科门类、学科（专业学位类别）与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写
+  % 学科门类、学科与专业领域按《同济大学授予博士硕士学位和培养研究生学科专业目录》填写；
+  % discipline 与 subdiscipline 在学术学位中为一级、二级学科，在专业学位中为专业学位类别、专业领域
   category      = 工学,
   category-en   = Engineering,
-  % 学术学位：一级学科、二级学科；专业学位：专业学位类别、专业领域
   discipline       = 计算机科学与技术,
   discipline-en    = Computer Science and Technology,
   subdiscipline    = 计算机软件与理论,
@@ -43,10 +39,12 @@
   % 资助项目：在题目下一行注明，建议不超过一项；盲审版本不显示
   funding       = {国家自然科学基金资助项目（编号：00000000）},
   funding-en    = {Supported by the National Natural Science Foundation of China (No.~00000000)},
-  % 校标：正式校标的图片（2.6cm×10cm），不设置时用模板按示例排出的校标（校徽、题字与英文校名）
+  % 校标：正式校标的图片，按比例排入 10cm×2.6cm 的框中；不设置时用模板的校标
   % logo          = figures/tongji-logo.png,
   % 涉密学位论文：在封面左上角标注密级与保密期限，如“秘密★2年”
   % secret-level  = secret, % secret（秘密）或 confidential（机密）
   % secret-years  = 2,
+  % 签名后扫描的原创性声明与版权使用授权书，代替生成的一页
+  % declarations-file = declarations-signed.pdf,
   date          = {\the\year-\the\month-\the\day}, % 论文成文打印日期；也可以写成 2027-06-01
 }

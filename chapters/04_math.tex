@@ -1,69 +1,48 @@
 \chapter{数学公式与符号}\label{chap:math}
 
-本章展示数字格式化、单位排版、数学公式以及定理环境等功能的使用方法。
-
 \section{数字和单位}
 
-\subsection{数字格式化}
+数字和单位用 \pkg{siunitx} 宏包的命令排版，其他选项见该宏包的文档。
 
-数字可以使用 \verb|\num{}| 命令进行格式化，例如：
+\subsection{数字}
+
+\verb|\num{}| 排版数字：
 
 \begin{itemize}
-  \item \num{12345272.42146}：显示长数字。
-  \item \num{9+3i}：显示复数。
-  \item \num{9.624 x 8.18 x 1.745}：显示乘积表达式。
-  \item \num{1.234567e8}：以科学计数法显示数字。
-  \item \num{-19.7}：显示负号。
-  \item \num{3.2d-5}：显示数字和指数，使用小写的 d 来指示指数。
-  \item \num{1.234(5)}：显示带有不确定度的数字。括号内的数字是末位上的不确定度，本例即 $1.234 \pm 0.005$。
-  \item \num[parse-numbers=false]{\$19,456.82}：显示一个货币金额，并将其解释为一个字符串，而不是数字。
+  \item \num{12345272.42146}：长数字。
+  \item \num{9+3i}：复数。
+  \item \num{9.624 x 8.18 x 1.745}：乘积。
+  \item \num{1.234567e8}：科学计数法。
+  \item \num{-19.7}：负号。
+  \item \num{3.2d-5}：指数也可用小写的 d 标出。
+  \item \num{1.234(5)}：带不确定度的数字，括号内是末位上的不确定度，本例即 $1.234 \pm 0.005$。
+  \item \num[parse-numbers=false]{\$19,456.82}：货币金额，作为字符串原样输出。
 \end{itemize}
 
-\subsection{单位格式化}
+\subsection{单位}
 
-单位可以使用 \verb|\si{}| 命令进行格式化，例如：
+\verb|\si{}| 排版单位，\verb|\SI{}{}| 排版数值与单位：
 
 \begin{itemize}
-  \item \si{kg.m.s^{-1}}：显示物理量的单位。
-  \item \si{\pico\meter} $\si{\pico\meter}$：单位可以带前缀。
-  \item \si{\tesla} $\si{\tesla}$：显示物理量的单位。
-  \item \si{\ampere\per\meter\squared}：用 \verb|\per| 命令表示除以某个单位，默认显示为负指数。
-  \item \si[per-mode=fraction]{\coulomb\per\mole}：以分数形式而非负指数形式显示单位。
-  \item \si{\kilo\hertz}：显示带有前缀的单位。
-  \item \SI{2.5}{\kilo\volt\per\milli\meter}：显示物理量的值和单位，其中值为 2.5，单位为 \si{\kilo\volt\per\milli\meter}。
-  \item \SI{12}{\degree}：显示一个角度值，单位为度。
+  \item \si{kg.m.s^{-1}}：用 \verb|.| 与 \verb|^| 直接书写的单位。
+  \item \si{\pico\meter} $\si{\pico\meter}$：带词头的单位，正文中与公式中相同。
+  \item \si{\ampere\per\meter\squared}：\verb|\per| 表示除以某个单位，默认写作负指数。
+  \item \si[per-mode=fraction]{\coulomb\per\mole}：写作分数。
+  \item \SI{2.5}{\kilo\volt\per\milli\meter}：数值与单位。
+  \item \SI{5.5}{\micro\second}：词头 \si{\micro} 为直立体。
+  \item \SI{0.5}{\metre\cubed}：单位的乘方。
+  \item \SI{12}{\degree}：角度，数值与单位之间不留空。
 \end{itemize}
 
-\subsection{数字和单位组合}
-
-数字和单位可以组合起来使用，例如：
+\subsection{列表与范围}
 
 \begin{itemize}
-  \item \SI{0.5}{\metre\cubed}：显示物理量的值和单位。
-  \item \SI{5.5}{\micro\second}：显示物理量的值和单位。
-  \item \SI{2.3}{\mega\joule\per\kelvin}：显示物理量的值和单位。
-\end{itemize}
-
-\subsection{数字和单位列表}
-
-数字和单位列表可以使用以下命令进行格式化：
-
-\begin{itemize}
-  \item \numlist{95;36}：数字列表，输入时用分号分隔各数字，两个数字之间输出“和”。
-  \item \numlist{52;74;59}：数字列表，三个及以上数字时用顿号分隔，最后两个之间输出“和”。
+  \item \numlist{95;36}：数字列表，输入时用分号分隔，两个数字之间输出“和”。
+  \item \numlist{52;74;59}：三个及以上数字时用顿号分隔，最后两个之间输出“和”。
   \item \SIlist{0.53;0.74;0.99}{\milli\metre}：带单位的数字列表，每个数字后都带单位。
+  \item \numrange{65}{1284}：数字范围，两个数字之间用浪纹线“～”连接。
+  \item \SIrange{58}{1024}{\degreeCelsius}：带单位的数字范围。
 \end{itemize}
-
-\subsection{数字和单位范围}
-
-数字和单位范围可以使用以下命令进行格式化：
-
-\begin{itemize}
-  \item \numrange{65}{1284}：显示数字范围，两个数字之间用浪纹线“～”连接。
-  \item \SIrange{58}{1024}{\degreeCelsius}：显示带有单位的数字范围。
-\end{itemize}
-
-\pkg{siunitx} 宏包还提供许多其他选项和命令，可按需设置。
 
 \section{数学符号和公式}
 
@@ -104,8 +83,9 @@
 \begin{multline}
   \frac{1}{2} \Delta (f_{ij} f^{ij}) =
   2 \left(\sum_{i<j} \chi_{ij}(\sigma_{i} - \sigma_{j})^{2}
-  + f^{ij} \nabla_{j} \nabla_{i} (\Delta f)  + \nabla_{k} f_{ij} \nabla^{k} f^{ij} +
-  f^{ij} f^{k} \left[2\nabla_{i}R_{jk}- \nabla_{k} R_{ij} \right] \vphantom{\sum_{i<j}} \right) \\
+  + f^{ij} \nabla_{j} \nabla_{i} (\Delta f) \right. \\
+  \left. + \nabla_{k} f_{ij} \nabla^{k} f^{ij}
+  + f^{ij} f^{k} \left[2\nabla_{i}R_{jk}- \nabla_{k} R_{ij} \right] \vphantom{\sum_{i<j}} \right) \\
   - 3H^{2}\left[1+\frac{\dot{\phi}}{2H^2}\right] - \frac{\dot{\phi}^{2}}{2} - \frac{k}{a^{2}}\phi^{2} - \frac{1}{2}\left(\frac{\partial\phi}{\partial t}\right)^{2} + \frac{a^2}{2}\left(\frac{\partial\phi}{\partial x}\right)^{2}
   + \frac{1}{4}\lambda\phi^{4} + \frac{\beta}{3}\phi^{3} \\
   -\frac{1}{2}\mu^{2}\phi^{2}(\ln{\phi^{2}} - c)
@@ -115,7 +95,7 @@
 
 \subsection{矩阵}
 
-矩阵是理工科论文中的常见元素，可使用 \texttt{pmatrix}（圆括号）、\texttt{bmatrix}（方括号）和 \texttt{vmatrix}（行列式）等环境排版：
+矩阵用 \texttt{pmatrix}（圆括号）、\texttt{bmatrix}（方括号）与 \texttt{vmatrix}（行列式）等环境排版：
 \begin{equation}
   \mathbf{A} = \begin{pmatrix}
     a_{11} & a_{12} & \cdots & a_{1n} \\
@@ -131,7 +111,7 @@
 
 \subsection{分段函数}
 
-分段函数可使用 \texttt{cases} 环境排版：
+分段函数用 \texttt{cases} 环境排版：
 \begin{equation}\label{eq:piecewise}
   f(x) = \begin{cases}
     x^2,   & x \geq 0, \\
@@ -141,9 +121,7 @@
 
 \section{定理环境}
 
-定理环境常用于排版定理、推论、引理等数学内容。在 \LaTeX{} 中定义定理环境后，这些内容在全文中的样式可以保持统一。
-
-本节演示常用的定理环境，包括定理、推论、引理、命题、猜想、假设、定义、例、注等，其样式可通过修改环境定义调整。本节还演示了证明环境，其中可以使用各种数学符号和公式书写证明过程。
+模板定义了以下定理类环境，均按章编号：\texttt{thm}（定理）、\texttt{cor}（推论）、\texttt{lem}（引理）、\texttt{prop}（命题）、\texttt{conj}（猜想）、\texttt{assume}（假设）、\texttt{dfn}（定义）、\texttt{exmp}（例）与 \texttt{rem}（注）；证明写在 \texttt{proof} 环境中。
 
 \begin{thm}\label{thm:infinite-primes}
   素数有无穷多个。
@@ -153,19 +131,19 @@
   假设素数只有有限个，记为 $p_1, p_2, \dots, p_n$。令 $N = p_1 p_2 \cdots p_n + 1$，则 $N > 1$，且 $N$ 除以任何 $p_i$ 都余 $1$，因此 $N$ 不能被任何 $p_i$ 整除。但 $N$ 必有素因子，该素因子不在 $p_1, \dots, p_n$ 中，与假设矛盾。故素数有无穷多个。
 \end{proof}
 
-以上通过\cref{thm:infinite-primes}~展示了定理与证明环境的基本用法。
+以上为\cref{thm:infinite-primes}及其证明。
 
 \begin{cor}
   如果 $a$ 和 $b$ 是正实数，则 $a+b \geq 2\sqrt{ab}$。
 \end{cor}
 
 \begin{proof}
-  我们可以使用算术平均数不小于几何平均数这个不等式来证明。具体地，我们有：
+  由于 $a$、$b$ 是正实数，$\sqrt{a}$、$\sqrt{b}$ 都是实数，于是
   \begin{align*}
-    \sqrt{ab}              & \leq \frac{a+b}{2} \\
-    \Rightarrow 2\sqrt{ab} & \leq a+b
+    a+b-2\sqrt{ab} & = \bigl(\sqrt{a}-\sqrt{b}\bigr)^2 \\
+                   & \geq 0,
   \end{align*}
-  因此，$a+b \geq 2\sqrt{ab}$，推论成立。
+  即 $a+b \geq 2\sqrt{ab}$，推论成立。
 \end{proof}
 
 \begin{lem}

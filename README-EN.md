@@ -70,10 +70,11 @@ You can compile the thesis on GitHub without installing TeX:
 | --- | --- |
 | Thesis (`main.tex`) | `thesis` |
 | Task book | `taskbook` |
-| Proposal | `proposal` |
-| Midterm report | `midterm` |
+| Opening report | `proposal` |
+| Mid-term report | `midterm` |
 | Master's or doctoral thesis (`graduate.tex`) | `graduate` |
 | Spine of the thesis (`spine.tex`) | `spine` |
+| Thesis in English (`main-en.tex`) | `thesis-en` |
 
 The `Thesis` workflow uses the Zhongyi fonts of the Word template (`make fonts`) and runs on one Linux machine, so a run takes a few minutes. In a private repository the runs count against your account's [free GitHub Actions minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions), which are ample for a thesis. When a build fails, open the **Show the errors** step of the `thesis` job and read the first error it lists.
 
@@ -183,11 +184,6 @@ Configure in `main.tex` via `\documentclass`:
 \tjbibresource{bib/note.bib}  % Bib database (supports multiple, comma-separated); styled per GB/T 7714-2025
 ```
 
-> [!NOTE]
-> Economics & Management: class of 2026 may choose `field=science` (recommended) or `field=humanities`; from class of 2027 onward, use `field=science` uniformly.
-
-An option given a value it does not have stops the compilation with an error that lists the valid values.
-
 #### Thesis Information
 
 The information the cover, the info page and the 3 forms need is set with `\tjsetup` in `chapters/metadata.tex`:
@@ -201,11 +197,11 @@ The information the cover, the info page and the 3 forms need is set with `\tjse
 }
 ```
 
-The compiled template guide (chapter 1, "填写论文信息") lists every key. The commands of v1.6.0 and earlier, such as `\school`, `\student` and `\thesistitle`, still work and warn with the key to use instead.
+The compiled template guide (chapter 1, "填写论文信息") lists every key.
 
 ### Task Book / Opening Report / Mid-term Report
 
-Beyond the thesis body (`main.tex`), the template also provides 3 standalone, independently compilable official administrative documents, sharing the school/major/student/topic information in `chapters/metadata.tex` (the advisor is a handwritten signature slot on all 3 forms and is not prefilled):
+Besides the thesis (`main.tex`), the template provides 3 forms that compile on their own and share the information in `chapters/metadata.tex`:
 
 | Document                    | Entry file      | Build command                            |
 | --------------------------- | --------------- | ----------------------------------------- |
@@ -213,26 +209,17 @@ Beyond the thesis body (`main.tex`), the template also provides 3 standalone, in
 | Opening report (开题报告)   | `proposal.tex`  | `make proposal` / `.\make.bat proposal`   |
 | Mid-term report (中期报告)  | `midterm.tex`   | `make midterm` / `.\make.bat midterm`     |
 
-Build all 3 at once: `make forms` / `.\make.bat forms`. The task book's duration (in weeks) is computed automatically from the `start-date` and `end-date` keys of `\tjsetup` (such as `start-date = 2026-09-01`), so it needs no manual entry. See the compiled template guide for details.
+Build all 3 at once: `make forms` / `.\make.bat forms`. See the compiled template guide (chapter 1, "任务书 / 开题报告 / 中期报告") for their use.
 
 ### Master's and Doctoral Theses
 
-`graduate.tex` typesets a master's thesis (`degree=master`); change it to `degree=doctor` for a doctoral thesis. The format follows the graduate school's [writing guide for graduate theses](https://gs.tongji.edu.cn/info/1063/1754.htm) (《同济大学研究生学位论文写作参考指南》, October 2025) and the sample document the graduate school published with it (31 October 2025). Each degree evaluation subcommittee may set its own format, and where your college has its own rules, they take precedence.
+`graduate.tex` typesets a master's thesis (`degree=master`); change it to `degree=doctor` for a doctoral thesis. The format follows the graduate school's [writing guide for graduate theses](https://gs.tongji.edu.cn/info/1063/1754.htm) (《同济大学研究生学位论文写作参考指南》, October 2025) and the sample document published with it; where your college has its own rules, they take precedence. The thesis information goes in `chapters/graduate/metadata.tex`, and `spine.tex` makes the spine of the printed copy.
 
-- The thesis information goes in `chapters/graduate/metadata.tex`: besides the title, name and advisor, the degree type `degree-type` (`academic`, `professional`, or `equivalent-academic` and `equivalent-professional` for the academic and professional degrees of equivalent-education applicants), the discipline category, the first-level discipline or professional degree category, the second-level discipline or professional field, the research direction, a co-advisor or industry mentor, a joint training institution, a funding project (`funding-en` for the English cover), a secrecy level, an image of the official cover mark (`logo`; without it the cover shows the template's vector mark laid out as in the example: the emblem, the calligraphic 同济大学 and the English name), and the English cover's fields. Two advisors both go in `advisor`.
-- The thesis consists of the Chinese cover, the English cover, 摘要, Abstract, the table of contents, an optional list of symbols, the chapters, the references, the appendices, the acknowledgements, the curriculum vitae and publications, and the originality declaration with the copyright authorization; `chapters/graduate/` holds samples of the list of symbols, the acknowledgements and the curriculum vitae.
-- Printed two-sided from 摘要 on: with `twoside`, each of the two covers is followed by a blank page and each part starts on a recto; add `openany` to start parts on the next page, with fewer blank pages.
-- `\MakeDeclarations` typesets the originality declaration and the copyright authorization, or inserts the signed and scanned PDF given as `declarations-file`; `\tjpublications` lists your own publications from the `.bib` in the reference format (`biblatex=true`) and drops their authors in the blind version.
-- `spine.tex` (`doctype=spine`) makes the spine of the printed copy.
-- Build with `make graduate` / `.\make.bat graduate`, and the spine with `make spine` / `.\make.bat spine`. In Overleaf, choose `graduate.tex` as the main document in the menu.
-
-See the compiled template guide (chapter 1, "研究生学位论文") for details.
+Build with `make graduate` / `.\make.bat graduate`, and the spine with `make spine` / `.\make.bat spine`; in Overleaf, choose `graduate.tex` as the main document in the menu. The covers' fields, the parts of the thesis, two-sided printing, the declarations and the blind version are in the compiled template guide (chapter 1, "研究生学位论文").
 
 ### Theses in English
 
-A thesis may be written in English when the program is taught in English, and Chinese students who complete their thesis abroad in a dual-degree program may write it in a foreign language; international students in programs taught in Chinese write in Chinese (section 1 of the writing specification). With `language=english`, the template follows item (14) of section 4 of the specification, its reference for theses written in English: Latin text in Times New Roman, English formats for the table of contents, headings, abstracts, captions and cross-references, and a bibliography headed "Bibliography" that lists Chinese and English works together by author and year. The cover, the information page and the Chinese abstract stay in Chinese.
-
-`main-en.tex` is a complete English sample (chapters in `chapters/en/`, bibliography in `bib/note-en.bib`); build it with `make english` / `.\make.bat english`; on Overleaf, choose `main-en.tex` as the main document in the menu. The sample also shows the `tjquote` environment for block quotations and the `tjsummary` environment for the Chinese summary a dual-degree thesis attaches. For a numeric bibliography, set `bibstyle=numeric`. The three forms and the spine stay in Chinese; with `degree=master|doctor` the graduate format stays and only the names turn English. See the section on English theses in chapter 1 of the compiled guide.
+With `language=english`, the template typesets a thesis in English after the writing specification's reference for theses written in English; the cover, the information page and the Chinese abstract stay in Chinese. `main-en.tex` is a complete English sample (chapters in `chapters/en/`, bibliography in `bib/note-en.bib`); build it with `make english` / `.\make.bat english`; on Overleaf, choose `main-en.tex` as the main document in the menu. Who may write in English, the format, the author-year bibliography and the Chinese summary are in the compiled template guide (chapter 1, "英文论文").
 
 ### Font Selection
 
@@ -257,15 +244,7 @@ Chinese fonts have no italics, so the template uses Kai instead. The sets withou
 
 ### Blind Review
 
-When an anonymized thesis is required (for example, a blind review organized by your college), change `blind=false` to `blind=true` and recompile instead of editing the content by hand:
-
-- the cover keeps its fields but leaves the student's name, student ID and advisor blank, and the task book, opening report and mid-term report leave the name and student ID blank;
-- the acknowledgements are left out (`\tjblind{\input{chapters/ack}}{}` in `main.tex`);
-- the PDF's document properties name no author.
-
-Mark other identifying text with `\tjblind{<official text>}{<blind text>}`, for example `\tjblind{National Natural Science Foundation of China (12345678)}{a funded project}`; list your own publications by author position only. The plagiarism-check upload and the spot checks of an undergraduate thesis require the official version (同济本〔2021〕33号; Shanghai's spot checks take the archived original), so do not use the blind version for them.
-
-The blind version of a master's or doctoral thesis follows the graduate school's rules for blind-review copies (《同济大学研究生学位论文送盲审印刷格式的统一要求》): the covers leave the name, student ID, advisors and joint training institution blank and omit the funding project, the acknowledgements keep only their heading, and the declarations stay unsigned. The spine is a document of its own: set `blind=true` in `spine.tex` as well, and it names no author. Write the blind version of the curriculum vitae and publications with `\tjblind` (see `chapters/graduate/resume.tex`). A graduate thesis's plagiarism-check copy is the same as its blind-review copy, that is, the blind version.
+When an anonymized thesis is required (for example, a blind review organized by your college), change `blind=false` to `blind=true` and recompile: the covers, the forms and the PDF's document properties leave out the student and the advisor, and you mark other identifying text with `\tjblind{<official text>}{<blind text>}`. The plagiarism-check upload and the spot checks of an undergraduate thesis require the official version, so do not use the blind version for them; a graduate thesis's plagiarism-check copy is its blind version. See the compiled template guide (chapter 1, "盲审版本" and "研究生学位论文的盲审版本").
 
 ### Code Highlighting & Algorithm Typesetting
 
