@@ -1,38 +1,34 @@
 \chapter{绪论}\label{chap:introduction}
 
-本章展示论文写作中常用的排版元素，包括标题层级、列表和字体等基础功能。在正式撰写毕业设计（论文）时，请将本章内容替换为实际的绪论内容，通常包括课题研究背景与意义、国内外研究现状综述、本文主要研究内容与组织结构等。
-
 \section{标题层级示例}
 
-本模板按照同济大学规范配置了三级标题层级。编号体系因专业类别而异，由 \verb|main.tex| 中的 \texttt{field} 选项控制，具体对应关系如\tabref{tab:heading-levels}所示。官方撰写规范对三级以下标题不作强制要求，本模板仍配置了 \cs{subsubsection} 与 \cs{paragraph} 两级作为参考样式，可按需自行使用。
+本科论文的标题分三级，编号随 \texttt{field} 选项而异，如\tabref{tab:heading-levels}所示；研究生学位论文的标题见\cref{sec:graduate}。撰写规范对三级以下的标题不作要求，模板为 \cs{subsubsection} 与 \cs{paragraph} 设置了参考样式，但标题一般不超过三级。
 
 \begin{table}[htbp]
   \centering
-  \caption{标题层级与编号体系（\texttt{field} 选项）}\label{tab:heading-levels}
+  \caption{本科论文的标题层级与编号（\texttt{field} 选项）}\label{tab:heading-levels}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cclll}
     \toprule
     \textbf{层级} & \textbf{\LaTeX{} 命令} & \textbf{理工科（默认）} & \textbf{文科} & \textbf{示例（理工科）} \\
     \midrule
-    1 & \texttt{\textbackslash chapter}    & 1, 2, 3      & 一、二、三   & {\heiti\tjfontchapter 1\quad 一级标题示例} \\
-    2 & \texttt{\textbackslash section}    & 1.1, 1.2     & （一）（二） & {\heiti\tjfontbody 1.1\hspace{0.5em}二级标题示例} \\
-    3 & \texttt{\textbackslash subsection} & 1.1.1, 1.1.2 & 1.\ 2.       & {\heiti\tjfontbody 1.1.1\hspace{0.5em}三级标题示例} \\
+    1 & \cs{chapter}    & 1, 2, 3      & 一、二、三   & {\heiti\tjfontchapter 1\quad 一级标题示例} \\
+    2 & \cs{section}    & 1.1, 1.2     & （一）（二） & {\heiti\tjfontbody 1.1\hspace{0.5em}二级标题示例} \\
+    3 & \cs{subsection} & 1.1.1, 1.1.2 & 1.\ 2.       & {\heiti\tjfontbody 1.1.1\hspace{0.5em}三级标题示例} \\
     \bottomrule
   \end{tabular*}
 \end{table}
 
-二级标题用于划分各章的主要内容板块。例如，在绪论中可使用二级标题分别介绍“研究背景与意义”“国内外研究现状”和“本文组织结构”等。
+二级标题划分各章的主要内容，例如绪论可用二级标题分别介绍“研究背景与意义”“国内外研究现状”和“本文组织结构”。
 
 \subsection{三级标题示例}
 
-三级标题用于在二级标题下进一步细分内容，例如在“国内外研究现状”下分别介绍国内和国外的研究进展。在实际论文写作中，通常不建议使用超过三级的标题层级，以保持文章结构的清晰性。
+三级标题在二级标题下进一步细分，例如在“国内外研究现状”下分别介绍国内和国外的研究进展。
 
 \section{列表}
 
-列表是论文中常用的排版元素，本节展示无序列表和有序列表的使用方法。有序列表的编号格式已按同济大学毕业设计（论文）撰写规范配置。
-
 \subsection{无序列表}
 
-无序列表适用于列举不需要特定顺序的内容，使用 \texttt{itemize} 环境实现。
+列举没有先后顺序的内容用 \texttt{itemize} 环境。
 
 \begin{itemize}
     \item 同济大学概述：同济大学是一所以工科著称的综合性大学，具有深厚的历史和优秀的教学资源，是中国著名的高等学府之一。
@@ -47,9 +43,7 @@
 
 \subsection{有序列表}
 
-有序列表适用于列举需要按顺序排列的内容，使用 \texttt{enumerate} 环境实现。
-
-根据同济大学提供的理工科毕业设计（论文）撰写规范，有序列表的第一级编号应使用全角圆括号内的数字，如“（1）”“（2）”等；第二级编号应使用带圈的阿拉伯数字，如“\Circled{1}”“\Circled{2}”等。第二级应为行内列表，不另起一行，与上一级列表项排在同一行内，在 \LaTeX{} 中用 \texttt{enumerate*} 环境实现。
+列举有先后顺序的内容用 \texttt{enumerate} 环境。第一级编号为全角括号中的数字，如“（1）”“（2）”；第二级为带圈数字，如“\TJCircled{1}”“\TJCircled{2}”，不另起一行，与上一级列表项排在同一行内，用 \texttt{enumerate*} 环境。
 
 \begin{enumerate}
     \item 同济大学历史：同济大学是中国著名的高等学府之一，拥有悠久的历史和丰富的文化底蕴。以下是同济大学的重要历史节点：
@@ -75,40 +69,40 @@
 
 \section{字体}
 
-本模板正文默认使用宋体，标题使用黑体。以下展示模板中可用的中文字体及其效果：
+正文用宋体，标题用黑体。模板提供四种中文字体：
 
 \begin{itemize}
-    \item {\songti 宋体}：使用命令 \texttt{\textbackslash songti}。
-    \item {\heiti 黑体}：使用命令 \texttt{\textbackslash heiti}。
-    \item {\fangsong 仿宋}：使用命令 \texttt{\textbackslash fangsong}。
-    \item {\kaishu 楷书}：使用命令 \texttt{\textbackslash kaishu}。
+    \item {\songti 宋体}：\cs{songti}
+    \item {\heiti 黑体}：\cs{heiti}
+    \item {\fangsong 仿宋}：\cs{fangsong}
+    \item {\kaishu 楷体}：\cs{kaishu}
 \end{itemize}
 
 \subsection{字号设置}
 
-本模板已按照同济大学毕业设计（论文）撰写规范预设了各部分的字号，一般无需手动调整。如有特殊需要，可使用 \verb|\zihao{}| 命令设置字号，例如 \verb|\zihao{-4}| 表示小四号。常用字号对应关系如\tabref{tab:font-sizes}所示。
+模板已设置各部分的字号，需要时用 \verb|\zihao{}| 设置字号，如 \verb|\zihao{-4}| 为小四号。本科论文常用的字号如\tabref{tab:font-sizes}所示，研究生学位论文的字号见\cref{sec:graduate}。
 
 \begin{table}[htbp]
   \centering
-  \caption{常用字号对照}\label{tab:font-sizes}
+  \caption{本科论文的常用字号}\label{tab:font-sizes}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccl}
     \toprule
     \textbf{字号命令} & \textbf{字号名称} & \textbf{用途} \\
     \midrule
-    \texttt{\textbackslash zihao\{-2\}} & 小二号 & 课题名称、摘要页标题 \\
-    \texttt{\textbackslash zihao\{-3\}} & 小三号 & 章标题、封面字段值 \\
-    \texttt{\textbackslash zihao\{3\}}  & 三号   & 摘要副标题（\texttt{\textbackslash tjfontinfotitle}：信息说明页标题） \\
-    \texttt{\textbackslash zihao\{4\}}  & 四号   & 摘要、目录、参考文献、谢辞标题 \\
-    \texttt{\textbackslash zihao\{-4\}} & 小四号 & 正文、节标题、页眉页脚、目录内容、公式 \\
-    \texttt{\textbackslash zihao\{5\}}  & 五号   & 表题、图题、表内文字、装订线文字 \\
-    \texttt{\textbackslash zihao\{-5\}} & 小五号 & 脚注 \\
+    \cs{zihao}\texttt{\{-2\}} & 小二号 & 课题名称、摘要页标题 \\
+    \cs{zihao}\texttt{\{-3\}} & 小三号 & 章标题、封面字段值 \\
+    \cs{zihao}\texttt{\{3\}}  & 三号   & 摘要页副标题、信息说明页标题 \\
+    \cs{zihao}\texttt{\{4\}}  & 四号   & 摘要、目录、参考文献、谢辞标题 \\
+    \cs{zihao}\texttt{\{-4\}} & 小四号 & 正文、节标题、页眉页脚、目录内容、公式 \\
+    \cs{zihao}\texttt{\{5\}}  & 五号   & 表题、图题、表内文字、装订线文字 \\
+    \cs{zihao}\texttt{\{-5\}} & 小五号 & 脚注 \\
     \bottomrule
   \end{tabular*}
 \end{table}
 
 \subsection{文字样式}
 
-常用的文字样式命令包括：\textbf{加粗}（\verb|\textbf{}|）、\textit{斜体}（\verb|\textit{}|）、\underline{下划线}（\verb|\underline{}|）以及\emph{强调}（\verb|\emph{}|）。在中文环境下，\verb|\emph{}| 会自动切换为楷书以示强调。
+常用的文字样式有\textbf{加粗}（\verb|\textbf{}|）、\textit{斜体}（\verb|\textit{}|）、\underline{下划线}（\verb|\underline{}|）与\emph{强调}（\verb|\emph{}|）。中文没有斜体，\verb|\textit{}| 与 \verb|\emph{}| 改用楷体。
 
 {\songti
 
@@ -119,6 +113,6 @@
 {\ifcsname fangsong\endcsname\fangsong【仿宋示例】\else［无 \cs{fangsong} 字体。］\fi
 1923年3月17日北洋政府教育部下达第108号训令，批准同济工科“改为大学”。学校随即召开董事会议，将学校定名为“同济大学”。1923年3月26日，学校以“同济大学董事会”名义呈文北洋政府教育部，称“经校董会议定名称为同济大学”。1923年4月24日，北洋政府教育部下达第634号“指令”，称“该校名称拟改为同济大学，应予照准备案”。1924年5月20日北洋政府教育部下达第120号训令，批准同济医科为大学。从此以后，5月20日定为校庆日。}
 
-{\ifcsname kaishu\endcsname\kaishu【楷书示例】\else［无 \cs{kaishu} 字体。］\fi
+{\ifcsname kaishu\endcsname\kaishu【楷体示例】\else［无 \cs{kaishu} 字体。］\fi
 抗日战争胜利后，1946年，国立同济大学分批迁回上海。由于缺少校舍，学校分散教学，成为斜跨上海市区、分散十多处的“大学校”。其中学校办公室和医学院位于善钟路100弄10号（今常熟路），附属医院分别为白克路上的中美医院（原宝隆医院，今凤阳路）和同孚路82号（今石门一路）的原德国医院，理学院在平昌街日本第七国民学校内（今国顺路上海电视大学），文法学院在四川北路（今复兴初级中学），新生院位于江湾新市区的市图书馆（今黑山路），高级工业职业学校则在江湾魏德迈路（今邯郸路），附属中学位于市博物馆（今长海医院飞机楼）。工学院位于其美路的原日本中学（今杨浦区四平路1239号），1949年后逐步发展成同济大学的主校区。}
 
