@@ -283,11 +283,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # .python-version is the one place the Python for minted is named: pyenv
+      # and uv read it in a writer's copy, and this step reads it here.
       - name: Install Python for minted
         if: matrix.pygments
         uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version-file: .python-version
 
       - name: Install Pygments for minted
         if: matrix.pygments
