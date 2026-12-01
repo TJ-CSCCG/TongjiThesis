@@ -9,7 +9,7 @@ This page is for TJ-CSCCG maintainers: what a release takes, where each release 
 ### 发布一个版本
 
 1. 在 **Actions → Promote → Run workflow** 中运行 Promote，把 `master` 快进到 `dev`。
-2. release-please 在 `master` 上开出 release PR（版本号与 `CHANGELOG.md`）。核对更新日志后合并它，release-please 随即创建标签与**草稿** Release。
+2. release-please 在 `master` 上开出 release PR（版本号与 `CHANGELOG.md`）。核对更新日志后合并它，release-please 随即创建标签与**草稿** Release。每次发布只升级修订号；要升级次版本号或主版本号，在 Promote 之前，让合并进 `dev` 的某个 PR 的 squash 提交信息以一行 `Release-As: X.Y.Z` 结尾。
 3. 核对草稿 Release 后点击 **Publish release**。Publish 工作流编译两份发布 PDF，构建 CTAN 包、`TongjiThesis-overleaf.zip`、`TongjiThesis-update.zip`（`make update` 下载的模板文件与其哈希值）与 `TongjiThesis-style.zip`（旧版 README 仍链接它）并附加到该 Release，移动 `vX.Y` 标签，再把 CTAN 包提交到 CTAN（先校验后上传）。确认这次运行全部通过。
 4. CTAN 管理员人工审核后会回信给上传者；TeX Live 随后在一两天内收录新版本。回信提出的问题在下一个版本中修正。
 5. 更新 Overleaf 模板库：用 README 中的“在 Overleaf 中打开最新版本”链接打开新版本，从保存模板库条目的那个 Overleaf 项目重新提交（**Submit → Overleaf Gallery**），条目会更新而不是新增。Overleaf 人工审核后上线。
@@ -36,7 +36,7 @@ This page is for TJ-CSCCG maintainers: what a release takes, where each release 
 ### Releasing a version
 
 1. Run Promote from **Actions → Promote → Run workflow**; it fast-forwards `master` to `dev`.
-2. release-please opens its release PR on `master` (the version and `CHANGELOG.md`). Check the changelog and merge it; release-please then creates the tag and a **draft** release.
+2. release-please opens its release PR on `master` (the version and `CHANGELOG.md`). Check the changelog and merge it; release-please then creates the tag and a **draft** release. Every release bumps the patch; to move the minor or major, end the squash commit message of a pull request merged into `dev` with a `Release-As: X.Y.Z` line before running Promote.
 3. Check the draft and click **Publish release**. The Publish workflow compiles the two release PDFs, builds the CTAN package, `TongjiThesis-overleaf.zip`, `TongjiThesis-update.zip` (the template files and their hashes, which `make update` downloads) and `TongjiThesis-style.zip` (which the READMEs of older copies still link), attaches them to the release, moves the `vX.Y` tag and submits the CTAN package to CTAN (validate, then upload). Confirm that the run passed.
 4. A CTAN maintainer reviews the upload and replies to the uploader; TeX Live picks up the new version a day or two later. Fix what the reply raises in the next version.
 5. Update the Overleaf gallery: open the new version with the README's "Open the latest version in Overleaf" link and resubmit it from the Overleaf project that holds the gallery entry (**Submit → Overleaf Gallery**), so the entry is updated rather than duplicated. Overleaf reviews it before it goes live.

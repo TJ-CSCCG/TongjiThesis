@@ -7,15 +7,13 @@
 #   - .github/workflows/ci.yml       runs this, then compiles the packaged
 #                                    example to prove the package is usable
 #
-# Run from the repository root. Optional: CURRENT_YEAR, PACKAGE_AUTHOR
-# (publish.yml exports PACKAGE_AUTHOR; the defaults below cover the rest), and
-# DOC_PDF: the compiled sample thesis, whose chapter 1 is the user guide. When
-# set, it ships as tongjithesis.pdf, which `texdoc tongjithesis` opens; Publish
-# always sets it, CI's build-ctan job does not need it.
+# Run from the repository root. Optional: CURRENT_YEAR (default: this year),
+# and DOC_PDF: the compiled sample thesis, whose chapter 1 is the user guide.
+# When set, it ships as tongjithesis.pdf, which `texdoc tongjithesis` opens;
+# Publish always sets it, CI's build-ctan job does not need it.
 set -euo pipefail
 
 CURRENT_YEAR="${CURRENT_YEAR:-$(date +%Y)}"
-PACKAGE_AUTHOR="${PACKAGE_AUTHOR:-TJ-CSCCG}"
 DOC_PDF="${DOC_PDF:-}"
 
 # The class hard-errors (\ClassError) without tongji-circled.def, the
@@ -65,7 +63,7 @@ version 2003/12/01 or later.
 
 This work has the LPPL maintenance status "maintained".
 
-The Current Maintainer of this work is ${PACKAGE_AUTHOR}.
+The Current Maintainer of this work is TJ-CSCCG.
 
 This work consists of the files:
 - tongjithesis.cls (main class file)

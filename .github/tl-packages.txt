@@ -45,7 +45,7 @@ haranoaji
 hologo
 ifplatform
 ifoddpage
-l3build  # the regression tests in testfiles/ (l3build check)
+l3build  # the regression tests in test/ (l3build check)
 lastpage
 latexmk
 lineno
