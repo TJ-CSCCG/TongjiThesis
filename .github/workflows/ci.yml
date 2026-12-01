@@ -27,7 +27,6 @@ on:
       - '.github/workflows/release-please.yml'
       - '.github/workflows/promote.yml'
       - '.github/workflows/sync-dev.yml'
-      - '.github/workflows/pages.yml'
       - 'scripts/update-preview.sh'
   pull_request:
     paths-ignore:
@@ -41,7 +40,6 @@ on:
       - '.github/workflows/release-please.yml'
       - '.github/workflows/promote.yml'
       - '.github/workflows/sync-dev.yml'
-      - '.github/workflows/pages.yml'
       - 'scripts/update-preview.sh'
   workflow_dispatch:
 
@@ -79,19 +77,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      # release-please writes one version into package.json and every
-      # \Provides* line under style/ (release-please-config.json's
+      # release-please writes one version into version.txt and every
+      # \Provides* line under style/ (.github/release-please-config.json's
       # extra-files). A line it misses would ship a class, cfg or .def that
       # names another version, so every commit, release commits included,
       # checks them here. No TeX needed.
-      - name: Check every version line matches package.json
+      - name: Check every version line matches version.txt
         run: |
-          expected="v$(jq -r .version package.json)"
+          expected="v$(cat version.txt)"
           status=0
           for f in $(git ls-files style | grep -E '\.(cls|cfg|def)$'); do
             ver=$(sed -nE 's/.*\\Provides(Class|File|Package)\{[^}]*\}\[(v[^] ]+).*/\2/p' "$f" | head -n 1)
             if [ "$ver" != "$expected" ]; then
-              echo "::error file=$f::$f says '${ver:-no version}', package.json says '$expected'"
+              echo "::error file=$f::$f says '${ver:-no version}', version.txt says '$expected'"
               status=1
             fi
           done
@@ -150,12 +148,12 @@ jobs:
           .\make.bat thesis ${{ matrix.compiler }}
 
       # The PDF's Creator names the template and the version release-please
-      # wrote into package.json and every \Provides* line.
+      # wrote into version.txt and every \Provides* line.
       - name: Check the PDF names the template version
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y -qq poppler-utils >/dev/null
-          expected="TongjiThesis v$(jq -r .version package.json)"
+          expected="TongjiThesis v$(cat version.txt)"
           creator=$(pdfinfo main.pdf | sed -n 's/^Creator: *//p')
           if [ "$creator" != "$expected" ]; then echo "ERROR: the PDF's Creator is '$creator', not '$expected'"; exit 1; fi
           echo "Creator: $creator"
@@ -285,11 +283,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # .python-version is the one place the Python for minted is named: pyenv
+      # and uv read it in a writer's copy, and this step reads it here.
       - name: Install Python for minted
         if: matrix.pygments
         uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version-file: .python-version
 
       - name: Install Pygments for minted
         if: matrix.pygments
@@ -702,10 +702,10 @@ jobs:
           path: ctan/tongjithesis/example/example.pdf
           retention-days: 30
 
-  # Regression tests of the class interface (build.lua, testfiles/): option
-  # errors, \tjsetup keys, deprecated commands, blind and the log lines. Each
-  # test compiles a small document under XeTeX and LuaTeX and compares its log
-  # with the saved .tlg; a difference is printed below.
+  # Regression tests of the class interface (test/: build.lua, testfiles/):
+  # option errors, \tjsetup keys, deprecated commands, blind and the log
+  # lines. Each test compiles a small document under XeTeX and LuaTeX and
+  # compares its log with the saved .tlg; a difference is printed below.
   l3build:
     needs: scope
     if: needs.scope.outputs.skip != 'true'
@@ -722,12 +722,13 @@ jobs:
           package_file: .github/tl-packages.txt
 
       - name: Run the regression tests
+        working-directory: test
         run: l3build check
 
       - name: Show the differences on failure
         if: failure()
         run: |
-          for f in build/test*/*.diff; do
+          for f in test/build/test*/*.diff; do
             [ -f "$f" ] || continue
             echo "::group::$f"
             cat "$f"
@@ -740,8 +741,8 @@ jobs:
         with:
           name: l3build-logs
           path: |
-            build/test*/*.log
-            build/test*/*.diff
+            test/build/test*/*.log
+            test/build/test*/*.diff
           retention-days: 30
 
   # The build entry points themselves (Makefile; make.bat on Windows), which the

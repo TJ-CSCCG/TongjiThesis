@@ -375,7 +375,7 @@
 % 盲审版本（blind=true）的姓名、学号、导师与联合培养单位留空，资助项目不列出。
 %
 % \tj@grad@coverline{<格式>}{<文字>}：封面上居中的一行；\tj@grad@field{<栏目>}{<内容>}：封面上
-% 的一个栏目。l3build 测试改写这两个命令来记录封面内容（testfiles/support/tjtest.tex）。
+% 的一个栏目。l3build 测试改写这两个命令来记录封面内容（test/testfiles/support/tjtest.tex）。
 \newcommand{\tj@grad@coverline}[2]{{#1#2\par}}
 \newlength{\tj@grad@labelwidth}
 \newcommand{\tj@grad@field}[2]{%
@@ -767,7 +767,7 @@
   { Give~the~path~of~the~signed~PDF~from~the~folder~of~the~main~.tex~file. }
 \int_new:N \l__tongjithesis_pdfpages_int
 % \tj@grad@insertpdf{<文件>}：把 PDF 文件的每一页缩放到整页，各占一页，无页眉页码。l3build 测试
-% 改写这个命令来记录插入了哪个文件（testfiles/graduate-declarations*.lvt）。
+% 改写这个命令来记录插入了哪个文件（test/testfiles/graduate-declarations*.lvt）。
 \cs_new_protected:Npn \tj@grad@insertpdf #1 { \__tongjithesis_insert_pdf:n {#1} }
 \cs_new_protected:Npn \__tongjithesis_insert_pdf:n #1
   {

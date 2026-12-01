@@ -1,15 +1,16 @@
--- l3build configuration: regression tests of the class interface.
+-- l3build configuration: regression tests of the class interface. l3build
+-- runs in the folder that holds build.lua, so run it here, in test/:
 --   l3build check            run every test in testfiles/ on each engine
 --   l3build check <test>     run one test
 --   l3build save <test>      write testfiles/<test>.tlg from the current output
 -- Each testfiles/<test>.lvt pins one interface contract; testfiles/support/
--- holds the shared preamble (tjtest.tex).
+-- holds the shared preamble (tjtest.tex). Output goes to test/build/.
 
 module = "tongjithesis"
 
 -- The class and every file it \input's at runtime, copied flat into the test
 -- directory as they are installed on CTAN.
-sourcefiledir = "style"
+sourcefiledir = "../style"
 sourcefiles   = {"tongjithesis.cls", "tongjithesis.cfg", "*.def", "font/*.def"}
 installfiles  = {"*.cls", "*.cfg", "*.def"}
 unpackfiles   = {}

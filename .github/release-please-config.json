@@ -3,7 +3,8 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "release-type": "node",
+      "release-type": "simple",
+      "versioning": "always-bump-patch",
       "draft": true,
       "force-tag-creation": true,
       "changelog-sections": [

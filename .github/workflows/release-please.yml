@@ -1,10 +1,12 @@
 name: Release PR
 
 # Maintains a release PR from Conventional Commits on master: bumps the version
-# across package.json + the LaTeX \Provides* lines, regenerates CHANGELOG.md, and
+# in version.txt and the LaTeX \Provides* lines, regenerates CHANGELOG.md, and
 # on merge creates the tag + a DRAFT GitHub Release. A maintainer publishes the
 # draft, which starts publish.yml (Publish) to build and attach the CTAN package
-# and the release PDFs and send the package to CTAN.
+# and the release PDFs and send the package to CTAN. Every release bumps the
+# patch (.github/release-please-config.json: versioning always-bump-patch); a
+# Release-As footer on a commit that reaches master sets another version.
 #
 # Auth: a GitHub App token (secrets APP_ID + APP_PRIVATE_KEY) — required so that
 # the release/tag it creates can trigger other workflows (the default GITHUB_TOKEN
@@ -37,5 +39,5 @@ jobs:
         uses: googleapis/release-please-action@v5
         with:
           token: ${{ steps.app-token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          config-file: .github/release-please-config.json
+          manifest-file: .github/release-please-manifest.json

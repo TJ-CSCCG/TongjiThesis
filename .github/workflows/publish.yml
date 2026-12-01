@@ -59,7 +59,7 @@ jobs:
         run: cat main.log
 
       - name: Rename the PDF
-        run: mv main.pdf "TongjiThesis-v$(jq -r .version package.json)-${{ matrix.field }}.pdf"
+        run: mv main.pdf "TongjiThesis-v$(cat version.txt)-${{ matrix.field }}.pdf"
 
       - name: Upload the PDF
         uses: actions/upload-artifact@v7
@@ -93,10 +93,9 @@ jobs:
       - name: Read the package version
         id: metadata
         run: |
-          VERSION=$(jq -r '.version' package.json)
+          VERSION=$(cat version.txt)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "PACKAGE_AUTHOR=$(jq -r '.author // "TJ-CSCCG"' package.json)" >> "$GITHUB_ENV"
 
       - name: Download the science PDF (the user guide)
         uses: actions/download-artifact@v8
