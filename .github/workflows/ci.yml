@@ -122,7 +122,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # TeX Live's Biber binary needs macOS 27; macos-latest still runs macOS 26.
+        os: [ubuntu-latest, xcode-27, windows-latest]
         compiler: [-xelatex, -lualatex]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
