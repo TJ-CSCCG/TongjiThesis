@@ -137,6 +137,18 @@ jobs:
           texlive_version: 2026
           package_file: .github/tl-packages.txt
 
+      - name: Prepare Biber on macOS
+        if: runner.os == 'macOS'
+        run: |
+          if ! biber --version; then
+            # Recent Xcode lipo rejects the universal launcher's -extract_family flag.
+            biber_bin=$(mktemp -d "$RUNNER_TEMP/biber.XXXXXX")
+            lipo "$(command -v biber)" -thin "$(uname -m)" -output "$biber_bin/biber"
+            chmod +x "$biber_bin/biber"
+            "$biber_bin/biber" --version
+            echo "$biber_bin" >> "$GITHUB_PATH"
+          fi
+
       - name: Compile LaTeX document (Unix)
         if: runner.os != 'Windows'
         run: |
