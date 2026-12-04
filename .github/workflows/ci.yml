@@ -141,9 +141,9 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           if ! biber --version; then
-            # Recent Xcode lipo rejects the universal launcher's -extract_family flag.
+            # Extract the native slice directly if the universal launcher fails.
             biber_bin=$(mktemp -d "$RUNNER_TEMP/biber.XXXXXX")
-            lipo "$(command -v biber)" -thin "$(uname -m)" -output "$biber_bin/biber"
+            lipo "$(command -v biber)" -thin "$(uname -m)" -o "$biber_bin/biber"
             chmod +x "$biber_bin/biber"
             "$biber_bin/biber" --version
             echo "$biber_bin" >> "$GITHUB_PATH"
