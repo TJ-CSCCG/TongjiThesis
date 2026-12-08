@@ -137,7 +137,7 @@ function Invoke-Update([string]$Version, [bool]$Force, [string]$Tmp) {
   # What to do with each file of the new version.
   foreach ($path in $newEntries.Keys) {
     $file = Get-ProjectPath $path
-    # A file listed without a hash (the workflows, see scripts/template-files.txt) has no edit check.
+    # A file listed without a hash (the workflows and version.txt, see scripts/template-files.txt) has no edit check.
     if ($newEntries[$path] -eq 'unhashed') {
       if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $add.Add($path) }
       elseif (-not (Test-SameFile $file (Join-Path $newDir $path))) { $replace.Add($path) }

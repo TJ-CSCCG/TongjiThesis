@@ -186,9 +186,10 @@ bump_checkout() {
 
 # `make update` (make.bat update) to v9.9.9, a release built here from this
 # checkout. It changes the class, adds a font set, drops the mac one, bumps
-# thesis.yml as Dependabot would, and changes the update scripts and make.bat
-# near their top, so a script that kept reading the file it replaced would
-# read the wrong text.
+# thesis.yml as Dependabot would, writes its version into version.txt as a
+# release commit does, and changes the update scripts and make.bat near their
+# top, so a script that kept reading the file it replaced would read the wrong
+# text.
 test_update() {
   local old release zip dir file candidate python
   old=$(sed -n '/\\ProvidesClass{tongjithesis}/{s/.*\[\(v[^] ]*\).*/\1/p;q;}' "$root/style/tongjithesis.cls")
@@ -198,6 +199,7 @@ test_update() {
   sed '/\\ProvidesClass{tongjithesis}/s/\[v[0-9.]*/[v9.9.9/' "$release/style/tongjithesis.cls" >"$work/cls"
   printf '%s\n' '% A change in v9.9.9.' >>"$work/cls"
   mv "$work/cls" "$release/style/tongjithesis.cls"
+  printf '%s\n' 9.9.9 >"$release/version.txt"
   printf '%s\n' '% A font set new in v9.9.9.' >"$release/style/font/tongji-cjk-font-new.def"
   rm "$release/style/font/tongji-cjk-font-mac.def"
   insert_line "$release/scripts/update.sh" $'# A change in v9.9.9.\n'
@@ -223,6 +225,14 @@ test_update() {
   out=$(cd "$dir" && git init -q . 2>/dev/null && git add -A && bash scripts/update.sh --manifest 2>&1)
   check "a bump of thesis.yml leaves the hashes as they were" cmp -s "$dir/scripts/template-files.sha256" "$root/scripts/template-files.sha256"
 
+  # A release commit writes the version alone into version.txt, and Publish
+  # checks the hashes of that commit, so they must not depend on it either.
+  dir=$work/release-commit
+  template_copy "$dir"
+  printf '%s\n' 9.9.9 >"$dir/version.txt"
+  out=$(cd "$dir" && git init -q . 2>/dev/null && git add -A && bash scripts/update.sh --manifest 2>&1)
+  check "a release's version.txt leaves the hashes as they were" cmp -s "$dir/scripts/template-files.sha256" "$root/scripts/template-files.sha256"
+
   dir=$work/update-clean
   template_copy "$dir"
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
@@ -237,6 +247,7 @@ test_update() {
   check "update installs the release's hashes" cmp -s "$dir/scripts/template-files.sha256" "$release/scripts/template-files.sha256"
   check "update leaves main.tex alone" cmp -s "$dir/main.tex" "$root/main.tex"
   check "update replaces thesis.yml" grep -qF 'actions/checkout@v99' "$dir/.github/workflows/thesis.yml"
+  check "update replaces version.txt" grep -qx '9.9.9' "$dir/version.txt"
   for file in scripts/update.sh scripts/update.ps1 make.bat; do
     check "update replaces $file, which runs it" grep -qF 'A change in v9.9.9' "$dir/$file"
   done
@@ -278,15 +289,19 @@ test_update() {
   expect_ok "update keeps a change to a file the release leaves as it was" "latexmkrc (you changed it"
   check "the kept file is the writer's" cmp -s "$dir/latexmkrc" "$work/latexmkrc"
 
-  # thesis.yml has no hash, so a changed one is replaced without a question.
+  # thesis.yml and version.txt have no hash, so a changed one is replaced
+  # without a question, and a missing one is added: an Overleaf project has no
+  # version.txt.
   dir=$work/update-workflow
   template_copy "$dir"
+  rm "$dir/version.txt"
   printf '%s\n' '# My change.' >>"$dir/.github/workflows/thesis.yml"
   cp "$dir/.github/workflows/thesis.yml" "$work/thesis.yml"
   TONGJI_UPDATE_ZIP=$(native_path "$zip") run_update "$dir"
   expect_ok "update replaces a changed thesis.yml without an edit check" "replaced  .github/workflows/thesis.yml"
   check "the replaced thesis.yml is the release's" cmp -s "$dir/.github/workflows/thesis.yml" "$release/.github/workflows/thesis.yml"
   check "the backup keeps the changed thesis.yml" cmp -s "$dir/.template-backup/$old/.github/workflows/thesis.yml" "$work/thesis.yml"
+  check "update adds a missing version.txt" cmp -s "$dir/version.txt" "$release/version.txt"
 
   dir=$work/update-deleted
   template_copy "$dir"
