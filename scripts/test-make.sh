@@ -512,6 +512,16 @@ Hello world
   run_make "$dir" wordcount
   expect_count "language=english" "Latin characters" 10
 
+  dir=$(fixture commented-language '\documentclass[
+  % language=english,
+  language=chinese, % use language=english for an English thesis
+]{tongjithesis}
+\begin{document}
+你好世界
+\end{document}')
+  run_make "$dir" wordcount
+  expect_count "commented English option" "Chinese characters" 4
+
   dir=$(fixture empty '\documentclass{article}
 \begin{document}
 \end{document}')

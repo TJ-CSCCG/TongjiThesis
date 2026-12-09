@@ -152,7 +152,7 @@ goto :help
         exit /b 1
     )
 
-    findstr /r /c:"\\documentclass\[[^\[]*english" /c:"language *= *english" %THESIS%.tex >nul
+    findstr /r /c:"^[^%%]*\\documentclass\[[^\[%%]*english" /c:"^[^%%]*language *= *english" "%THESIS%.tex" >nul
     if errorlevel 1 (
         call :count -ch-only "纯中文字数 Chinese characters"
     ) else (
