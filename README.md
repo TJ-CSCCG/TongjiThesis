@@ -151,9 +151,12 @@ make update             # update the template's files to the latest release (see
   ```
 
   `git restore` 让这些路径与 vX.Y.Z 完全一致，也会删除其中新版本已没有的文件，包括你自己提交到 `style/` 中的文件（例如自定义字体集），提交前用 `git restore --source=HEAD --staged --worktree -- <文件>` 找回。不要 `git merge` 上游：用模板创建的仓库与上游没有共同的历史，合并会在每个示例文件（`main.tex`、`chapters/` 等）上冲突；fork 合并则会把上游对示例章节的修改带进你的论文。
-- **Overleaf**：下载最新 Release 中的 [`TongjiThesis-update.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip) 并解压，把其中的文件与文件夹上传到项目根目录，保持原有的文件夹结构，覆盖同名文件。
+- **Overleaf**：先通过 **File → Download as source (.zip)** 备份项目源文件。解压最新 Release 中的 [`TongjiThesis-update.zip`](https://github.com/TJ-CSCCG/TongjiThesis/releases/latest/download/TongjiThesis-update.zip)，把其中的文件与文件夹上传到项目根目录，保持原有的文件夹结构，覆盖同名文件。
+  上传后，在 **Recompile** 的下拉菜单选择 **Recompile from scratch**。从 **Logs and output files → Other logs and files** 下载编译日志（`.log`），搜索 `TongjiThesis v`，核对实际加载的模板版本是否与所下载的 Release 一致。
 
-v1.7.0 及更早版本的项目还没有 `make update`，也没有记录模板文件的哈希值。第一次请从 `TongjiThesis-update.zip` 中取出 `scripts/update.sh`（Windows：`scripts/update.ps1`）放进项目的 `scripts/` 文件夹，在项目根目录运行 `bash scripts/update.sh --force`（Windows：`powershell -ExecutionPolicy Bypass -File scripts\update.ps1 force`），被替换的文件同样备份在 `.template-backup/` 中；也可以用上面的 git 命令。之后即可 `make update`。更新后阅读 [CHANGELOG](CHANGELOG.md) 中原版本之后各版本的说明（尤其是“注意”），运行 `make cleanall` 后重新编译，核对输出的变化。
+v1.7.0 及更早版本的项目还没有 `make update`，也没有记录模板文件的哈希值。第一次请从 `TongjiThesis-update.zip` 中取出 `scripts/update.sh`（Windows：`scripts/update.ps1`）放进项目的 `scripts/` 文件夹，在项目根目录运行 `bash scripts/update.sh --force`（Windows：`powershell -ExecutionPolicy Bypass -File scripts\update.ps1 force`），被替换的文件同样备份在 `.template-backup/` 中；也可以用上面的 git 命令。之后即可 `make update`。
+
+更新后阅读 [CHANGELOG](CHANGELOG.md) 中原版本之后各版本的说明（尤其是“注意”）。在本地运行 `make cleanall`（Windows：`.\make.bat cleanall`）后重新编译，再核对输出的变化。
 
 TeX Live 2026 起也收录了本模板的类文件（`tlmgr update tongjithesis` 更新）；项目中的 `style/` 文件夹优先于 TeX Live 中的版本，所以论文始终使用项目中这一份，不会因系统更新而意外改变。
 
