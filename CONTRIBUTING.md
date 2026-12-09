@@ -37,7 +37,7 @@
 - 在 `test/` 目录中运行（l3build 在 `build.lua` 所在的目录中工作，下面的路径都相对于 `test/`）：`l3build check` 运行全部测试（`l3build check <测试名>` 只运行一个；`testfiles/crossref/` 中要编译两遍的测试用 `l3build check -c config-crossref <测试名>`），不一致时差异写在 `build/test/<测试名>.<引擎>.diff`（`testfiles/crossref/` 的在 `build/test-config-crossref/`）；
 - 确认差异是预期的变化后，`l3build save <测试名>` 更新 `testfiles/<测试名>.tlg`（仅 LuaLaTeX 不同时用 `l3build save -e luatex <测试名>`；`testfiles/crossref/` 中的测试用 `l3build save -c config-crossref <测试名>`）。
 
-修改 `scripts/template-files.txt` 列出的文件（`style/` 中的类文件、`Makefile`、`make.bat` 等）时，运行 `bash scripts/update.sh --manifest` 并一同提交 `scripts/template-files.sha256`，否则 CI 的 `scope` 任务报错；`make update` 依据这些哈希值区分写作者自己的改动。`.github/workflows/` 中的工作流（`thesis.yml`）例外：清单中不记录它的哈希值，因为 Dependabot 每月更新其中的 Action 版本，而它的 PR 无法重新生成清单；更新时总是替换它，并备份原来的文件。新增一个写作者无需修改的模板文件时，把它加入 `scripts/template-files.txt`。
+修改 `scripts/template-files.txt` 列出的文件（`style/` 中的类文件、`Makefile`、`make.bat` 等）时，运行 `bash scripts/update.sh --manifest` 并一同提交 `scripts/template-files.sha256`，否则 CI 的 `scope` 任务报错；`make update` 依据这些哈希值区分写作者自己的改动。`.github/workflows/` 中的工作流（`thesis.yml`）与 `version.txt` 例外：清单中不记录它们的哈希值，因为 Dependabot 每月更新工作流中的 Action 版本，而它的 PR 无法重新生成清单；发布提交则把 `version.txt` 改写为新的版本号，这一行没有可供哈希忽略的 `x-release-please-version` 标记。更新时总是替换它们，并备份原来的文件。新增一个写作者无需修改的模板文件时，把它加入 `scripts/template-files.txt`。
 
 测试使用 TeX Live 2026 与 `.github/tl-packages.txt` 中的宏包（含 `l3build`）；本机没有完整的 TeX Live 时，可在 Pull Request 的 CI 中查看结果。
 

@@ -15,8 +15,8 @@
 #     holds. A changed file the new version also changes stops the update,
 #     unless --force; one the new version leaves as it was is kept, and so is
 #     the deletion of a file the new version does not change. A file the
-#     manifest lists as unhashed (the workflows, see scripts/template-files.txt)
-#     is replaced with no such check.
+#     manifest lists as unhashed (the workflows and version.txt, see
+#     scripts/template-files.txt) is replaced with no such check.
 #  3. Back up each file it replaces or removes in .template-backup/<version>/,
 #     install the new files, and remove the template files the new version no
 #     longer has.
@@ -106,7 +106,8 @@ write_manifest() {
   while IFS= read -r file; do
     [[ $file != "$manifest" ]] || continue
     case $file in
-      .github/workflows/*) hash=unhashed ;; # Dependabot rewrites them: see the list
+      # Dependabot rewrites a workflow, and a release commit version.txt: see the list.
+      .github/workflows/* | version.txt) hash=unhashed ;;
       *) hash=$(hash_of "$file") ;;
     esac
     printf '%s  %s\n' "$hash" "$file"

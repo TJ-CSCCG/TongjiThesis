@@ -5,10 +5,12 @@
 #
 # `bash scripts/update.sh --manifest` records the hash of each file in
 # scripts/template-files.sha256, with which an update tells a writer's edits
-# from the template. A workflow under .github/workflows/ is listed there
-# without a hash: Dependabot rewrites its action versions every month, and its
-# pull requests cannot regenerate the manifest. An update replaces it with no
-# edit check, keeping the old copy in .template-backup/.
+# from the template. Two kinds of file are listed there without a hash: a
+# workflow under .github/workflows/, whose action versions Dependabot rewrites
+# every month in pull requests that cannot regenerate the manifest, and
+# version.txt, which a release commit rewrites with the version alone, on no
+# x-release-please-version line the hash could set aside. An update replaces
+# such a file with no edit check, keeping the old copy in .template-backup/.
 style/
 figures/tongji.pdf
 figures/tongji-header.pdf
@@ -24,3 +26,4 @@ scripts/update.sh
 .github/tl-packages.txt
 .github/workflows/thesis.yml
 .vscode/settings.json
+version.txt
